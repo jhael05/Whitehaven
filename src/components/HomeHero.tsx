@@ -10,6 +10,7 @@ interface HomeHeroProps {
   onOpenInStore: () => void;
   onOpenDelivery?: () => void;
   onOpenSocialModal: () => void;
+  onVisitUs?: () => void;
   socials?: {
     facebook: string;
     instagram: string;
@@ -23,6 +24,7 @@ export const HomeHero: React.FC<HomeHeroProps> = ({
   onOpenInStore,
   onOpenDelivery,
   onOpenSocialModal,
+  onVisitUs,
   socials,
 }) => {
   const { setOrderType } = useCart();
@@ -48,7 +50,7 @@ export const HomeHero: React.FC<HomeHeroProps> = ({
   };
 
   return (
-    <section className="relative overflow-hidden py-8 md:py-14">
+    <section className="relative overflow-hidden min-h-[calc(100vh-5.25rem)] flex items-center py-8 md:py-12">
       {/* VIP Ambient Warm Backlight Glows */}
       <div className="absolute top-10 left-1/4 w-96 h-96 bg-amber-400/20 rounded-full blur-3xl pointer-events-none animate-pulse-warm" />
       <div className="absolute bottom-10 right-1/4 w-96 h-96 bg-[#8C5332]/20 rounded-full blur-3xl pointer-events-none animate-pulse-warm" style={{ animationDelay: '2.5s' }} />
@@ -211,9 +213,13 @@ export const HomeHero: React.FC<HomeHeroProps> = ({
                     </div>
                   </div>
 
-                  <span className="rounded-full bg-black/60 backdrop-blur-md px-3.5 py-1 text-xs font-semibold border border-white/30 whitespace-nowrap shadow-md hover:bg-black/80 transition-colors">
+                  <button
+                    type="button"
+                    onClick={onVisitUs || onExploreMenu}
+                    className="rounded-full bg-black/60 backdrop-blur-md px-3.5 py-1 text-xs font-semibold border border-white/30 whitespace-nowrap shadow-md hover:bg-black/80 transition-colors cursor-pointer"
+                  >
                     Visit Us
-                  </span>
+                  </button>
                 </div>
               </div>
             </div>

@@ -2,7 +2,20 @@ import React, { useState, useRef, useEffect } from 'react';
 import { CafeLogo } from './CafeLogo';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
-import { ShoppingBag, Clock, User as UserIcon, LogOut, Award, ChevronDown, X } from 'lucide-react';
+import {
+  ShoppingBag,
+  Clock,
+  User as UserIcon,
+  LogOut,
+  Award,
+  ChevronDown,
+  X,
+  Menu,
+  Home,
+  Coffee,
+  MapPin,
+  ChevronRight,
+} from 'lucide-react';
 
 interface NavbarProps {
   onOpenAuth: () => void;
@@ -26,6 +39,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const { user, isAuthenticated, logout } = useAuth();
   const { totalCount, orders, setActiveOrderModal } = useCart();
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+  const [isSideMenuOpen, setIsSideMenuOpen] = useState(false);
   const [dismissedOrderIds, setDismissedOrderIds] = useState<string[]>([]);
   const userMenuRef = useRef<HTMLDivElement>(null);
 
@@ -40,12 +54,30 @@ export const Navbar: React.FC<NavbarProps> = ({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  // Lock body scroll when side drawer is open
+  useEffect(() => {
+    if (isSideMenuOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [isSideMenuOpen]);
+
   const handleLogout = () => {
     logout();
     setIsUserMenuOpen(false);
+    setIsSideMenuOpen(false);
     if (onShowToast) {
       onShowToast('You have been logged out.');
     }
+  };
+
+  const handleSideNavigate = (sectionId: string) => {
+    setIsSideMenuOpen(false);
+    onNavigate(sectionId);
   };
 
   // Find latest active order if any (received or preparing or ready; NOT dismissed)
@@ -55,59 +87,110 @@ export const Navbar: React.FC<NavbarProps> = ({
       !dismissedOrderIds.includes(o.id)
   );
 
+  const navItems = [
+    {
+      id: 'home',
+      label: 'Home',
+      subtitle: 'Welcome to White Haven',
+      icon: Home,
+    },
+    {
+      id: 'menu',
+      label: 'Menu',
+      subtitle: 'Coffee, Refreshers & Bites',
+      icon: Coffee,
+    },
+    {
+      id: 'rewards',
+      label: 'Loyalty Rewards',
+      subtitle: '8 Stamps = 1 Free Drink',
+      icon: Award,
+    },
+    {
+      id: 'about',
+      label: 'About Us',
+      subtitle: 'Location, Hours & Story',
+      icon: MapPin,
+    },
+  ];
+
   return (
-    <header className="sticky top-0 z-40 w-full bg-[#EFE7DD]/95 backdrop-blur-xl border-b border-[#D8C7B6]/90 shadow-sm transition-all relative">
-      {/* Luxury Gold Hairline Accent */}
-      <div className="absolute bottom-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#C29B63]/40 to-transparent pointer-events-none" />
+    <>
+      <header className="sticky top-0 z-40 w-full bg-[#EFE7DD]/95 backdrop-blur-xl border-b border-[#D8C7B6]/90 shadow-sm transition-all relative">
+        {/* Luxury Gold Hairline Accent */}
+        <div className="absolute bottom-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#C29B63]/40 to-transparent pointer-events-none" />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-20">
-          {/* Brand Logo matching the screenshots without enclosing border */}
-          <button
-            onClick={() => onNavigate('home')}
-            className="flex items-center text-left focus:outline-none group cursor-pointer transition-transform hover:opacity-95 hover:scale-[1.01] active:scale-95"
-          >
-            <CafeLogo size="md" variant="horizontal" noBorder />
-          </button>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-20">
+            {/* Left: Hamburger Button + Brand Logo */}
+            <div className="flex items-center gap-2.5 sm:gap-3.5">
+              <button
+                type="button"
+                onClick={() => setIsSideMenuOpen(true)}
+                aria-label="Open navigation menu"
+                title="Open Menu Options"
+                className="flex items-center justify-center h-10 w-10 rounded-xl border border-[#D8C7B6] bg-[#FAF7F2] text-[#3D2517] hover:bg-white hover:border-[#8C5332] transition-all cursor-pointer shadow-xs active:scale-95 shrink-0"
+              >
+                <Menu className="w-5 h-5" />
+              </button>
 
-          {/* Navigation Links matching screenshot: ABOUT US | MENU | LOG IN */}
-          <nav className="hidden md:flex items-center gap-8">
-            <button
-              onClick={() => onNavigate('home')}
-              className={`text-xs font-serif-cafe uppercase tracking-[0.18em] transition-colors cursor-pointer ${
-                activeSection === 'home'
-                  ? 'text-[#2C1810] font-bold border-b-2 border-[#8C5332] pb-1'
-                  : 'text-[#5D4037] hover:text-[#2C1810]'
-              }`}
-            >
-              HOME
-            </button>
+              <button
+                onClick={() => onNavigate('home')}
+                className="flex items-center text-left focus:outline-none group cursor-pointer transition-transform hover:opacity-95 hover:scale-[1.01] active:scale-95"
+              >
+                <CafeLogo size="md" variant="horizontal" noBorder />
+              </button>
+            </div>
 
-            <button
-              onClick={() => onNavigate('about')}
-              className={`text-xs font-serif-cafe uppercase tracking-[0.18em] transition-colors cursor-pointer ${
-                activeSection === 'about'
-                  ? 'text-[#2C1810] font-bold border-b-2 border-[#8C5332] pb-1'
-                  : 'text-[#5D4037] hover:text-[#2C1810]'
-              }`}
-            >
-              ABOUT US
-            </button>
+            {/* Center Navigation Links */}
+            <nav className="hidden lg:flex items-center gap-7">
+              <button
+                onClick={() => onNavigate('home')}
+                className={`text-xs font-serif-cafe uppercase tracking-[0.18em] transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                  activeSection === 'home'
+                    ? 'text-[#2C1810] font-bold border-b-2 border-[#8C5332] pb-1'
+                    : 'text-[#5D4037] hover:text-[#2C1810]'
+                }`}
+              >
+                HOME
+              </button>
 
-            <button
-              onClick={() => onNavigate('menu')}
-              className={`text-xs font-serif-cafe uppercase tracking-[0.18em] transition-colors cursor-pointer ${
-                activeSection === 'menu'
-                  ? 'text-[#2C1810] font-bold border-b-2 border-[#8C5332] pb-1'
-                  : 'text-[#5D4037] hover:text-[#2C1810]'
-              }`}
-            >
-              MENU
-            </button>
-          </nav>
+              <button
+                onClick={() => onNavigate('menu')}
+                className={`text-xs font-serif-cafe uppercase tracking-[0.18em] transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                  activeSection === 'menu'
+                    ? 'text-[#2C1810] font-bold border-b-2 border-[#8C5332] pb-1'
+                    : 'text-[#5D4037] hover:text-[#2C1810]'
+                }`}
+              >
+                MENU
+              </button>
 
-          {/* Right Action Buttons */}
-          <div className="flex items-center gap-2.5 sm:gap-3">
+              <button
+                onClick={() => onNavigate('rewards')}
+                className={`text-xs font-serif-cafe uppercase tracking-[0.18em] transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                  activeSection === 'rewards'
+                    ? 'text-[#2C1810] font-bold border-b-2 border-[#8C5332] pb-1'
+                    : 'text-[#5D4037] hover:text-[#2C1810]'
+                }`}
+              >
+                REWARDS
+              </button>
+
+              <button
+                onClick={() => onNavigate('about')}
+                className={`text-xs font-serif-cafe uppercase tracking-[0.18em] transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                  activeSection === 'about'
+                    ? 'text-[#2C1810] font-bold border-b-2 border-[#8C5332] pb-1'
+                    : 'text-[#5D4037] hover:text-[#2C1810]'
+                }`}
+              >
+                ABOUT US
+              </button>
+            </nav>
+
+            {/* Right Action Buttons */}
+            <div className="flex items-center gap-2.5 sm:gap-3">
             {/* Live Order Tracker Banner Button if actively brewing / preparing */}
             {latestActiveOrder && (
               <div className="hidden sm:flex items-center rounded-full bg-amber-100 border border-amber-300 pl-3 pr-1.5 py-1 text-xs font-bold text-amber-900 shadow-xs animate-pulse">
@@ -262,5 +345,192 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
       </div>
     </header>
+
+      {/* Slide-out Side Hamburger Navigation Drawer */}
+      {isSideMenuOpen && (
+        <div
+          className="fixed inset-0 z-50 flex"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Site Navigation"
+        >
+          {/* Backdrop */}
+          <div
+            className="fixed inset-0 bg-black/50 backdrop-blur-xs transition-opacity"
+            onClick={() => setIsSideMenuOpen(false)}
+          />
+
+          {/* Side Drawer Panel */}
+          <aside className="relative z-10 w-80 max-w-[85vw] bg-[#FAF7F2] h-full shadow-2xl border-r border-[#DECDBE] flex flex-col justify-between overflow-y-auto animate-fade-in">
+            <div>
+              {/* Drawer Header */}
+              <div className="flex items-center justify-between px-5 py-4 border-b border-[#DECDBE] bg-[#EFE7DD]">
+                <button
+                  type="button"
+                  onClick={() => handleSideNavigate('home')}
+                  className="text-left cursor-pointer focus:outline-none"
+                >
+                  <CafeLogo size="sm" variant="horizontal" noBorder />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsSideMenuOpen(false)}
+                  aria-label="Close navigation menu"
+                  className="rounded-full p-2 text-[#5D4037] hover:bg-[#DECDBE] transition-colors cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              {/* Main Page Options */}
+              <div className="p-4 space-y-1.5">
+                <p className="px-3 pb-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-[#7C6656]">
+                  Explore White Haven
+                </p>
+
+                {navItems.map((item) => {
+                  const Icon = item.icon;
+                  const isActive = activeSection === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => handleSideNavigate(item.id)}
+                      className={`w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-left transition-all cursor-pointer ${
+                        isActive
+                          ? 'bg-[#3D2517] text-[#FAF7F2] shadow-md'
+                          : 'text-[#2C1810] hover:bg-[#EFE7DD]'
+                      }`}
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div
+                          className={`flex h-9 w-9 items-center justify-center rounded-xl shrink-0 ${
+                            isActive
+                              ? 'bg-[#8C5332] text-amber-200'
+                              : 'bg-[#EFE7DD] text-[#8C5332]'
+                          }`}
+                        >
+                          <Icon className="w-4 h-4" />
+                        </div>
+                        <div className="min-w-0">
+                          <span className="block text-sm font-serif-cafe font-bold leading-tight truncate">
+                            {item.label}
+                          </span>
+                          <span
+                            className={`block text-[11px] mt-0.5 truncate ${
+                              isActive ? 'text-[#E8DCCF]/85' : 'text-[#7C6656]'
+                            }`}
+                          >
+                            {item.subtitle}
+                          </span>
+                        </div>
+                      </div>
+                      <ChevronRight
+                        className={`w-4 h-4 shrink-0 ${
+                          isActive ? 'text-amber-300' : 'text-[#A8988B]'
+                        }`}
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Quick Actions */}
+              <div className="px-4 py-3 border-t border-[#DECDBE] space-y-1.5">
+                <p className="px-3 pb-1 text-[11px] font-bold uppercase tracking-[0.16em] text-[#7C6656]">
+                  Orders & Account
+                </p>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsSideMenuOpen(false);
+                    onOpenCart();
+                  }}
+                  className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-[#2C1810] hover:bg-[#EFE7DD] transition-colors cursor-pointer"
+                >
+                  <span className="flex items-center gap-3">
+                    <ShoppingBag className="w-4 h-4 text-[#8C5332]" />
+                    <span>Your Coffee Cart</span>
+                  </span>
+                  {totalCount > 0 && (
+                    <span className="text-xs font-bold text-[#8C5332] tabular-nums">
+                      {totalCount} {totalCount === 1 ? 'item' : 'items'}
+                    </span>
+                  )}
+                </button>
+
+                {orders.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsSideMenuOpen(false);
+                      onOpenOrders();
+                    }}
+                    className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-[#2C1810] hover:bg-[#EFE7DD] transition-colors cursor-pointer"
+                  >
+                    <span className="flex items-center gap-3">
+                      <Clock className="w-4 h-4 text-[#8C5332]" />
+                      <span>Order History</span>
+                    </span>
+                    <span className="text-xs font-bold text-[#7C6656] tabular-nums">
+                      {orders.length}
+                    </span>
+                  </button>
+                )}
+
+                {isAuthenticated && user ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsSideMenuOpen(false);
+                        onOpenMyAccount();
+                      }}
+                      className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-[#2C1810] hover:bg-[#EFE7DD] transition-colors cursor-pointer"
+                    >
+                      <span className="flex items-center gap-3">
+                        <UserIcon className="w-4 h-4 text-[#8C5332]" />
+                        <span className="truncate max-w-[160px]">{user.name}</span>
+                      </span>
+                      <span className="text-xs font-semibold text-[#8C5332] tabular-nums">
+                        {user.stampsCount}/8
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={handleLogout}
+                      className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-red-700 hover:bg-red-50 transition-colors cursor-pointer"
+                    >
+                      <LogOut className="w-4 h-4" />
+                      <span>Log Out</span>
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsSideMenuOpen(false);
+                      onOpenAuth();
+                    }}
+                    className="w-full flex items-center justify-center gap-2 mt-2 px-4 py-2.5 rounded-full bg-[#8C5332] hover:bg-[#6F3E22] text-white text-xs font-bold uppercase tracking-wider shadow-sm transition-colors cursor-pointer"
+                  >
+                    <UserIcon className="w-4 h-4" />
+                    <span>Log In / Sign Up</span>
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* Drawer Footer */}
+            <div className="p-4 border-t border-[#DECDBE] bg-[#EFE7DD]/70 text-xs text-[#5D4037] space-y-1">
+              <p className="font-serif-cafe font-bold text-[#2C1810]">White Haven Café</p>
+              <p className="text-[11px] text-[#7C6656]">Novaliches, Quezon City · 8:00 AM – 12:00 MN</p>
+            </div>
+          </aside>
+        </div>
+      )}
+    </>
   );
 };

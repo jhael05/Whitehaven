@@ -40,47 +40,41 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenSocialModal, s
               <li>
                 <button
                   onClick={() => onNavigate('home')}
-                  className="hover:text-white transition-colors"
+                  className="hover:text-white transition-colors cursor-pointer"
                 >
-                  Home & Overview
+                  Home & Welcome
                 </button>
               </li>
               <li>
                 <button
                   onClick={() => onNavigate('menu')}
-                  className="hover:text-white transition-colors"
+                  className="hover:text-white transition-colors cursor-pointer"
                 >
                   Explore Drinks & Bites
                 </button>
               </li>
               <li>
                 <button
+                  onClick={() => onNavigate('rewards')}
+                  className="hover:text-white transition-colors cursor-pointer"
+                >
+                  Loyalty Rewards Card
+                </button>
+              </li>
+              <li>
+                <button
                   onClick={() => onNavigate('about')}
-                  className="hover:text-white transition-colors"
+                  className="hover:text-white transition-colors cursor-pointer"
                 >
                   About Us & Location
                 </button>
               </li>
               <li>
                 <button
-                  onClick={() => {
-                    const el = document.getElementById('menu-section');
-                    el?.scrollIntoView({ behavior: 'smooth' });
-                  }}
-                  className="hover:text-white transition-colors"
+                  onClick={() => onNavigate('menu')}
+                  className="hover:text-white transition-colors cursor-pointer"
                 >
-                  Order for Pick-up
-                </button>
-              </li>
-              <li>
-                <button
-                  onClick={() => {
-                    const el = document.getElementById('menu-section');
-                    el?.scrollIntoView({ behavior: 'smooth' });
-                  }}
-                  className="hover:text-white transition-colors"
-                >
-                  In-Store Table Ordering
+                  Order Online / Table Order
                 </button>
               </li>
             </ul>

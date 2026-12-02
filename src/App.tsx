@@ -45,7 +45,7 @@ const MainAppContent: React.FC = () => {
   const { themeConfig } = useTheme();
 
   // Navigation section
-  const [activeSection, setActiveSection] = useState<'home' | 'menu' | 'about'>('home');
+  const [activeSection, setActiveSection] = useState<'home' | 'menu' | 'rewards' | 'about'>('home');
 
   // Modals state
   const [isAuthOpen, setIsAuthOpen] = useState(false);
@@ -118,17 +118,9 @@ const MainAppContent: React.FC = () => {
   };
 
   const handleNavigate = (sectionId: string) => {
-    if (sectionId === 'home') {
-      setActiveSection('home');
+    if (sectionId === 'home' || sectionId === 'menu' || sectionId === 'rewards' || sectionId === 'about') {
+      setActiveSection(sectionId);
       window.scrollTo({ top: 0, behavior: 'smooth' });
-    } else if (sectionId === 'menu') {
-      setActiveSection('menu');
-      const el = document.getElementById('menu-section');
-      if (el) el.scrollIntoView({ behavior: 'smooth' });
-    } else if (sectionId === 'about') {
-      setActiveSection('about');
-      const el = document.getElementById('about-section');
-      if (el) el.scrollIntoView({ behavior: 'smooth' });
     }
   };
 
@@ -137,10 +129,6 @@ const MainAppContent: React.FC = () => {
       className="min-h-screen flex flex-col selection:bg-[#B38760] selection:text-white transition-colors duration-300"
       style={{ backgroundColor: themeConfig.bgHex }}
     >
-      {/* Top Banner Notice */}
-      <div className="bg-[#3D2517] text-[#FAF7F2] py-2 px-4 text-center text-xs font-medium tracking-wide">
-        ☕ <span className="font-bold">White Haven Café:</span> Serving artisanal coffee & refreshers in Novaliches, QC. Use code <span className="bg-[#8C5332] text-amber-200 px-1.5 py-0.5 rounded font-mono font-bold">WHITEHAVEN10</span> for 10% off!
-      </div>
 
       {/* Global Notification Toast */}
       {toastMessage && (
@@ -232,52 +220,109 @@ const MainAppContent: React.FC = () => {
         onShowToast={showToast}
       />
 
-      <main className="flex-1">
-        {/* Hero Section matching screenshot */}
-        <HomeHero
-          onExploreMenu={() => handleNavigate('menu')}
-          onOpenDelivery={() => {
-            handleNavigate('menu');
-          }}
-          onOpenPickUp={() => {
-            handleNavigate('menu');
-          }}
-          onOpenInStore={() => {
-            handleNavigate('menu');
-          }}
-          onOpenSocialModal={() => setIsSocialModalOpen(true)}
-          socials={socials}
-        />
+      <main className="flex-1 flex flex-col">
+        {activeSection === 'home' && (
+          <HomeHero
+            onExploreMenu={() => handleNavigate('menu')}
+            onOpenDelivery={() => handleNavigate('menu')}
+            onOpenPickUp={() => handleNavigate('menu')}
+            onOpenInStore={() => handleNavigate('menu')}
+            onOpenSocialModal={() => setIsSocialModalOpen(true)}
+            onVisitUs={() => handleNavigate('about')}
+            socials={socials}
+          />
+        )}
 
-        {/* Loyalty Stamp Club Banner */}
-        <LoyaltyStampBanner
-          onOpenAuth={() => {
-            setAuthInitialMode('login');
-            setIsAuthOpen(true);
-          }}
-          onOpenClaimReward={() => setIsFreeDrinkRewardModalOpen(true)}
-          onOpenCart={() => setIsCartOpen(true)}
-        />
+        {activeSection === 'menu' && (
+          <MenuSection
+            onSelectItem={(item) => setSelectedMenuItem(item)}
+            onOpenOrders={() => setIsOrdersHistoryOpen(true)}
+          />
+        )}
 
-        {/* Menu Section with the exact 4 signature drinks + full menu */}
-        <MenuSection
-          onSelectItem={(item) => setSelectedMenuItem(item)}
-          onOpenOrders={() => setIsOrdersHistoryOpen(true)}
-        />
+        {activeSection === 'rewards' && (
+          <section className="py-10 md:py-16 flex-1">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+              <div className="text-center max-w-2xl mx-auto space-y-2">
+                <div className="inline-flex items-center gap-1.5 rounded-full bg-[#E8DCCF] border border-[#DECDBE] px-3.5 py-1 text-xs font-semibold uppercase tracking-widest text-[#8C5332]">
+                  <Award className="w-3.5 h-3.5" />
+                  <span>White Haven Loyalty</span>
+                </div>
+                <h2 className="font-serif-cafe text-4xl sm:text-5xl font-bold tracking-tight text-[#2C1810]">
+                  LOYALTY REWARDS
+                </h2>
+                <p className="text-sm sm:text-base text-[#6F4E37]">
+                  Collect a digital coffee stamp with every handcrafted beverage and redeem your 8th cup on us.
+                </p>
+              </div>
+            </div>
 
-        {/* About Us & Novaliches Location Section matching screenshot */}
-        <AboutUsSection
-          onOpenSocialModal={() => setIsSocialModalOpen(true)}
-          socials={socials}
-        />
+            <div className="mt-8">
+              <LoyaltyStampBanner
+                onOpenAuth={() => {
+                  setAuthInitialMode('login');
+                  setIsAuthOpen(true);
+                }}
+                onOpenClaimReward={() => setIsFreeDrinkRewardModalOpen(true)}
+                onOpenCart={() => setIsCartOpen(true)}
+              />
+            </div>
+
+            <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 mt-10">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div className="rounded-2xl border border-[#DECDBE] bg-[#FAF7F2] p-6 space-y-2">
+                  <span className="text-xs font-bold uppercase tracking-widest text-[#8C5332]">01. Order</span>
+                  <h3 className="font-serif-cafe text-lg font-bold text-[#2C1810]">Sip Your Favorites</h3>
+                  <p className="text-xs text-[#5D4037] leading-relaxed">
+                    Every handcrafted coffee or drink order placed while logged in earns 1 digital stamp toward your card.
+                  </p>
+                </div>
+                <div className="rounded-2xl border border-[#DECDBE] bg-[#FAF7F2] p-6 space-y-2">
+                  <span className="text-xs font-bold uppercase tracking-widest text-[#8C5332]">02. Collect 8</span>
+                  <h3 className="font-serif-cafe text-lg font-bold text-[#2C1810]">Fill Your Card</h3>
+                  <p className="text-xs text-[#5D4037] leading-relaxed">
+                    Track your progress anytime on your Privilège Card or inside your account profile and cart drawer.
+                  </p>
+                </div>
+                <div className="rounded-2xl border border-[#DECDBE] bg-[#FAF7F2] p-6 space-y-2">
+                  <span className="text-xs font-bold uppercase tracking-widest text-[#8C5332]">03. Redeem</span>
+                  <h3 className="font-serif-cafe text-lg font-bold text-[#2C1810]">Enjoy Free Drink</h3>
+                  <p className="text-xs text-[#5D4037] leading-relaxed">
+                    Once you hit 8 stamps, claim any handcrafted drink of your choice for free right at checkout.
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-8 text-center">
+                <button
+                  type="button"
+                  onClick={() => handleNavigate('menu')}
+                  className="inline-flex items-center gap-2 rounded-full bg-[#3D2517] hover:bg-[#2C1810] text-[#FAF7F2] px-7 py-3 text-xs font-bold uppercase tracking-wider shadow-md transition-all cursor-pointer active:scale-95"
+                >
+                  <span>Explore the Menu</span>
+                  <ArrowRight className="w-4 h-4 text-amber-300" />
+                </button>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {activeSection === 'about' && (
+          <AboutUsSection
+            onOpenSocialModal={() => setIsSocialModalOpen(true)}
+            socials={socials}
+          />
+        )}
       </main>
 
-      {/* Footer */}
-      <Footer
-        onNavigate={handleNavigate}
-        onOpenSocialModal={() => setIsSocialModalOpen(true)}
-        socials={socials}
-      />
+      {/* Footer shown on secondary pages so Home stays strictly the Welcome page */}
+      {activeSection !== 'home' && (
+        <Footer
+          onNavigate={handleNavigate}
+          onOpenSocialModal={() => setIsSocialModalOpen(true)}
+          socials={socials}
+        />
+      )}
 
       {/* Floating Bottom Cart Bar (appears when items are in cart and cart drawer is closed) */}
       {totalCount > 0 && !isCartOpen && !isCheckoutOpen && (

@@ -15,6 +15,7 @@ import {
   Coffee,
   MapPin,
   ChevronRight,
+  ShieldCheck,
 } from 'lucide-react';
 
 interface NavbarProps {
@@ -36,7 +37,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   onNavigate,
   onShowToast,
 }) => {
-  const { user, isAuthenticated, logout } = useAuth();
+  const { user, isAuthenticated, isAdmin, logout } = useAuth();
   const { totalCount, orders, setActiveOrderModal } = useCart();
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [isSideMenuOpen, setIsSideMenuOpen] = useState(false);
@@ -321,6 +322,20 @@ export const Navbar: React.FC<NavbarProps> = ({
                       <span>Order History</span>
                     </button>
 
+                    {isAdmin && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsUserMenuOpen(false);
+                          onNavigate('admin');
+                        }}
+                        className="w-full text-left px-3 py-2 text-xs font-bold text-[#8C5332] hover:bg-[#F0E6DB] rounded-lg flex items-center gap-2 cursor-pointer"
+                      >
+                        <ShieldCheck className="w-3.5 h-3.5 text-[#8C5332]" />
+                        <span>Admin Portal</span>
+                      </button>
+                    )}
+
                     <button
                       type="button"
                       onClick={handleLogout}
@@ -523,10 +538,28 @@ export const Navbar: React.FC<NavbarProps> = ({
               </div>
             </div>
 
-            {/* Drawer Footer */}
-            <div className="p-4 border-t border-[#DECDBE] bg-[#EFE7DD]/70 text-xs text-[#5D4037] space-y-1">
-              <p className="font-serif-cafe font-bold text-[#2C1810]">White Haven Café</p>
-              <p className="text-[11px] text-[#7C6656]">Novaliches, Quezon City · 8:00 AM – 12:00 MN</p>
+            {/* Staff & Admin Entry + Drawer Footer */}
+            <div className="p-4 border-t border-[#DECDBE] bg-[#EFE7DD]/70 text-xs text-[#5D4037] space-y-3">
+              <button
+                type="button"
+                onClick={() => handleSideNavigate('admin')}
+                className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border text-left transition-colors cursor-pointer ${
+                  activeSection === 'admin'
+                    ? 'bg-[#3D2517] text-[#FAF7F2] border-[#3D2517]'
+                    : 'bg-[#FAF7F2] text-[#2C1810] border-[#D8C7B6] hover:bg-white'
+                }`}
+              >
+                <span className="flex items-center gap-2.5 font-bold text-xs">
+                  <ShieldCheck className="w-4 h-4 text-[#8C5332]" />
+                  <span>Admin & Staff Portal</span>
+                </span>
+                <ChevronRight className="w-4 h-4 text-[#8C5332]" />
+              </button>
+
+              <div className="space-y-0.5">
+                <p className="font-serif-cafe font-bold text-[#2C1810]">White Haven Café</p>
+                <p className="text-[11px] text-[#7C6656]">Novaliches, Quezon City · 3:00 PM – 1:00 AM</p>
+              </div>
             </div>
           </aside>
         </div>

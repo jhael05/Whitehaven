@@ -1,0 +1,443 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Trusted staff or administrator record for RBAC access.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the admin.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified email address of the admin.",
+          "maxLength": 200
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name of the admin.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "enum": ["super_admin", "admin", "staff"],
+          "description": "Access tier."
+        },
+        "addedBy": {
+          "type": "string",
+          "description": "UID or email of the admin who granted access.",
+          "maxLength": 200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin was added."
+        }
+      },
+      "required": ["uid", "email", "name", "role", "addedBy", "createdAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Non-PII customer loyalty and theme preferences stored under /users/{userId}.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "stampsCount": {
+          "type": "integer",
+          "description": "Loyalty stamp progress from 0 to 8."
+        },
+        "selectedTheme": {
+          "type": "string",
+          "enum": ["warm-classic", "garden-patio", "midnight-espresso", "vanilla-oat", "autumn-cinnamon"]
+        },
+        "provider": {
+          "type": "string",
+          "enum": ["google", "facebook", "instagram", "tiktok", "email"]
+        },
+        "memberSince": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "stampsCount", "provider", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Isolated PII record for customer contact and saved address.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "phoneNumber": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "defaultAddress": {
+          "type": "object",
+          "description": "Saved delivery address details."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "updatedAt"]
+    },
+    "MenuItem": {
+      "title": "MenuItem",
+      "description": "Cafe beverage, meal, or snack item managed by admins.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "price": {
+          "type": "number"
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Coffee",
+            "Non-Coffee",
+            "Blended Frappes",
+            "Soda & Slushies",
+            "Rice Meals & Sandwich",
+            "Pasta & Snacks"
+          ]
+        },
+        "image": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "isBestSeller": {
+          "type": "boolean"
+        },
+        "isFeatured": {
+          "type": "boolean"
+        },
+        "canCustomize": {
+          "type": "boolean"
+        },
+        "isAvailable": {
+          "type": "boolean"
+        },
+        "tags": {
+          "type": "array"
+        },
+        "sortOrder": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description",
+        "price",
+        "category",
+        "image",
+        "isBestSeller",
+        "canCustomize",
+        "isAvailable",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer cafe order tracked across kitchen preparation and fulfillment.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "orderNumber": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 32
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "contactNumber": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "items": {
+          "type": "array"
+        },
+        "subtotal": {
+          "type": "number"
+        },
+        "discount": {
+          "type": "number"
+        },
+        "loyaltyDiscount": {
+          "type": "number"
+        },
+        "claimedFreeDrink": {
+          "type": "boolean"
+        },
+        "deliveryFee": {
+          "type": "number"
+        },
+        "total": {
+          "type": "number"
+        },
+        "orderType": {
+          "type": "string",
+          "enum": ["pickup", "in_store", "delivery"]
+        },
+        "pickupTime": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "tableNumber": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "deliveryDetails": {
+          "type": "object"
+        },
+        "specialInstructions": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["cash", "card", "gcash", "maya"]
+        },
+        "paymentDetails": {
+          "type": "object"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["received", "preparing", "ready", "completed"]
+        },
+        "createdAtDisplay": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "statusUpdatedAtDisplay": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "rating": {
+          "type": "object"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "orderNumber",
+        "userId",
+        "customerName",
+        "contactNumber",
+        "items",
+        "subtotal",
+        "discount",
+        "total",
+        "orderType",
+        "paymentMethod",
+        "status",
+        "createdAtDisplay",
+        "statusUpdatedAtDisplay",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StoreSettings": {
+      "title": "StoreSettings",
+      "description": "Global White Haven Cafe store status, delivery fee, and promos.",
+      "type": "object",
+      "properties": {
+        "isStoreOpen": {
+          "type": "boolean"
+        },
+        "closureMessage": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "deliveryFee": {
+          "type": "number"
+        },
+        "autoAdvanceOrders": {
+          "type": "boolean"
+        },
+        "promoCode": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "promoDiscountPercent": {
+          "type": "number"
+        },
+        "isPromoActive": {
+          "type": "boolean"
+        },
+        "socials": {
+          "type": "object"
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "isStoreOpen",
+        "deliveryFee",
+        "autoAdvanceOrders",
+        "promoCode",
+        "promoDiscountPercent",
+        "isPromoActive",
+        "updatedAt"
+      ]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable administrative action log for thesis accountability.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "action": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "targetType": {
+          "type": "string",
+          "enum": ["order", "menu", "customer", "settings", "team"]
+        },
+        "targetId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "adminUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "adminEmail": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "action", "targetType", "targetId", "adminUid", "adminEmail", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized admin and barista staff accounts."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Customer public/loyalty summary profile without PII."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Customer private PII (email, phone number, saved address)."
+    },
+    "/menuItems/{itemId}": {
+      "schema": { "$ref": "#/entities/MenuItem" },
+      "description": "Live cafe menu items managed by admins."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer orders and kitchen fulfillment state."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/StoreSettings" },
+      "description": "Store-wide settings document at /settings/store."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable audit log of admin actions."
+    }
+  }
+}

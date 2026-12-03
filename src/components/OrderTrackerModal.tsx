@@ -124,20 +124,20 @@ export const OrderTrackerModal: React.FC<OrderTrackerModalProps> = ({
             </div>
           </div>
 
-          {/* Automatic Progress Tracker */}
+          {/* Live Kitchen Progress Tracker */}
           <div className="mb-4 bg-white/70 rounded-2xl p-2.5 border border-[#DECDBE]/80 shadow-xs">
             <div className="flex items-center justify-between text-[11px] font-medium text-[#7C6656] mb-1.5">
               <span className="flex items-center gap-1.5">
                 <span className={`inline-block w-2 h-2 rounded-full ${order.status === 'completed' ? 'bg-emerald-500' : 'bg-[#8C5332] animate-ping'}`} />
                 <span className="font-semibold text-[#3D2517]">
-                  {order.status === 'completed' ? (order.orderType === 'delivery' ? 'Delivered' : 'Order Completed') : 'Automatic Live Tracking'}
+                  {order.status === 'completed' ? (order.orderType === 'delivery' ? 'Delivered' : 'Order Completed') : 'Live Kitchen Sync'}
                 </span>
               </span>
               <span className="text-[10px] text-[#8C5332] font-semibold">
-                {order.status === 'received' && (order.orderType === 'delivery' ? 'Progressing automatically to Brewing & Packing...' : 'Progressing automatically to Brewing...')}
-                {order.status === 'preparing' && (order.orderType === 'delivery' ? 'Progressing automatically to Out for Delivery...' : 'Progressing automatically to Serving...')}
-                {order.status === 'ready' && (order.orderType === 'delivery' ? 'Progressing automatically to Delivered...' : 'Progressing automatically to Complete...')}
-                {order.status === 'completed' && 'All 4 stages completed ✓'}
+                {order.status === 'received' && 'Waiting for barista acceptance...'}
+                {order.status === 'preparing' && (order.orderType === 'delivery' ? 'Barista is brewing & packing...' : 'Barista is crafting your order...')}
+                {order.status === 'ready' && (order.orderType === 'delivery' ? 'Rider is en route...' : 'Ready at counter / table...')}
+                {order.status === 'completed' && 'All 4 stages completed'}
               </span>
             </div>
             <div className="w-full h-2 rounded-full bg-[#E5D7C7] overflow-hidden">

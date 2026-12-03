@@ -52,6 +52,8 @@ export interface MenuItem {
   isBestSeller?: boolean;
   isFeatured?: boolean;
   canCustomize?: boolean;
+  isAvailable?: boolean;
+  sortOrder?: number;
   tags?: string[];
 }
 
@@ -92,7 +94,9 @@ export interface DeliveryDetails {
 export interface Order {
   id: string;
   orderNumber: string;
+  userId?: string;
   createdAt: string;
+  createdAtMs?: number;
   items: CartItem[];
   subtotal: number;
   discount: number;
@@ -118,6 +122,54 @@ export interface Order {
   status: OrderStatus;
   statusUpdatedAt: string;
   rating?: OrderRating;
+}
+
+export interface StoreSocials {
+  facebook: string;
+  instagram: string;
+  tiktok: string;
+}
+
+export interface StoreSettings {
+  isStoreOpen: boolean;
+  closureMessage: string;
+  deliveryFee: number;
+  autoAdvanceOrders: boolean;
+  promoCode: string;
+  promoDiscountPercent: number;
+  isPromoActive: boolean;
+  socials: StoreSocials;
+  updatedBy?: string;
+}
+
+export interface AdminUserRecord {
+  uid: string;
+  email: string;
+  name: string;
+  role: 'super_admin' | 'admin' | 'staff';
+  addedBy: string;
+  createdAtDisplay?: string;
+}
+
+export interface CustomerProfileRecord {
+  uid: string;
+  displayName: string;
+  stampsCount: number;
+  selectedTheme?: CafeThemeId;
+  provider: 'google' | 'facebook' | 'instagram' | 'tiktok' | 'email';
+  memberSince?: string;
+  email?: string;
+  phoneNumber?: string;
+}
+
+export interface AuditLogRecord {
+  id: string;
+  action: string;
+  targetType: 'order' | 'menu' | 'customer' | 'settings' | 'team';
+  targetId: string;
+  adminUid: string;
+  adminEmail: string;
+  createdAtDisplay: string;
 }
 
 export type CafeThemeId = 'warm-classic' | 'garden-patio' | 'midnight-espresso' | 'vanilla-oat' | 'autumn-cinnamon';

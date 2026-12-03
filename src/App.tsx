@@ -5,6 +5,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { StoreProvider, useStore } from './context/StoreContext';
 import { ThemeProvider, useTheme } from './context/ThemeContext';
 import { CartProvider, useCart } from './context/CartContext';
 import { Navbar } from './components/Navbar';
@@ -22,6 +23,7 @@ import { OrdersHistoryModal } from './components/OrdersHistoryModal';
 import { SocialLinksModal } from './components/SocialLinksModal';
 import { LoyaltyStampBanner } from './components/LoyaltyStampBanner';
 import { FreeDrinkRewardModal } from './components/FreeDrinkRewardModal';
+import { AdminDashboard } from './components/AdminDashboard';
 import { ErrorBoundary } from './components/ErrorBoundary';
 
 import { MenuItem, Order } from './types/cafe';
@@ -41,11 +43,12 @@ const MainAppContent: React.FC = () => {
     orderNotification,
     dismissOrderNotification,
   } = useCart();
-  const { isAuthenticated, user } = useAuth();
+  const { isAuthenticated, isAdmin, user } = useAuth();
+  const { storeSettings, updateStoreSettings } = useStore();
   const { themeConfig } = useTheme();
 
   // Navigation section
-  const [activeSection, setActiveSection] = useState<'home' | 'menu' | 'rewards' | 'about'>('home');
+  const [activeSection, setActiveSection] = useState<'home' | 'menu' | 'rewards' | 'about' | 'admin'>('home');
 
   // Modals state
   const [isAuthOpen, setIsAuthOpen] = useState(false);
@@ -115,10 +118,25 @@ const MainAppContent: React.FC = () => {
   const handleUpdateSocials = (updated: { facebook: string; instagram: string; tiktok: string }) => {
     setSocials(updated);
     localStorage.setItem(SOCIALS_STORAGE_KEY, JSON.stringify(updated));
+    if (isAdmin) {
+      void updateStoreSettings({ socials: updated });
+    }
   };
 
+  useEffect(() => {
+    if (storeSettings?.socials) {
+      setSocials(storeSettings.socials);
+    }
+  }, [storeSettings]);
+
   const handleNavigate = (sectionId: string) => {
-    if (sectionId === 'home' || sectionId === 'menu' || sectionId === 'rewards' || sectionId === 'about') {
+    if (
+      sectionId === 'home' ||
+      sectionId === 'menu' ||
+      sectionId === 'rewards' ||
+      sectionId === 'about' ||
+      sectionId === 'admin'
+    ) {
       setActiveSection(sectionId);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -206,21 +224,29 @@ const MainAppContent: React.FC = () => {
         </aside>
       )}
 
-      {/* Main Navbar */}
-      <Navbar
-        onOpenAuth={() => {
-          setAuthInitialMode('login');
-          setIsAuthOpen(true);
-        }}
-        onOpenCart={() => setIsCartOpen(true)}
-        onOpenOrders={() => setIsOrdersHistoryOpen(true)}
-        onOpenMyAccount={() => setIsMyAccountOpen(true)}
-        activeSection={activeSection}
-        onNavigate={handleNavigate}
-        onShowToast={showToast}
-      />
+      {/* Main Navbar (hidden inside full-screen Admin Console) */}
+      {activeSection !== 'admin' && (
+        <Navbar
+          onOpenAuth={() => {
+            setAuthInitialMode('login');
+            setIsAuthOpen(true);
+          }}
+          onOpenCart={() => setIsCartOpen(true)}
+          onOpenOrders={() => setIsOrdersHistoryOpen(true)}
+          onOpenMyAccount={() => setIsMyAccountOpen(true)}
+          activeSection={activeSection}
+          onNavigate={handleNavigate}
+          onShowToast={showToast}
+        />
+      )}
 
       <main className="flex-1 flex flex-col">
+        {activeSection === 'admin' && (
+          <AdminDashboard
+            onReturnStorefront={() => handleNavigate('home')}
+            onShowToast={showToast}
+          />
+        )}
         {activeSection === 'home' && (
           <HomeHero
             onExploreMenu={() => handleNavigate('menu')}
@@ -315,8 +341,8 @@ const MainAppContent: React.FC = () => {
         )}
       </main>
 
-      {/* Footer shown on secondary pages so Home stays strictly the Welcome page */}
-      {activeSection !== 'home' && (
+      {/* Footer shown on secondary customer pages so Home stays Welcome page and Admin stays workspace */}
+      {activeSection !== 'home' && activeSection !== 'admin' && (
         <Footer
           onNavigate={handleNavigate}
           onOpenSocialModal={() => setIsSocialModalOpen(true)}
@@ -324,8 +350,8 @@ const MainAppContent: React.FC = () => {
         />
       )}
 
-      {/* Floating Bottom Cart Bar (appears when items are in cart and cart drawer is closed) */}
-      {totalCount > 0 && !isCartOpen && !isCheckoutOpen && (
+      {/* Floating Bottom Cart Bar (appears on customer pages when items are in cart) */}
+      {activeSection !== 'admin' && totalCount > 0 && !isCartOpen && !isCheckoutOpen && (
         <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-30 w-full max-w-md px-4 animate-fade-in-up">
           <div className="rounded-full bg-[#2C1810]/95 backdrop-blur-md p-2.5 pr-4 shadow-2xl border border-white/10 flex items-center justify-between text-white">
             <div className="flex items-center gap-3 pl-2">
@@ -455,11 +481,13 @@ export default function App() {
   return (
     <ErrorBoundary>
       <AuthProvider>
-        <ThemeProvider>
-          <CartProvider>
-            <MainAppContent />
-          </CartProvider>
-        </ThemeProvider>
+        <StoreProvider>
+          <ThemeProvider>
+            <CartProvider>
+              <MainAppContent />
+            </CartProvider>
+          </ThemeProvider>
+        </StoreProvider>
       </AuthProvider>
     </ErrorBoundary>
   );

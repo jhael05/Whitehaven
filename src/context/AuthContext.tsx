@@ -1,4 +1,25 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import {
+  doc,
+  getDoc,
+  setDoc,
+  updateDoc,
+  onSnapshot,
+} from 'firebase/firestore';
+import {
+  auth,
+  db,
+  googleProvider,
+  signInWithPopup,
+  signOut,
+  onAuthStateChanged,
+  serverTimestamp,
+  BOOTSTRAPPED_ADMIN_EMAIL,
+  OperationType,
+  handleFirestoreError,
+  stripUndefined,
+  FirebaseUser,
+} from '../firebase';
 import { User, AccountRecord } from '../types/cafe';
 
 interface AuthResponse {
@@ -9,18 +30,37 @@ interface AuthResponse {
 
 interface AuthContextType {
   user: User | null;
+  firebaseUser: FirebaseUser | null;
+  isAuthReady: boolean;
   isAuthenticated: boolean;
+  isAdmin: boolean;
+  adminRole: 'super_admin' | 'admin' | 'staff' | null;
   registeredAccounts: AccountRecord[];
+  signInWithGoogle: () => Promise<AuthResponse>;
   loginWithCredentials: (emailOrContact: string, password: string) => AuthResponse;
-  registerAccount: (name: string, emailOrContact: string, password: string, provider?: AccountRecord['provider']) => AuthResponse;
+  registerAccount: (
+    name: string,
+    emailOrContact: string,
+    password: string,
+    provider?: AccountRecord['provider']
+  ) => AuthResponse;
   loginWithSocialAccount: (
     provider: 'google' | 'facebook' | 'instagram' | 'tiktok',
     emailOrContact: string,
     name: string
   ) => AuthResponse;
   logout: () => void;
-  requestPasswordResetOtp: (emailOrContact: string) => { success: boolean; otp?: string; error?: string };
-  resetPasswordWithOtp: (emailOrContact: string, enteredOtp: string, expectedOtp: string, newPassword: string) => AuthResponse;
+  requestPasswordResetOtp: (emailOrContact: string) => {
+    success: boolean;
+    otp?: string;
+    error?: string;
+  };
+  resetPasswordWithOtp: (
+    emailOrContact: string,
+    enteredOtp: string,
+    expectedOtp: string,
+    newPassword: string
+  ) => AuthResponse;
   updateUserProfile: (updates: Partial<User>) => AuthResponse;
   changePassword: (oldPassword: string, newPassword: string) => AuthResponse;
   saveDefaultAddress: (address: User['defaultAddress']) => void;
@@ -35,7 +75,6 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 const SESSION_STORAGE_KEY = 'white_haven_user_session_clean';
 const ACCOUNTS_STORAGE_KEY = 'white_haven_registered_accounts_clean';
 
-// Function to remove any legacy Unsplash URLs so all accounts strictly use body icon by default
 const sanitizeAvatar = (url?: string): string | undefined => {
   if (!url) return undefined;
   if (url.includes('images.unsplash.com') || url.includes('unsplash.com')) {
@@ -45,7 +84,12 @@ const sanitizeAvatar = (url?: string): string | undefined => {
 };
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  // 1. Registered Accounts Database (Sanitized to ensure no random Unsplash avatars)
+  const [firebaseUser, setFirebaseUser] = useState<FirebaseUser | null>(null);
+  const [isAuthReady, setIsAuthReady] = useState(false);
+  const [isAdminDocPresent, setIsAdminDocPresent] = useState(false);
+  const [adminRole, setAdminRole] = useState<'super_admin' | 'admin' | 'staff' | null>(null);
+
+  // Local registered accounts for email/social legacy flows
   const [registeredAccounts, setRegisteredAccounts] = useState<AccountRecord[]>(() => {
     try {
       const saved = localStorage.getItem(ACCOUNTS_STORAGE_KEY);
@@ -68,7 +112,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     localStorage.setItem(ACCOUNTS_STORAGE_KEY, JSON.stringify(registeredAccounts));
   }, [registeredAccounts]);
 
-  // 2. Active Session (Sanitized to ensure no random Unsplash avatars)
   const [user, setUser] = useState<User | null>(() => {
     try {
       const saved = localStorage.getItem(SESSION_STORAGE_KEY);
@@ -95,7 +138,184 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, [user]);
 
-  // Normalize email/phone
+  const isBootstrappedAdmin = Boolean(
+    firebaseUser?.emailVerified &&
+      firebaseUser?.email?.toLowerCase() === BOOTSTRAPPED_ADMIN_EMAIL.toLowerCase()
+  );
+
+  const isAdmin = Boolean(isBootstrappedAdmin || isAdminDocPresent);
+
+  // Listen to Firebase Auth state & sync Firestore user profile + admin role
+  useEffect(() => {
+    let unsubProfile: (() => void) | null = null;
+    let unsubPrivate: (() => void) | null = null;
+    let unsubAdmin: (() => void) | null = null;
+
+    const unsubAuth = onAuthStateChanged(auth, async (fbUser) => {
+      if (unsubProfile) {
+        unsubProfile();
+        unsubProfile = null;
+      }
+      if (unsubPrivate) {
+        unsubPrivate();
+        unsubPrivate = null;
+      }
+      if (unsubAdmin) {
+        unsubAdmin();
+        unsubAdmin = null;
+      }
+
+      setFirebaseUser(fbUser);
+
+      if (!fbUser) {
+        setIsAdminDocPresent(false);
+        setAdminRole(null);
+        setIsAuthReady(true);
+        return;
+      }
+
+      const isBootstrap = Boolean(
+        fbUser.emailVerified &&
+          fbUser.email?.toLowerCase() === BOOTSTRAPPED_ADMIN_EMAIL.toLowerCase()
+      );
+
+      // Listen to /admins/{uid}
+      unsubAdmin = onSnapshot(
+        doc(db, 'admins', fbUser.uid),
+        (snap) => {
+          if (snap.exists()) {
+            const data = snap.data();
+            setIsAdminDocPresent(true);
+            setAdminRole((data.role as 'super_admin' | 'admin' | 'staff') || 'admin');
+          } else {
+            setIsAdminDocPresent(false);
+            setAdminRole(isBootstrap ? 'super_admin' : null);
+          }
+        },
+        () => {
+          setIsAdminDocPresent(false);
+          setAdminRole(isBootstrap ? 'super_admin' : null);
+        }
+      );
+
+      // Ensure /users/{uid} and /users/{uid}/private/info exist if verified
+      if (fbUser.emailVerified) {
+        const userRef = doc(db, 'users', fbUser.uid);
+        const privateRef = doc(db, 'users', fbUser.uid, 'private', 'info');
+        const todayDate = new Date().toISOString().split('T')[0];
+
+        try {
+          const snap = await getDoc(userRef);
+          if (!snap.exists()) {
+            await setDoc(userRef, {
+              uid: fbUser.uid,
+              displayName: (fbUser.displayName || fbUser.email?.split('@')[0] || 'Guest').slice(0, 120),
+              stampsCount: 1,
+              provider: 'google',
+              memberSince: todayDate,
+              createdAt: serverTimestamp(),
+              updatedAt: serverTimestamp(),
+            });
+          }
+
+          const privSnap = await getDoc(privateRef);
+          if (!privSnap.exists()) {
+            await setDoc(privateRef, {
+              uid: fbUser.uid,
+              email: (fbUser.email || 'user@whitehaven.cafe').slice(0, 200),
+              updatedAt: serverTimestamp(),
+            });
+          }
+        } catch (error) {
+          console.warn('Firestore profile bootstrap warning:', error);
+        }
+
+        // Subscribe to live profile updates (e.g. Admin updating loyalty stamps)
+        unsubProfile = onSnapshot(
+          userRef,
+          (snap) => {
+            if (snap.exists()) {
+              const data = snap.data();
+              setUser((prev) => ({
+                id: fbUser.uid,
+                name: String(data.displayName || fbUser.displayName || 'Guest'),
+                emailOrContact: fbUser.email || prev?.emailOrContact || '',
+                phoneNumber: prev?.phoneNumber,
+                provider: 'google',
+                avatarUrl: sanitizeAvatar(fbUser.photoURL || prev?.avatarUrl),
+                stampsCount: typeof data.stampsCount === 'number' ? data.stampsCount : 1,
+                selectedTheme: data.selectedTheme || prev?.selectedTheme,
+                defaultAddress: prev?.defaultAddress,
+                memberSince: data.memberSince || todayDate,
+              }));
+            }
+          },
+          (error) => {
+            handleFirestoreError(error, OperationType.GET, `users/${fbUser.uid}`);
+          }
+        );
+
+        unsubPrivate = onSnapshot(
+          privateRef,
+          (snap) => {
+            if (snap.exists()) {
+              const priv = snap.data();
+              setUser((prev) =>
+                prev
+                  ? {
+                      ...prev,
+                      phoneNumber: priv.phoneNumber || prev.phoneNumber,
+                      defaultAddress: priv.defaultAddress || prev.defaultAddress,
+                    }
+                  : prev
+              );
+            }
+          },
+          (error) => {
+            handleFirestoreError(error, OperationType.GET, `users/${fbUser.uid}/private/info`);
+          }
+        );
+      }
+
+      setIsAuthReady(true);
+    });
+
+    return () => {
+      unsubAuth();
+      if (unsubProfile) unsubProfile();
+      if (unsubPrivate) unsubPrivate();
+      if (unsubAdmin) unsubAdmin();
+    };
+  }, []);
+
+  const signInWithGoogle = async (): Promise<AuthResponse> => {
+    try {
+      const cred = await signInWithPopup(auth, googleProvider);
+      const fbUser = cred.user;
+      const todayDate = new Date().toISOString().split('T')[0];
+
+      const activeUser: User = {
+        id: fbUser.uid,
+        name: fbUser.displayName || fbUser.email?.split('@')[0] || 'White Haven Guest',
+        emailOrContact: fbUser.email || '',
+        provider: 'google',
+        avatarUrl: sanitizeAvatar(fbUser.photoURL || undefined),
+        stampsCount: 1,
+        memberSince: todayDate,
+      };
+      setUser(activeUser);
+      return { success: true, user: activeUser };
+    } catch (error: any) {
+      const msg =
+        error?.code === 'auth/popup-closed-by-user'
+          ? 'Google sign-in popup was closed before finishing.'
+          : error?.code === 'auth/popup-blocked'
+          ? 'Browser blocked the Google sign-in popup. Please allow popups and try again.'
+          : error?.message || 'Unable to sign in with Google.';
+      return { success: false, error: msg };
+    }
+  };
+
   const normalizeIdentifier = (val: string) => {
     const trimmed = val.trim();
     if (trimmed.includes('@')) {
@@ -104,7 +324,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return trimmed.replace(/[\s\-()]/g, '');
   };
 
-  // 1. STRICT LOGIN WITH CREDENTIALS
   const loginWithCredentials = (emailOrContact: string, password: string): AuthResponse => {
     const normId = normalizeIdentifier(emailOrContact);
     if (!normId) {
@@ -115,7 +334,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
 
     const found = registeredAccounts.find(
-      acc => normalizeIdentifier(acc.emailOrContact) === normId
+      (acc) => normalizeIdentifier(acc.emailOrContact) === normId
     );
 
     if (!found) {
@@ -132,7 +351,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       };
     }
 
-    // Exact credentials match
     const activeUser: User = {
       id: found.id,
       name: found.name,
@@ -150,7 +368,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return { success: true, user: activeUser };
   };
 
-  // 2. STRICT SIGN UP (Registers new real account with clean body icon default)
   const registerAccount = (
     name: string,
     emailOrContact: string,
@@ -171,7 +388,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
 
     const existing = registeredAccounts.find(
-      acc => normalizeIdentifier(acc.emailOrContact) === normId
+      (acc) => normalizeIdentifier(acc.emailOrContact) === normId
     );
 
     if (existing) {
@@ -188,12 +405,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       emailOrContact: emailOrContact.trim(),
       password,
       provider,
-      avatarUrl: undefined, // Body icon default only! No random pictures.
-      stampsCount: 1, // 1 welcome stamp
+      avatarUrl: undefined,
+      stampsCount: 1,
       createdAt: todayDate,
     };
 
-    setRegisteredAccounts(prev => [newAccount, ...prev]);
+    setRegisteredAccounts((prev) => [newAccount, ...prev]);
 
     const activeUser: User = {
       id: newAccount.id,
@@ -209,7 +426,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return { success: true, user: activeUser };
   };
 
-  // 3. SOCIAL ACCOUNT AUTHENTICATION (Google, Facebook, Instagram, TikTok)
   const loginWithSocialAccount = (
     provider: 'google' | 'facebook' | 'instagram' | 'tiktok',
     emailOrContact: string,
@@ -226,11 +442,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
 
     const existing = registeredAccounts.find(
-      acc => normalizeIdentifier(acc.emailOrContact) === normId
+      (acc) => normalizeIdentifier(acc.emailOrContact) === normId
     );
 
     if (existing) {
-      // Log into existing account
       const activeUser: User = {
         id: existing.id,
         name: existing.name,
@@ -247,7 +462,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return { success: true, user: activeUser };
     }
 
-    // Register new real account through social provider
     const todayDate = new Date().toISOString().split('T')[0];
     const newAccount: AccountRecord = {
       id: `acc_${provider}_${Date.now()}`,
@@ -255,12 +469,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       emailOrContact: emailOrContact.trim(),
       password: `social_auth_${Date.now()}`,
       provider,
-      avatarUrl: undefined, // Body icon default only! No random pictures.
+      avatarUrl: undefined,
       stampsCount: 1,
       createdAt: todayDate,
     };
 
-    setRegisteredAccounts(prev => [newAccount, ...prev]);
+    setRegisteredAccounts((prev) => [newAccount, ...prev]);
 
     const activeUser: User = {
       id: newAccount.id,
@@ -276,7 +490,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return { success: true, user: activeUser };
   };
 
-  // 4. FORGOT PASSWORD OTP
   const requestPasswordResetOtp = (emailOrContact: string) => {
     const normId = normalizeIdentifier(emailOrContact);
     if (!normId) {
@@ -284,7 +497,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
 
     const found = registeredAccounts.find(
-      acc => normalizeIdentifier(acc.emailOrContact) === normId
+      (acc) => normalizeIdentifier(acc.emailOrContact) === normId
     );
 
     if (!found) {
@@ -294,12 +507,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       };
     }
 
-    // Generate random 6-digit OTP
     const generatedOtp = Math.floor(100000 + Math.random() * 900000).toString();
     return { success: true, otp: generatedOtp };
   };
 
-  // 5. RESET PASSWORD
   const resetPasswordWithOtp = (
     emailOrContact: string,
     enteredOtp: string,
@@ -318,8 +529,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     let updatedUser: User | null = null;
     let found = false;
 
-    setRegisteredAccounts(prev =>
-      prev.map(acc => {
+    setRegisteredAccounts((prev) =>
+      prev.map((acc) => {
         if (normalizeIdentifier(acc.emailOrContact) === normId) {
           found = true;
           const updated = { ...acc, password: newPassword };
@@ -351,24 +562,43 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const logout = () => {
     setUser(null);
     localStorage.removeItem(SESSION_STORAGE_KEY);
+    if (auth.currentUser) {
+      signOut(auth).catch((err) => console.warn('Sign out error:', err));
+    }
+  };
+
+  const syncStampsToCloud = async (nextCount: number) => {
+    if (!firebaseUser || !firebaseUser.emailVerified) return;
+    const path = `users/${firebaseUser.uid}`;
+    try {
+      await updateDoc(doc(db, 'users', firebaseUser.uid), {
+        stampsCount: nextCount,
+        updatedAt: serverTimestamp(),
+      });
+    } catch (error) {
+      console.warn('Stamp sync skipped:', error);
+    }
+    void path;
   };
 
   const addLoyaltyStamp = (count = 1) => {
     if (!user) return;
     const newCount = Math.min(8, (user.stampsCount || 0) + count);
-    setUser(prev => (prev ? { ...prev, stampsCount: newCount } : null));
-    setRegisteredAccounts(prev =>
-      prev.map(acc => (acc.id === user.id ? { ...acc, stampsCount: newCount } : acc))
+    setUser((prev) => (prev ? { ...prev, stampsCount: newCount } : null));
+    setRegisteredAccounts((prev) =>
+      prev.map((acc) => (acc.id === user.id ? { ...acc, stampsCount: newCount } : acc))
     );
+    void syncStampsToCloud(newCount);
   };
 
   const setStampsCount = (count: number) => {
     if (!user) return;
     const clamped = Math.max(0, Math.min(8, count));
-    setUser(prev => (prev ? { ...prev, stampsCount: clamped } : null));
-    setRegisteredAccounts(prev =>
-      prev.map(acc => (acc.id === user.id ? { ...acc, stampsCount: clamped } : acc))
+    setUser((prev) => (prev ? { ...prev, stampsCount: clamped } : null));
+    setRegisteredAccounts((prev) =>
+      prev.map((acc) => (acc.id === user.id ? { ...acc, stampsCount: clamped } : acc))
     );
+    void syncStampsToCloud(clamped);
   };
 
   const updateUserProfile = (updates: Partial<User>): AuthResponse => {
@@ -381,8 +611,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     };
 
     setUser(updatedUser);
-    setRegisteredAccounts(prev =>
-      prev.map(acc => {
+    setRegisteredAccounts((prev) =>
+      prev.map((acc) => {
         if (acc.id === user.id) {
           return {
             ...acc,
@@ -397,16 +627,37 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       })
     );
 
+    if (firebaseUser && firebaseUser.emailVerified) {
+      const publicUpdates = stripUndefined({
+        displayName: updatedUser.name.slice(0, 120),
+        selectedTheme: updatedUser.selectedTheme,
+        updatedAt: serverTimestamp(),
+      });
+      updateDoc(doc(db, 'users', firebaseUser.uid), publicUpdates).catch((err) =>
+        console.warn('Public profile sync error:', err)
+      );
+
+      if (updates.phoneNumber !== undefined || updates.defaultAddress !== undefined) {
+        const privUpdates = stripUndefined({
+          phoneNumber: updatedUser.phoneNumber?.slice(0, 40),
+          defaultAddress: updatedUser.defaultAddress,
+          updatedAt: serverTimestamp(),
+        });
+        updateDoc(doc(db, 'users', firebaseUser.uid, 'private', 'info'), privUpdates).catch((err) =>
+          console.warn('Private info sync error:', err)
+        );
+      }
+    }
+
     return { success: true, user: updatedUser };
   };
 
   const changePassword = (oldPassword: string, newPassword: string): AuthResponse => {
     if (!user) return { success: false, error: 'You must be logged in to change your password.' };
 
-    const account = registeredAccounts.find(acc => acc.id === user.id);
+    const account = registeredAccounts.find((acc) => acc.id === user.id);
     if (!account) return { success: false, error: 'Account record not found.' };
 
-    // For social accounts that don't have user-set passwords, allow setting if oldPassword matches or starts with social_auth
     const isSocialDefault = account.password.startsWith('social_auth_');
     if (!isSocialDefault && account.password !== oldPassword) {
       return { success: false, error: 'Current password is incorrect. Please try again.' };
@@ -416,8 +667,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return { success: false, error: 'New password must be at least 6 characters long.' };
     }
 
-    setRegisteredAccounts(prev =>
-      prev.map(acc => (acc.id === user.id ? { ...acc, password: newPassword } : acc))
+    setRegisteredAccounts((prev) =>
+      prev.map((acc) => (acc.id === user.id ? { ...acc, password: newPassword } : acc))
     );
 
     return { success: true };
@@ -425,26 +676,39 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const saveDefaultAddress = (address: User['defaultAddress']) => {
     if (!user) return;
-    setUser(prev => (prev ? { ...prev, defaultAddress: address } : null));
-    setRegisteredAccounts(prev =>
-      prev.map(acc => (acc.id === user.id ? { ...acc, defaultAddress: address } : acc))
+    setUser((prev) => (prev ? { ...prev, defaultAddress: address } : null));
+    setRegisteredAccounts((prev) =>
+      prev.map((acc) => (acc.id === user.id ? { ...acc, defaultAddress: address } : acc))
     );
+    if (firebaseUser && firebaseUser.emailVerified && address) {
+      updateDoc(doc(db, 'users', firebaseUser.uid, 'private', 'info'), {
+        defaultAddress: stripUndefined(address),
+        updatedAt: serverTimestamp(),
+      }).catch((err) => console.warn('Address sync error:', err));
+    }
   };
 
   const setUserTheme = (themeId: User['selectedTheme']) => {
     if (!user) return;
-    setUser(prev => (prev ? { ...prev, selectedTheme: themeId } : null));
-    setRegisteredAccounts(prev =>
-      prev.map(acc => (acc.id === user.id ? { ...acc, selectedTheme: themeId } : acc))
+    setUser((prev) => (prev ? { ...prev, selectedTheme: themeId } : null));
+    setRegisteredAccounts((prev) =>
+      prev.map((acc) => (acc.id === user.id ? { ...acc, selectedTheme: themeId } : acc))
     );
+    if (firebaseUser && firebaseUser.emailVerified && themeId) {
+      updateDoc(doc(db, 'users', firebaseUser.uid), {
+        selectedTheme: themeId,
+        updatedAt: serverTimestamp(),
+      }).catch((err) => console.warn('Theme sync error:', err));
+    }
   };
 
   const claimLoyaltyReward = () => {
     if (!user || user.stampsCount < 8) return false;
-    setUser(prev => (prev ? { ...prev, stampsCount: 0 } : null));
-    setRegisteredAccounts(prev =>
-      prev.map(acc => (acc.id === user.id ? { ...acc, stampsCount: 0 } : acc))
+    setUser((prev) => (prev ? { ...prev, stampsCount: 0 } : null));
+    setRegisteredAccounts((prev) =>
+      prev.map((acc) => (acc.id === user.id ? { ...acc, stampsCount: 0 } : acc))
     );
+    void syncStampsToCloud(0);
     return true;
   };
 
@@ -452,8 +716,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     <AuthContext.Provider
       value={{
         user,
+        firebaseUser,
+        isAuthReady,
         isAuthenticated: !!user,
+        isAdmin,
+        adminRole,
         registeredAccounts,
+        signInWithGoogle,
         loginWithCredentials,
         registerAccount,
         loginWithSocialAccount,

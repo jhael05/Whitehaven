@@ -1,4 +1,22 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
+import {
+  collection,
+  doc,
+  onSnapshot,
+  query,
+  setDoc,
+  updateDoc,
+  where,
+} from 'firebase/firestore';
+import {
+  db,
+  serverTimestamp,
+  OperationType,
+  handleFirestoreError,
+  stripUndefined,
+} from '../firebase';
+import { useAuth } from './AuthContext';
+import { useStore } from './StoreContext';
 import {
   MenuItem,
   Customization,
@@ -8,7 +26,6 @@ import {
   Order,
   OrderStatus,
   DeliveryDetails,
-  OrderRating,
   UsualDrink,
   UsualCombo,
   UsualComboItem,
@@ -108,7 +125,56 @@ const DEFAULT_CUSTOMIZATION: Customization = {
   addOns: [],
 };
 
+export const getStatusNotificationCopy = (order: {
+  orderNumber: string;
+  orderType: OrderType;
+  tableNumber?: string;
+  deliveryDetails?: DeliveryDetails;
+}, status: OrderStatus): { title: string; message: string } => {
+  switch (status) {
+    case 'received':
+      return {
+        title: 'Order Received',
+        message: `Order ${order.orderNumber} has been received and sent to the White Haven kitchen.`,
+      };
+    case 'preparing':
+      return {
+        title: order.orderType === 'delivery' ? 'Brewing & Packing for Delivery' : 'Brewing & Crafting',
+        message:
+          order.orderType === 'delivery'
+            ? `Order ${order.orderNumber} is brewing and being packed for delivery.`
+            : `Order ${order.orderNumber} is now brewing at the espresso bar.`,
+      };
+    case 'ready':
+      return {
+        title:
+          order.orderType === 'delivery'
+            ? 'Out for Delivery'
+            : order.orderType === 'pickup'
+            ? 'Ready for Pick-up'
+            : 'Serving to Table',
+        message:
+          order.orderType === 'delivery'
+            ? `Rider is on the way with Order ${order.orderNumber} to ${order.deliveryDetails?.street || 'your address'}.`
+            : order.orderType === 'pickup'
+            ? `Order ${order.orderNumber} is packed and ready at the pick-up counter.`
+            : `Order ${order.orderNumber} is freshly brewed and heading to ${order.tableNumber || 'your table'}.`,
+      };
+    case 'completed':
+      return {
+        title: order.orderType === 'delivery' ? 'Delivered & Enjoy' : 'Order Completed',
+        message:
+          order.orderType === 'delivery'
+            ? `Order ${order.orderNumber} has been delivered to your doorstep.`
+            : `Order ${order.orderNumber} is completed. Thank you for choosing White Haven Café.`,
+      };
+  }
+};
+
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { firebaseUser } = useAuth();
+  const { storeSettings } = useStore();
+
   const [items, setItems] = useState<CartItem[]>(() => {
     try {
       const saved = localStorage.getItem(CART_STORAGE_KEY);
@@ -123,12 +189,13 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const saved = localStorage.getItem(ORDERS_STORAGE_KEY);
       if (!saved) return [];
       const parsed: Order[] = JSON.parse(saved);
-      // Ensure orders from past sessions aren't stuck in active/ready state on app startup
-      return parsed.map(o => (o.status !== 'completed' ? { ...o, status: 'completed' as OrderStatus } : o));
+      return parsed;
     } catch {
       return [];
     }
   });
+
+  const prevStatusMapRef = useRef<Record<string, OrderStatus>>({});
 
   const [orderType, setOrderType] = useState<OrderType>('pickup');
   const [pickupTime, setPickupTime] = useState<string>('As soon as possible (15-20 mins)');
@@ -140,10 +207,9 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [activeOrderModal, setActiveOrderModal] = useState<Order | null>(null);
   const [orderNotification, setOrderNotification] = useState<OrderNotification | null>(null);
 
-  // Play a pleasant ambient cafe chime on status notification
-  const playNotificationChime = (type: 'received' | 'preparing' | 'ready' | 'completed') => {
+  const playNotificationChime = (type: OrderStatus) => {
     try {
-      const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
+      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       if (!AudioCtx) return;
       const ctx = new AudioCtx();
       const osc = ctx.createOscillator();
@@ -163,9 +229,99 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       osc.start();
       osc.stop(ctx.currentTime + 0.35);
     } catch {
-      // Audio autoplay policy catch
+      // Audio autoplay catch
     }
   };
+
+  // Real-time Firestore listener for authenticated customer's orders
+  useEffect(() => {
+    if (!firebaseUser || !firebaseUser.emailVerified) return;
+
+    const ordersQuery = query(
+      collection(db, 'orders'),
+      where('userId', '==', firebaseUser.uid)
+    );
+
+    const unsubscribe = onSnapshot(
+      ordersQuery,
+      (snapshot) => {
+        const cloudOrders: Order[] = snapshot.docs.map((docSnap) => {
+          const d = docSnap.data();
+          const createdTs = d.createdAt?.toMillis ? d.createdAt.toMillis() : Date.now();
+          return {
+            id: d.id || docSnap.id,
+            orderNumber: String(d.orderNumber || ''),
+            userId: String(d.userId || ''),
+            createdAt: String(d.createdAtDisplay || ''),
+            createdAtMs: createdTs,
+            items: Array.isArray(d.items) ? (d.items as CartItem[]) : [],
+            subtotal: Number(d.subtotal || 0),
+            discount: Number(d.discount || 0),
+            loyaltyDiscount: typeof d.loyaltyDiscount === 'number' ? d.loyaltyDiscount : undefined,
+            claimedFreeDrink: Boolean(d.claimedFreeDrink),
+            deliveryFee: typeof d.deliveryFee === 'number' ? d.deliveryFee : 0,
+            total: Number(d.total || 0),
+            orderType: d.orderType as OrderType,
+            customerName: String(d.customerName || ''),
+            contactNumber: String(d.contactNumber || ''),
+            pickupTime: d.pickupTime,
+            tableNumber: d.tableNumber,
+            deliveryDetails: d.deliveryDetails,
+            specialInstructions: d.specialInstructions,
+            paymentMethod: d.paymentMethod as PaymentMethod,
+            paymentDetails: d.paymentDetails,
+            status: d.status as OrderStatus,
+            statusUpdatedAt: String(d.statusUpdatedAtDisplay || ''),
+            rating: d.rating,
+          };
+        });
+
+        cloudOrders.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+
+        // Detect real-time status changes pushed from Admin Barista Queue
+        cloudOrders.forEach((ord) => {
+          const prevStatus = prevStatusMapRef.current[ord.id];
+          if (prevStatus && prevStatus !== ord.status) {
+            const copy = getStatusNotificationCopy(ord, ord.status);
+            setOrderNotification({
+              id: `notif_${Date.now()}_${ord.status}`,
+              orderNumber: ord.orderNumber,
+              status: ord.status,
+              title: copy.title,
+              message: copy.message,
+              timestamp: ord.statusUpdatedAt,
+            });
+            playNotificationChime(ord.status);
+            if (ord.status === 'completed') {
+              try {
+                confetti({
+                  particleCount: 100,
+                  spread: 80,
+                  origin: { y: 0.5 },
+                  colors: ['#00897B', '#8C5332', '#F5ECE2', '#FFB300'],
+                });
+              } catch {
+                // ignore
+              }
+            }
+          }
+          prevStatusMapRef.current[ord.id] = ord.status;
+        });
+
+        setOrders(cloudOrders);
+        setActiveOrderModal((curr) => {
+          if (!curr) return curr;
+          const match = cloudOrders.find((o) => o.id === curr.id);
+          return match || curr;
+        });
+      },
+      (error) => {
+        handleFirestoreError(error, OperationType.LIST, 'orders');
+      }
+    );
+
+    return () => unsubscribe();
+  }, [firebaseUser]);
 
   const updateOrderStatus = (
     orderId: string,
@@ -176,8 +332,8 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const timeNow = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     let resolvedOrderNumber = '';
 
-    setOrders(prev =>
-      prev.map(o => {
+    setOrders((prev) =>
+      prev.map((o) => {
         if (o.id === orderId) {
           resolvedOrderNumber = o.orderNumber;
           return {
@@ -190,7 +346,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       })
     );
 
-    setActiveOrderModal(prev => {
+    setActiveOrderModal((prev) => {
       if (prev && prev.id === orderId) {
         resolvedOrderNumber = resolvedOrderNumber || prev.orderNumber;
         return {
@@ -201,6 +357,14 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
       return prev;
     });
+
+    if (firebaseUser && firebaseUser.emailVerified) {
+      updateDoc(doc(db, 'orders', orderId), {
+        status: newStatus,
+        statusUpdatedAtDisplay: timeNow,
+        updatedAt: serverTimestamp(),
+      }).catch((err) => console.warn('Order status Firestore sync:', err));
+    }
 
     setOrderNotification({
       id: `notif_${Date.now()}_${newStatus}`,
@@ -219,65 +383,33 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const advanceOrderStatus = (orderId: string) => {
-    setOrders(prev => {
-      const target = prev.find(o => o.id === orderId);
+    setOrders((prev) => {
+      const target = prev.find((o) => o.id === orderId);
       if (!target) return prev;
-      if (target.status === 'received') {
-        setTimeout(
-          () =>
-            updateOrderStatus(
-              orderId,
-              'preparing',
-              target.orderType === 'delivery'
-                ? '🔥 Brewing & Packing for Delivery'
-                : '🔥 Brewing & Crafting',
-              target.orderType === 'delivery'
-                ? `Order ${target.orderNumber} is brewing and being safely packed for delivery.`
-                : `Order ${target.orderNumber} is now brewing at the espresso bar.`
-            ),
-          0
-        );
-      } else if (target.status === 'preparing') {
-        setTimeout(
-          () =>
-            updateOrderStatus(
-              orderId,
-              'ready',
-              target.orderType === 'delivery'
-                ? '🛵 Out for Delivery!'
-                : target.orderType === 'pickup'
-                ? '🎉 Ready for Pick-up!'
-                : '🎉 Serving to Table!',
-              target.orderType === 'delivery'
-                ? `Rider is on the way with Order ${target.orderNumber} to ${target.deliveryDetails?.houseNumber || ''} ${target.deliveryDetails?.street || ''} (${target.deliveryDetails?.barangay || 'QC'})!`
-                : target.orderType === 'pickup'
-                ? `Order ${target.orderNumber} is packed & ready at the pick-up counter!`
-                : `Order ${target.orderNumber} is freshly brewed & being served to ${target.tableNumber || 'your table'}!`
-            ),
-          0
-        );
-      } else if (target.status === 'ready') {
-        setTimeout(() => {
-          updateOrderStatus(
-            orderId,
-            'completed',
-            target.orderType === 'delivery' ? '🏠 Delivered & Enjoy!' : '☕ Order Completed!',
-            target.orderType === 'delivery'
-              ? `Order ${target.orderNumber} has been delivered to your doorstep! Enjoy your White Haven drinks!`
-              : `Order ${target.orderNumber} is completed! Enjoy your handcrafted coffee at White Haven!`
-          );
+      const nextMap: Record<OrderStatus, OrderStatus | null> = {
+        received: 'preparing',
+        preparing: 'ready',
+        ready: 'completed',
+        completed: null,
+      };
+      const nextStatus = nextMap[target.status];
+      if (!nextStatus) return prev;
+      const copy = getStatusNotificationCopy(target, nextStatus);
+      setTimeout(() => {
+        updateOrderStatus(orderId, nextStatus, copy.title, copy.message);
+        if (nextStatus === 'completed') {
           try {
             confetti({
               particleCount: 100,
               spread: 80,
               origin: { y: 0.5 },
-              colors: ['#00897B', '#8C5332', '#F5ECE2', '#007DFE', '#FFB300'],
+              colors: ['#00897B', '#8C5332', '#F5ECE2', '#FFB300'],
             });
           } catch {
             // ignore
           }
-        }, 0);
-      }
+        }
+      }, 0);
       return prev;
     });
   };
@@ -304,7 +436,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (cust.size.includes('+₱25')) price += 25;
     if (cust.milkType.includes('+₱30')) price += 30;
     if (cust.milkType.includes('+₱20')) price += 20;
-    cust.addOns.forEach(addon => {
+    cust.addOns.forEach((addon) => {
       if (addon.includes('+₱30')) price += 30;
       else if (addon.includes('+₱25')) price += 25;
       else if (addon.includes('+₱20')) price += 20;
@@ -314,10 +446,10 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const addToCart = (menuItem: MenuItem, customization: Customization, quantity = 1) => {
     const unitPrice = calculateItemUnitPrice(menuItem.price, customization);
-    const cartItemId = `${menuItem.id}-${customization.size}-${customization.temperature}-${customization.sweetness}-${customization.milkType}-${customization.addOns.sort().join(',')}`;
+    const cartItemId = `${menuItem.id}-${customization.size}-${customization.temperature}-${customization.sweetness}-${customization.milkType}-${[...customization.addOns].sort().join(',')}`;
 
-    setItems(prevItems => {
-      const existingIndex = prevItems.findIndex(i => i.cartItemId === cartItemId);
+    setItems((prevItems) => {
+      const existingIndex = prevItems.findIndex((i) => i.cartItemId === cartItemId);
       if (existingIndex > -1) {
         const next = [...prevItems];
         const newQty = next[existingIndex].quantity + quantity;
@@ -343,12 +475,12 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const removeFromCart = (cartItemId: string) => {
-    setItems(prev => {
-      const target = prev.find(i => i.cartItemId === cartItemId);
+    setItems((prev) => {
+      const target = prev.find((i) => i.cartItemId === cartItemId);
       if (target?.isComplimentaryReward) {
         setIsFreeDrinkClaimed(false);
       }
-      return prev.filter(i => i.cartItemId !== cartItemId);
+      return prev.filter((i) => i.cartItemId !== cartItemId);
     });
   };
 
@@ -357,8 +489,8 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       removeFromCart(cartItemId);
       return;
     }
-    setItems(prev =>
-      prev.map(item =>
+    setItems((prev) =>
+      prev.map((item) =>
         item.cartItemId === cartItemId
           ? { ...item, quantity: qty, totalPrice: item.isComplimentaryReward ? 0 : qty * item.unitPrice }
           : item
@@ -368,12 +500,11 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const [isFreeDrinkClaimed, setIsFreeDrinkClaimed] = useState<boolean>(false);
 
-  const hasFreeDrinkInCart = items.some(i => i.isComplimentaryReward);
+  const hasFreeDrinkInCart = items.some((i) => i.isComplimentaryReward);
 
   const addFreeRewardDrinkToCart = (menuItem: MenuItem, customization: Customization) => {
-    // Remove any previous complimentary drink reward first
-    setItems(prev => {
-      const filtered = prev.filter(i => !i.isComplimentaryReward);
+    setItems((prev) => {
+      const filtered = prev.filter((i) => !i.isComplimentaryReward);
       const freeItem: CartItem = {
         cartItemId: `free-reward-${Date.now()}`,
         menuItem,
@@ -400,7 +531,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const removeFreeRewardDrink = () => {
-    setItems(prev => prev.filter(i => !i.isComplimentaryReward));
+    setItems((prev) => prev.filter((i) => !i.isComplimentaryReward));
     setIsFreeDrinkClaimed(false);
   };
 
@@ -412,26 +543,24 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setIsFreeDrinkClaimed(false);
   };
 
-  const deliveryFee = orderType === 'delivery' ? 49 : 0;
+  const deliveryFee = orderType === 'delivery' ? storeSettings.deliveryFee : 0;
   const subtotal = items.reduce((acc, curr) => acc + curr.totalPrice, 0);
   const discount = Math.round((subtotal * discountPercent) / 100);
 
   const eligibleDrinks = items.filter(
-    i =>
+    (i) =>
       ['Coffee', 'Non-Coffee', 'Blended Frappes', 'Soda & Slushies'].includes(i.menuItem.category) &&
       !i.isComplimentaryReward
   );
 
   const freeDrinkValue = hasFreeDrinkInCart
-    ? (items.find(i => i.isComplimentaryReward)?.menuItem.price || 160)
+    ? items.find((i) => i.isComplimentaryReward)?.menuItem.price || 160
     : eligibleDrinks.length > 0
-    ? Math.max(...eligibleDrinks.map(i => i.unitPrice))
+    ? Math.max(...eligibleDrinks.map((i) => i.unitPrice))
     : items.length > 0
-    ? Math.max(...items.map(i => i.unitPrice))
+    ? Math.max(...items.map((i) => i.unitPrice))
     : 160;
 
-  // If a complimentary item is already in the cart with totalPrice 0, loyaltyDiscount is 0 (to not double deduct)
-  // If user discounts an existing drink in cart, loyaltyDiscount deducts the drink's price
   const loyaltyDiscount = isFreeDrinkClaimed && !hasFreeDrinkInCart ? freeDrinkValue : 0;
 
   const total = Math.max(0, subtotal - discount - loyaltyDiscount + deliveryFee);
@@ -471,18 +600,26 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
     return {
       success: true,
-      message: `🎉 1 Free Handcrafted Drink Claimed! ₱${freeDrinkValue} deducted from your order.`,
+      message: `1 Free Handcrafted Drink Claimed! ₱${freeDrinkValue} deducted from your order.`,
     };
   };
 
   const applyPromoCode = (code: string) => {
     const clean = code.trim().toUpperCase();
-    if (clean === 'WHITEHAVEN10' || clean === 'HAVEN10') {
+    const activePromo = storeSettings.promoCode.trim().toUpperCase();
+    if (storeSettings.isPromoActive && (clean === activePromo || clean === 'WHITEHAVEN10' || clean === 'HAVEN10')) {
+      const pct = clean === activePromo ? storeSettings.promoDiscountPercent : 10;
       setPromoCode(clean);
-      setDiscountPercent(10);
-      return { success: true, message: '🎉 10% New Customer Welcome discount applied!' };
+      setDiscountPercent(pct);
+      return { success: true, message: `${pct}% promo discount (${clean}) applied!` };
     }
-    return { success: false, message: 'Invalid promo code. Use new customer voucher "WHITEHAVEN10".' };
+    if (!storeSettings.isPromoActive) {
+      return { success: false, message: 'Promotions are currently paused by store management.' };
+    }
+    return {
+      success: false,
+      message: `Invalid promo code. Use active code "${activePromo}".`,
+    };
   };
 
   const removePromoCode = () => {
@@ -506,15 +643,21 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     };
   }): Order => {
     const randomSuffix = Math.floor(1000 + Math.random() * 9000);
-    const resolvedLoyaltyDiscount = details.loyaltyDiscount !== undefined ? details.loyaltyDiscount : loyaltyDiscount;
-    const resolvedClaimedFreeDrink = details.claimedFreeDrink !== undefined ? details.claimedFreeDrink : isFreeDrinkClaimed;
-    const resolvedDeliveryFee = orderType === 'delivery' ? 49 : 0;
+    const resolvedLoyaltyDiscount =
+      details.loyaltyDiscount !== undefined ? details.loyaltyDiscount : loyaltyDiscount;
+    const resolvedClaimedFreeDrink =
+      details.claimedFreeDrink !== undefined ? details.claimedFreeDrink : isFreeDrinkClaimed;
+    const resolvedDeliveryFee = orderType === 'delivery' ? storeSettings.deliveryFee : 0;
     const resolvedTotal = Math.max(0, subtotal - discount - resolvedLoyaltyDiscount + resolvedDeliveryFee);
+    const timeNow = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const orderId = `order_${Date.now()}_${Math.floor(100 + Math.random() * 900)}`;
 
     const newOrder: Order = {
-      id: `order_${Date.now()}`,
+      id: orderId,
       orderNumber: `WHC-${randomSuffix}`,
-      createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      userId: firebaseUser?.uid,
+      createdAt: timeNow,
+      createdAtMs: Date.now(),
       items: [...items],
       subtotal,
       discount,
@@ -527,18 +670,53 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       contactNumber: details.contactNumber,
       pickupTime: orderType === 'pickup' ? pickupTime : undefined,
       tableNumber: orderType === 'in_store' ? tableNumber : undefined,
-      deliveryDetails: orderType === 'delivery' ? (details.deliveryDetails || deliveryDetails || undefined) : undefined,
+      deliveryDetails:
+        orderType === 'delivery' ? details.deliveryDetails || deliveryDetails || undefined : undefined,
       specialInstructions: specialInstructions || undefined,
       paymentMethod: details.paymentMethod,
       paymentDetails: details.paymentDetails,
       status: 'received',
-      statusUpdatedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      statusUpdatedAt: timeNow,
     };
 
-    setOrders(prev => [newOrder, ...prev]);
+    prevStatusMapRef.current[newOrder.id] = 'received';
+    setOrders((prev) => [newOrder, ...prev]);
     clearCart();
 
-    // Trigger celebratory confetti
+    // Persist to Cloud Firestore when signed in with Google (verified user)
+    if (firebaseUser && firebaseUser.emailVerified) {
+      const firestorePayload = stripUndefined({
+        id: newOrder.id,
+        orderNumber: newOrder.orderNumber,
+        userId: firebaseUser.uid,
+        customerName: newOrder.customerName.slice(0, 120),
+        contactNumber: newOrder.contactNumber.slice(0, 120),
+        items: newOrder.items.slice(0, 30),
+        subtotal: newOrder.subtotal,
+        discount: newOrder.discount,
+        loyaltyDiscount: newOrder.loyaltyDiscount,
+        claimedFreeDrink: newOrder.claimedFreeDrink,
+        deliveryFee: newOrder.deliveryFee,
+        total: newOrder.total,
+        orderType: newOrder.orderType,
+        pickupTime: newOrder.pickupTime?.slice(0, 120),
+        tableNumber: newOrder.tableNumber?.slice(0, 80),
+        deliveryDetails: newOrder.deliveryDetails,
+        specialInstructions: newOrder.specialInstructions?.slice(0, 500),
+        paymentMethod: newOrder.paymentMethod,
+        paymentDetails: newOrder.paymentDetails,
+        status: 'received',
+        createdAtDisplay: timeNow,
+        statusUpdatedAtDisplay: timeNow,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+
+      setDoc(doc(db, 'orders', newOrder.id), firestorePayload).catch((error) => {
+        handleFirestoreError(error, OperationType.CREATE, `orders/${newOrder.id}`);
+      });
+    }
+
     try {
       confetti({
         particleCount: 80,
@@ -552,76 +730,50 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     setActiveOrderModal(newOrder);
 
-    // Stage 1: Order Received (Immediate)
+    const initCopy = getStatusNotificationCopy(newOrder, 'received');
     setOrderNotification({
       id: `notif_${Date.now()}_received`,
       orderNumber: newOrder.orderNumber,
       status: 'received',
-      title: '☕ Order Received!',
-      message: `Order ${newOrder.orderNumber} has been received and sent to the White Haven kitchen.`,
+      title: initCopy.title,
+      message: initCopy.message,
       timestamp: newOrder.createdAt,
     });
     playNotificationChime('received');
 
-    // Stage 2: Brewing & Crafting / Packing for Delivery (4.5 seconds - completely automatic!)
-    setTimeout(() => {
-      updateOrderStatus(
-        newOrder.id,
-        'preparing',
-        newOrder.orderType === 'delivery'
-          ? '🔥 Brewing & Packing for Delivery'
-          : '🔥 Brewing & Crafting',
-        newOrder.orderType === 'delivery'
-          ? `Order ${newOrder.orderNumber} is brewing and being safely packed for delivery.`
-          : `Order ${newOrder.orderNumber} is now brewing at the espresso bar.`
-      );
-    }, 4500);
+    // Only auto-simulate progression when Auto-Advance Demo Mode is enabled in Store Settings
+    if (storeSettings.autoAdvanceOrders) {
+      setTimeout(() => {
+        const copy = getStatusNotificationCopy(newOrder, 'preparing');
+        updateOrderStatus(newOrder.id, 'preparing', copy.title, copy.message);
+      }, 4500);
 
-    // Stage 3: Out for Delivery or Ready for Pick-up / Serving (10 seconds - completely automatic!)
-    setTimeout(() => {
-      updateOrderStatus(
-        newOrder.id,
-        'ready',
-        newOrder.orderType === 'delivery'
-          ? '🛵 Out for Delivery!'
-          : newOrder.orderType === 'pickup'
-          ? '🎉 Ready for Pick-up!'
-          : '🎉 Serving to Table!',
-        newOrder.orderType === 'delivery'
-          ? `Rider is on the way with Order ${newOrder.orderNumber} heading to ${newOrder.deliveryDetails?.houseNumber || ''} ${newOrder.deliveryDetails?.street || ''} (${newOrder.deliveryDetails?.barangay || 'QC'})!`
-          : newOrder.orderType === 'pickup'
-          ? `Order ${newOrder.orderNumber} is ready at the counter for collection.`
-          : `Order ${newOrder.orderNumber} is ready and heading to ${newOrder.tableNumber || 'your table'}!`
-      );
-    }, 10000);
+      setTimeout(() => {
+        const copy = getStatusNotificationCopy(newOrder, 'ready');
+        updateOrderStatus(newOrder.id, 'ready', copy.title, copy.message);
+      }, 10000);
 
-    // Stage 4: Order Completed / Delivered (16 seconds - reaches all 4 stages automatically!)
-    setTimeout(() => {
-      updateOrderStatus(
-        newOrder.id,
-        'completed',
-        newOrder.orderType === 'delivery' ? '🏠 Delivered & Enjoy!' : '☕ Order Completed!',
-        newOrder.orderType === 'delivery'
-          ? `Order ${newOrder.orderNumber} has been delivered to your doorstep! Enjoy your White Haven drinks!`
-          : `Order ${newOrder.orderNumber} is completed! Thank you for choosing White Haven Café!`
-      );
-      try {
-        confetti({
-          particleCount: 110,
-          spread: 85,
-          origin: { y: 0.5 },
-          colors: ['#00897B', '#8C5332', '#F5ECE2', '#007DFE', '#FFB300'],
-        });
-      } catch {
-        // ignore
-      }
-    }, 16000);
+      setTimeout(() => {
+        const copy = getStatusNotificationCopy(newOrder, 'completed');
+        updateOrderStatus(newOrder.id, 'completed', copy.title, copy.message);
+        try {
+          confetti({
+            particleCount: 110,
+            spread: 85,
+            origin: { y: 0.5 },
+            colors: ['#00897B', '#8C5332', '#F5ECE2', '#FFB300'],
+          });
+        } catch {
+          // ignore
+        }
+      }, 16000);
+    }
 
     return newOrder;
   };
 
   const reorder = (order: Order) => {
-    order.items.forEach(item => {
+    order.items.forEach((item) => {
       addToCart(item.menuItem, item.customization, item.quantity);
     });
   };
@@ -647,19 +799,16 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const rateOrder = (orderId: string, rating: number, feedback?: string, tags?: string[]) => {
     const now = new Date();
     const ratedAt = `${now.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })} at ${now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
-    setOrders(prev => {
-      const updated = prev.map(o =>
-        o.id === orderId
-          ? {
-              ...o,
-              rating: {
-                rating,
-                feedback: feedback?.trim() || undefined,
-                tags: tags && tags.length > 0 ? tags : undefined,
-                ratedAt,
-              },
-            }
-          : o
+    const ratingPayload = stripUndefined({
+      rating,
+      feedback: feedback?.trim() || undefined,
+      tags: tags && tags.length > 0 ? tags : undefined,
+      ratedAt,
+    });
+
+    setOrders((prev) => {
+      const updated = prev.map((o) =>
+        o.id === orderId ? { ...o, rating: ratingPayload } : o
       );
       try {
         localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify(updated));
@@ -668,6 +817,13 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
       return updated;
     });
+
+    if (firebaseUser && firebaseUser.emailVerified) {
+      updateDoc(doc(db, 'orders', orderId), {
+        rating: ratingPayload,
+        updatedAt: serverTimestamp(),
+      }).catch((err) => console.warn('Rating Firestore sync error:', err));
+    }
 
     try {
       confetti({
@@ -682,11 +838,11 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const isUsual = (menuItemId: string) => {
-    return usualDrinks.some(u => u.menuItemId === menuItemId);
+    return usualDrinks.some((u) => u.menuItemId === menuItemId);
   };
 
   const toggleUsualDrink = (menuItem: MenuItem, customization?: Customization) => {
-    const existingIndex = usualDrinks.findIndex(u => u.menuItemId === menuItem.id);
+    const existingIndex = usualDrinks.findIndex((u) => u.menuItemId === menuItem.id);
     if (existingIndex >= 0) {
       const removed = usualDrinks[existingIndex];
       const updated = usualDrinks.filter((_, idx) => idx !== existingIndex);
@@ -730,7 +886,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const removeUsualDrink = (usualId: string) => {
-    const updated = usualDrinks.filter(u => u.id !== usualId && u.menuItemId !== usualId);
+    const updated = usualDrinks.filter((u) => u.id !== usualId && u.menuItemId !== usualId);
     setUsualDrinks(updated);
     try {
       localStorage.setItem(USUAL_DRINKS_STORAGE_KEY, JSON.stringify(updated));

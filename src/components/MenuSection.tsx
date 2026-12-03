@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { MENU_ITEMS } from '../data/menuData';
 import { MenuItem, Category } from '../types/cafe';
 import { useCart } from '../context/CartContext';
+import { useStore } from '../context/StoreContext';
 import {
   Search,
   Heart,
@@ -11,6 +11,7 @@ import {
   Sparkles,
   Layers,
   ShoppingBag,
+  AlertCircle,
 } from 'lucide-react';
 
 interface MenuSectionProps {
@@ -33,6 +34,8 @@ export const MenuSection: React.FC<MenuSectionProps> = ({ onSelectItem, onOpenOr
   const [selectedCategory, setSelectedCategory] = useState<Category>('All');
   const [searchQuery, setSearchQuery] = useState('');
 
+  const { menuItems, storeSettings } = useStore();
+
   const {
     orders,
     usualDrinks,
@@ -52,9 +55,9 @@ export const MenuSection: React.FC<MenuSectionProps> = ({ onSelectItem, onOpenOr
     ? CATEGORIES
     : CATEGORIES.filter((c) => c !== 'My Usuals');
 
-  const featuredItems = MENU_ITEMS.filter((item) => item.isFeatured);
+  const featuredItems = menuItems.filter((item) => item.isFeatured);
 
-  const filteredItems = MENU_ITEMS.filter((item) => {
+  const filteredItems = menuItems.filter((item) => {
     const matchesCategory =
       selectedCategory === 'All'
         ? true
@@ -87,6 +90,16 @@ export const MenuSection: React.FC<MenuSectionProps> = ({ onSelectItem, onOpenOr
             Crafted with passion using premium roasted coffee beans, artisanal syrups, and fresh dairy.
           </p>
         </div>
+
+        {!storeSettings.isStoreOpen && (
+          <div className="mt-6 rounded-2xl bg-amber-50 border border-amber-300 px-5 py-3.5 flex items-center gap-3 text-xs text-amber-950">
+            <AlertCircle className="w-4 h-4 text-amber-700 shrink-0" />
+            <div>
+              <span className="font-bold">Kitchen Temporarily Closed: </span>
+              <span>{storeSettings.closureMessage}</span>
+            </div>
+          </div>
+        )}
 
         {/* Search and Category Filters */}
         <div className="mt-8 flex flex-col md:flex-row items-center justify-between gap-4">
@@ -624,12 +637,19 @@ export const MenuSection: React.FC<MenuSectionProps> = ({ onSelectItem, onOpenOr
               {filteredItems.map((item) => {
                 const favorited = isUsual(item.id);
                 const matchingUsual = usualDrinks.find((u) => u.menuItemId === item.id);
+                const isSoldOut = item.isAvailable === false;
 
                 return (
                   <div
                     key={item.id}
-                    onClick={() => onSelectItem(item)}
-                    className="rounded-3xl bg-[#FAF7F2] border border-[#DECDBE] hover:border-[#C29B63]/70 overflow-hidden shadow-sm hover:shadow-xl hover:scale-[1.03] active:scale-[0.98] transition-all duration-300 ease-out flex flex-col justify-between cursor-pointer group relative"
+                    onClick={() => {
+                      if (!isSoldOut) onSelectItem(item);
+                    }}
+                    className={`rounded-3xl bg-[#FAF7F2] border border-[#DECDBE] overflow-hidden shadow-sm transition-all duration-300 ease-out flex flex-col justify-between group relative ${
+                      isSoldOut
+                        ? 'opacity-75 cursor-not-allowed'
+                        : 'hover:border-[#C29B63]/70 hover:shadow-xl hover:scale-[1.03] active:scale-[0.98] cursor-pointer'
+                    }`}
                   >
                     <div>
                       <div className="relative h-48 w-full bg-[#EFE7DD] overflow-hidden">
@@ -639,15 +659,23 @@ export const MenuSection: React.FC<MenuSectionProps> = ({ onSelectItem, onOpenOr
                           onError={(e) => {
                             (e.target as HTMLImageElement).src = '/assets/menu/spanish_latte.jpg';
                           }}
-                          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-out"
+                          className={`w-full h-full object-cover transition-transform duration-700 ease-out ${
+                            isSoldOut ? 'grayscale' : 'group-hover:scale-110'
+                          }`}
                         />
 
                         {/* Top Badges */}
                         <div className="absolute top-3 left-3 flex flex-col gap-1.5">
-                          {item.isBestSeller && (
-                            <span className="rounded-full bg-[#2C1810]/90 backdrop-blur-md px-2.5 py-0.5 text-[10px] font-bold text-amber-200 border border-amber-300/40 shadow-md">
-                              Best Seller
+                          {isSoldOut ? (
+                            <span className="rounded-full bg-red-700/95 backdrop-blur-md px-2.5 py-0.5 text-[10px] font-bold text-white shadow-md">
+                              Sold Out
                             </span>
+                          ) : (
+                            item.isBestSeller && (
+                              <span className="rounded-full bg-[#2C1810]/90 backdrop-blur-md px-2.5 py-0.5 text-[10px] font-bold text-amber-200 border border-amber-300/40 shadow-md">
+                                Best Seller
+                              </span>
+                            )
                           )}
                           {favorited && (
                             <span className="rounded-full bg-rose-600/90 backdrop-blur-md px-2.5 py-0.5 text-[10px] font-bold text-white shadow-md flex items-center gap-1">
@@ -674,7 +702,7 @@ export const MenuSection: React.FC<MenuSectionProps> = ({ onSelectItem, onOpenOr
                           <Heart className={`w-4 h-4 ${favorited ? 'fill-white' : ''}`} />
                         </button>
 
-                        <span className="absolute bottom-3 right-3 rounded-full bg-black/65 backdrop-blur-md px-2.5 py-1 text-xs font-bold text-white shadow-md">
+                        <span className="absolute bottom-3 right-3 rounded-full bg-black/65 backdrop-blur-md px-2.5 py-1 text-xs font-bold text-white shadow-md tabular-nums">
                           ₱{item.price}
                         </span>
                       </div>
@@ -696,7 +724,7 @@ export const MenuSection: React.FC<MenuSectionProps> = ({ onSelectItem, onOpenOr
 
                     <div className="p-4 pt-0 space-y-2">
                       {/* If favorited, provide 1-click Quick Add button alongside Customize */}
-                      {favorited && matchingUsual && (
+                      {!isSoldOut && favorited && matchingUsual && (
                         <button
                           type="button"
                           onClick={(e) => {
@@ -712,10 +740,15 @@ export const MenuSection: React.FC<MenuSectionProps> = ({ onSelectItem, onOpenOr
 
                       <button
                         type="button"
-                        className="w-full rounded-full bg-[#EFE7DD] hover:bg-[#3D2517] hover:text-white text-[#3D2517] py-2 px-3 text-xs font-semibold transition-all duration-300 active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer"
+                        disabled={isSoldOut}
+                        className={`w-full rounded-full py-2 px-3 text-xs font-semibold transition-all duration-300 flex items-center justify-center gap-1.5 ${
+                          isSoldOut
+                            ? 'bg-neutral-200 text-neutral-500 cursor-not-allowed'
+                            : 'bg-[#EFE7DD] hover:bg-[#3D2517] hover:text-white text-[#3D2517] active:scale-95 cursor-pointer'
+                        }`}
                       >
                         <Plus className="w-3.5 h-3.5" />
-                        <span>Customize & Order</span>
+                        <span>{isSoldOut ? 'Currently Unavailable' : 'Customize & Order'}</span>
                       </button>
                     </div>
                   </div>

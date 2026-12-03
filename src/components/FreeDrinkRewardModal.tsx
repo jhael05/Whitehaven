@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
-import { MENU_ITEMS } from '../data/menuData';
+import { useStore } from '../context/StoreContext';
 import { MenuItem, Customization, Category } from '../types/cafe';
 import confetti from 'canvas-confetti';
 import {
@@ -30,6 +30,7 @@ export const FreeDrinkRewardModal: React.FC<FreeDrinkRewardModalProps> = ({
   onOpenCart,
 }) => {
   const { user } = useAuth();
+  const { menuItems } = useStore();
   const {
     items,
     isFreeDrinkClaimed,
@@ -61,7 +62,9 @@ export const FreeDrinkRewardModal: React.FC<FreeDrinkRewardModalProps> = ({
     'Soda & Slushies',
   ];
 
-  const drinkItems = MENU_ITEMS.filter((item) => beverageCategories.includes(item.category));
+  const drinkItems = menuItems.filter(
+    (item) => beverageCategories.includes(item.category) && item.isAvailable !== false
+  );
 
   // Trigger celebration confetti when opening modal
   useEffect(() => {

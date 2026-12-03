@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
+import { useStore } from '../context/StoreContext';
 import { OrderType, PaymentMethod, AVAILABLE_VOUCHERS, DeliveryDetails } from '../types/cafe';
 import {
   X,
@@ -104,6 +105,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   } = useCart();
 
   const { user, isAuthenticated, addLoyaltyStamp, claimLoyaltyReward } = useAuth();
+  const { storeSettings } = useStore();
 
   // Checkout form states
   const [customerName, setCustomerName] = useState(user?.name || '');
@@ -318,6 +320,10 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
   const handleSubmitOrder = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!storeSettings.isStoreOpen) {
+      setErrorMessage(storeSettings.closureMessage || 'White Haven Café is currently closed for orders.');
+      return;
+    }
     if (!isAuthenticated || !user) {
       setErrorMessage('You must be logged in with a registered account to place an order.');
       return;
@@ -421,6 +427,12 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
           </button>
         </div>
 
+        {!storeSettings.isStoreOpen && (
+          <div className="mx-6 mt-4 rounded-xl bg-amber-100 border border-amber-300 p-3.5 text-xs text-amber-900 font-semibold">
+            {storeSettings.closureMessage}
+          </div>
+        )}
+
         {errorMessage && (
           <div className="mx-6 mt-4 rounded-xl bg-red-100 border border-red-300 p-3 text-xs text-red-800">
             {errorMessage}
@@ -455,7 +467,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                 </div>
                 <div>
                   <div className="font-bold text-xs sm:text-sm text-[#2C1810]">Doorstep Delivery</div>
-                  <div className="text-[11px] text-[#7C6656]">30-45 mins • ₱49 fee</div>
+                  <div className="text-[11px] text-[#7C6656]">30-45 mins • ₱{storeSettings.deliveryFee} fee</div>
                 </div>
               </button>
 
@@ -549,7 +561,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                       </button>
                     )}
                     <span className="text-xs font-bold text-emerald-800 bg-emerald-100 px-2.5 py-1 rounded-full border border-emerald-300">
-                      🛵 ₱49 Local Delivery
+                      🛵 ₱{storeSettings.deliveryFee} Local Delivery
                     </span>
                   </div>
                 </div>
@@ -1207,40 +1219,53 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
               )}
 
               {/* Quick Select Voucher Cards */}
-              <div>
-                <span className="block text-[10px] font-bold uppercase tracking-wider text-[#7C6656] mb-1.5">
-                  Available New Customer Voucher (Tap to apply):
-                </span>
-                <div className="grid grid-cols-1 gap-2">
-                  {AVAILABLE_VOUCHERS.map((v) => {
-                    const isCurrent = promoCode === v.code;
-                    return (
-                      <button
-                        key={v.code}
-                        type="button"
-                        onClick={() => handleApplyVoucher(v.code)}
-                        className={`text-left p-2.5 rounded-xl border transition-all cursor-pointer ${
-                          isCurrent
-                            ? 'bg-emerald-50 border-emerald-400 ring-2 ring-emerald-300'
-                            : 'bg-[#FAF7F2] border-[#DECDBE] hover:border-[#8C5332] hover:bg-[#F9F5F0]'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between">
-                          <span className="font-mono text-[11px] font-black text-[#8C5332]">
-                            {v.code}
-                          </span>
-                          <span className="text-[10px] font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded">
-                            {v.discountDisplay}
-                          </span>
-                        </div>
-                        <p className="text-[10px] text-[#7C6656] mt-0.5 leading-snug">
-                          {v.title} • {v.description}
-                        </p>
-                      </button>
-                    );
-                  })}
+              {storeSettings.isPromoActive && (
+                <div>
+                  <span className="block text-[10px] font-bold uppercase tracking-wider text-[#7C6656] mb-1.5">
+                    Active Store Promo (Tap to apply):
+                  </span>
+                  <div className="grid grid-cols-1 gap-2">
+                    {[
+                      {
+                        code: storeSettings.promoCode,
+                        title: 'Storewide Promo Code',
+                        description: `${storeSettings.promoDiscountPercent}% off your entire order`,
+                        discountDisplay: `${storeSettings.promoDiscountPercent}% OFF`,
+                        percent: storeSettings.promoDiscountPercent,
+                      },
+                      ...AVAILABLE_VOUCHERS.filter(
+                        (v) => v.code.toUpperCase() !== storeSettings.promoCode.toUpperCase()
+                      ),
+                    ].map((v) => {
+                      const isCurrent = promoCode === v.code;
+                      return (
+                        <button
+                          key={v.code}
+                          type="button"
+                          onClick={() => handleApplyVoucher(v.code)}
+                          className={`text-left p-2.5 rounded-xl border transition-all cursor-pointer ${
+                            isCurrent
+                              ? 'bg-emerald-50 border-emerald-400 ring-2 ring-emerald-300'
+                              : 'bg-[#FAF7F2] border-[#DECDBE] hover:border-[#8C5332] hover:bg-[#F9F5F0]'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between">
+                            <span className="font-mono text-[11px] font-black text-[#8C5332]">
+                              {v.code}
+                            </span>
+                            <span className="text-[10px] font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded">
+                              {v.discountDisplay}
+                            </span>
+                          </div>
+                          <p className="text-[10px] text-[#7C6656] mt-0.5 leading-snug">
+                            {v.title} • {v.description}
+                          </p>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
 
             {/* B. LOYALTY STAMPS & 8 STAMPS FREE DRINK CLAIM */}
@@ -1455,10 +1480,11 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
             </button>
             <button
               type="submit"
-              className="flex-1 rounded-full bg-[#3D2517] hover:bg-[#2C1810] active:scale-[0.99] py-3.5 text-sm sm:text-base font-bold text-[#FAF7F2] shadow-xl transition-all flex items-center justify-center gap-2 cursor-pointer"
+              disabled={!storeSettings.isStoreOpen}
+              className="flex-1 rounded-full bg-[#3D2517] hover:bg-[#2C1810] disabled:bg-gray-400 disabled:cursor-not-allowed active:scale-[0.99] py-3.5 text-sm sm:text-base font-bold text-[#FAF7F2] shadow-xl transition-all flex items-center justify-center gap-2 cursor-pointer"
             >
-              <span>Confirm & Place Order</span>
-              <span className="text-amber-200">• ₱{total}</span>
+              <span>{storeSettings.isStoreOpen ? 'Confirm & Place Order' : 'Store Currently Closed'}</span>
+              {storeSettings.isStoreOpen && <span className="text-amber-200">• ₱{total}</span>}
             </button>
           </div>
         </form>

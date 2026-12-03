@@ -21,13 +21,15 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   onSuccess,
 }) => {
   const {
+    signInWithGoogle,
     loginWithCredentials,
     registerAccount,
     loginWithSocialAccount,
     requestPasswordResetOtp,
     resetPasswordWithOtp,
-    registeredAccounts,
   } = useAuth();
+
+  const [isGoogleLoading, setIsGoogleLoading] = useState(false);
 
   const [mode, setMode] = useState<'login' | 'signup' | 'forgot'>(initialMode);
   const [forgotStep, setForgotStep] = useState<ForgotStep>('enter_contact');
@@ -511,17 +513,27 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
                 {/* Social Logins */}
                 <div className="flex items-center justify-center gap-5">
-                  {/* Google */}
+                  {/* Google (Real Firebase Google OAuth) */}
                   <button
                     type="button"
-                    onClick={() => {
-                      setActiveSocialProvider('google');
-                      setSocialEmail('');
-                      setSocialName('');
+                    disabled={isGoogleLoading}
+                    onClick={async () => {
                       setErrorMessage('');
+                      setIsGoogleLoading(true);
+                      const res = await signInWithGoogle();
+                      setIsGoogleLoading(false);
+                      if (!res.success) {
+                        setErrorMessage(res.error || 'Google sign-in failed.');
+                        return;
+                      }
+                      setSuccessToast(`Signed in with Google as ${res.user?.name}!`);
+                      setTimeout(() => {
+                        handleClose();
+                        if (onSuccess) onSuccess();
+                      }, 600);
                     }}
                     title="Log in with Google / Gmail"
-                    className="flex h-11 w-11 items-center justify-center rounded-full bg-[#FAF7F2] shadow-sm hover:scale-105 active:scale-95 transition-transform border border-[#D4C3B3] cursor-pointer"
+                    className="flex h-11 w-11 items-center justify-center rounded-full bg-[#FAF7F2] shadow-sm hover:scale-105 active:scale-95 transition-transform border border-[#D4C3B3] cursor-pointer disabled:opacity-60"
                   >
                     <svg className="h-5 w-5" viewBox="0 0 24 24">
                       <path

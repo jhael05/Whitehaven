@@ -13,6 +13,7 @@ import {
   auth,
   serverTimestamp,
   BOOTSTRAPPED_ADMIN_EMAIL,
+  BOOTSTRAPPED_ADMIN_EMAILS,
   OperationType,
   handleFirestoreError,
 } from '../firebase';
@@ -935,8 +936,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           </div>
 
           <div className="rounded-xl bg-[#EFE7DD]/70 border border-[#DECDBE] p-3 text-[11px] text-[#5D4037] text-left space-y-1">
-            <p className="font-bold text-[#2C1810]">Store Owner Account</p>
-            <p className="font-mono text-[11px] text-[#8C5332]">{BOOTSTRAPPED_ADMIN_EMAIL}</p>
+            <p className="font-bold text-[#2C1810]">Store Owner Accounts</p>
+            <p className="font-mono text-[11px] text-[#8C5332] break-all">
+              {BOOTSTRAPPED_ADMIN_EMAILS.join(' · ')}
+            </p>
           </div>
         </div>
       </div>
@@ -2274,10 +2277,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 flex flex-wrap items-center justify-between gap-2">
                       <div className="min-w-0">
                         <span className="text-xs font-bold text-amber-950 block">
-                          Store Owner (Bootstrapped Super Admin)
+                          Store Owners (Bootstrapped Super Admins)
                         </span>
-                        <span className="text-[11px] font-mono text-amber-900 truncate block">
-                          {BOOTSTRAPPED_ADMIN_EMAIL}
+                        <span className="text-[11px] font-mono text-amber-900 break-all block">
+                          {BOOTSTRAPPED_ADMIN_EMAILS.join(' · ')}
                         </span>
                       </div>
                       <span className="px-2 py-0.5 rounded bg-amber-200 text-amber-950 text-[10px] font-bold uppercase shrink-0">

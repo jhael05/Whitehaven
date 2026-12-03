@@ -1,7 +1,7 @@
 # White Haven Café — Security Specification (Phase 0)
 
 ## 1. Data Invariants
-1. **Admin RBAC Invariant**: Only verified `joeydumalaon5@gmail.com` or UIDs explicitly listed in `/admins/{uid}` with `email_verified == true` may access `/admins`, `/auditLogs`, modify `/menuItems`, modify `/settings/store`, or manage arbitrary `/orders` and `/users`.
+1. **Admin RBAC Invariant**: Only verified `jhaeldumalaon22@gmail.com`, `joeydumalaon5@gmail.com`, or UIDs explicitly listed in `/admins/{uid}` with `email_verified == true` may access `/admins`, `/auditLogs`, modify `/menuItems`, modify `/settings/store`, or manage arbitrary `/orders` and `/users`.
 2. **Order Ownership & State Integrity**: An order in `/orders/{orderId}` can only be created by an authenticated, email-verified user whose `userId == request.auth.uid`, with initial `status == 'received'` and server timestamps `createdAt == request.time` and `updatedAt == request.time`.
 3. **PII Isolation Invariant**: Customer contact info (`email`, `phoneNumber`, `defaultAddress`) is stored strictly inside `/users/{userId}/private/info` and is readable only by the document owner or a verified admin.
 4. **Menu & Store Integrity**: Only verified admins can create, update, or delete `/menuItems/{itemId}` or update `/settings/store`. Public visitors can read menu items and store settings without accessing customer orders or PII.

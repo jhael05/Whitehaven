@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import {
   doc,
   getDoc,
@@ -14,7 +14,7 @@ import {
   signOut,
   onAuthStateChanged,
   serverTimestamp,
-  BOOTSTRAPPED_ADMIN_EMAIL,
+  isBootstrappedAdminEmail,
   OperationType,
   handleFirestoreError,
   stripUndefined,
@@ -88,6 +88,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [isAuthReady, setIsAuthReady] = useState(false);
   const [isAdminDocPresent, setIsAdminDocPresent] = useState(false);
   const [adminRole, setAdminRole] = useState<'super_admin' | 'admin' | 'staff' | null>(null);
+  const googleSignInPendingRef = useRef(false);
 
   // Local registered accounts for email/social legacy flows
   const [registeredAccounts, setRegisteredAccounts] = useState<AccountRecord[]>(() => {
@@ -139,8 +140,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [user]);
 
   const isBootstrappedAdmin = Boolean(
-    firebaseUser?.emailVerified &&
-      firebaseUser?.email?.toLowerCase() === BOOTSTRAPPED_ADMIN_EMAIL.toLowerCase()
+    firebaseUser?.emailVerified && isBootstrappedAdminEmail(firebaseUser?.email)
   );
 
   const isAdmin = Boolean(isBootstrappedAdmin || isAdminDocPresent);
@@ -150,8 +150,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     let unsubProfile: (() => void) | null = null;
     let unsubPrivate: (() => void) | null = null;
     let unsubAdmin: (() => void) | null = null;
+    let authEpoch = 0;
+    let isDisposed = false;
 
-    const unsubAuth = onAuthStateChanged(auth, async (fbUser) => {
+    const cleanupSubListeners = () => {
       if (unsubProfile) {
         unsubProfile();
         unsubProfile = null;
@@ -164,6 +166,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         unsubAdmin();
         unsubAdmin = null;
       }
+    };
+
+    const unsubAuth = onAuthStateChanged(auth, async (fbUser) => {
+      const currentEpoch = ++authEpoch;
+      cleanupSubListeners();
 
       setFirebaseUser(fbUser);
 
@@ -175,24 +182,32 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
 
       const isBootstrap = Boolean(
-        fbUser.emailVerified &&
-          fbUser.email?.toLowerCase() === BOOTSTRAPPED_ADMIN_EMAIL.toLowerCase()
+        fbUser.emailVerified && isBootstrappedAdminEmail(fbUser.email)
       );
+      if (isBootstrap) {
+        setAdminRole('super_admin');
+      }
 
       // Listen to /admins/{uid}
       unsubAdmin = onSnapshot(
         doc(db, 'admins', fbUser.uid),
         (snap) => {
+          if (isDisposed || currentEpoch !== authEpoch) return;
           if (snap.exists()) {
             const data = snap.data();
             setIsAdminDocPresent(true);
-            setAdminRole((data.role as 'super_admin' | 'admin' | 'staff') || 'admin');
+            setAdminRole(
+              isBootstrap
+                ? 'super_admin'
+                : (data.role as 'super_admin' | 'admin' | 'staff') || 'admin'
+            );
           } else {
             setIsAdminDocPresent(false);
             setAdminRole(isBootstrap ? 'super_admin' : null);
           }
         },
         () => {
+          if (isDisposed || currentEpoch !== authEpoch) return;
           setIsAdminDocPresent(false);
           setAdminRole(isBootstrap ? 'super_admin' : null);
         }
@@ -206,10 +221,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
         try {
           const snap = await getDoc(userRef);
+          if (isDisposed || currentEpoch !== authEpoch) return;
           if (!snap.exists()) {
             await setDoc(userRef, {
               uid: fbUser.uid,
-              displayName: (fbUser.displayName || fbUser.email?.split('@')[0] || 'Guest').slice(0, 120),
+              displayName: (
+                fbUser.displayName?.trim() ||
+                fbUser.email?.split('@')[0] ||
+                'Guest'
+              ).slice(0, 120),
               stampsCount: 1,
               provider: 'google',
               memberSince: todayDate,
@@ -219,6 +239,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           }
 
           const privSnap = await getDoc(privateRef);
+          if (isDisposed || currentEpoch !== authEpoch) return;
           if (!privSnap.exists()) {
             await setDoc(privateRef, {
               uid: fbUser.uid,
@@ -230,10 +251,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           console.warn('Firestore profile bootstrap warning:', error);
         }
 
+        if (isDisposed || currentEpoch !== authEpoch) return;
+
         // Subscribe to live profile updates (e.g. Admin updating loyalty stamps)
         unsubProfile = onSnapshot(
           userRef,
           (snap) => {
+            if (isDisposed || currentEpoch !== authEpoch) return;
             if (snap.exists()) {
               const data = snap.data();
               setUser((prev) => ({
@@ -251,6 +275,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             }
           },
           (error) => {
+            if (isDisposed || currentEpoch !== authEpoch) return;
             handleFirestoreError(error, OperationType.GET, `users/${fbUser.uid}`);
           }
         );
@@ -258,6 +283,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         unsubPrivate = onSnapshot(
           privateRef,
           (snap) => {
+            if (isDisposed || currentEpoch !== authEpoch) return;
             if (snap.exists()) {
               const priv = snap.data();
               setUser((prev) =>
@@ -272,47 +298,91 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             }
           },
           (error) => {
+            if (isDisposed || currentEpoch !== authEpoch) return;
             handleFirestoreError(error, OperationType.GET, `users/${fbUser.uid}/private/info`);
           }
         );
       }
 
-      setIsAuthReady(true);
+      if (!isDisposed && currentEpoch === authEpoch) {
+        setIsAuthReady(true);
+      }
     });
 
     return () => {
+      isDisposed = true;
       unsubAuth();
-      if (unsubProfile) unsubProfile();
-      if (unsubPrivate) unsubPrivate();
-      if (unsubAdmin) unsubAdmin();
+      cleanupSubListeners();
     };
   }, []);
 
   const signInWithGoogle = async (): Promise<AuthResponse> => {
+    if (googleSignInPendingRef.current) {
+      return {
+        success: false,
+        error: 'Google sign-in popup is already open. Please finish signing in there.',
+      };
+    }
+    googleSignInPendingRef.current = true;
     try {
       const cred = await signInWithPopup(auth, googleProvider);
       const fbUser = cred.user;
       const todayDate = new Date().toISOString().split('T')[0];
 
-      const activeUser: User = {
+      const resolvedName =
+        fbUser.displayName?.trim() || fbUser.email?.split('@')[0] || 'White Haven Guest';
+      const fallbackUser: User = {
         id: fbUser.uid,
-        name: fbUser.displayName || fbUser.email?.split('@')[0] || 'White Haven Guest',
+        name: resolvedName,
         emailOrContact: fbUser.email || '',
         provider: 'google',
         avatarUrl: sanitizeAvatar(fbUser.photoURL || undefined),
         stampsCount: 1,
         memberSince: todayDate,
       };
-      setUser(activeUser);
-      return { success: true, user: activeUser };
-    } catch (error: any) {
-      const msg =
-        error?.code === 'auth/popup-closed-by-user'
-          ? 'Google sign-in popup was closed before finishing.'
-          : error?.code === 'auth/popup-blocked'
-          ? 'Browser blocked the Google sign-in popup. Please allow popups and try again.'
-          : error?.message || 'Unable to sign in with Google.';
+      setUser((prev) =>
+        prev && prev.id === fbUser.uid
+          ? {
+              ...prev,
+              name: resolvedName,
+              emailOrContact: fbUser.email || prev.emailOrContact,
+              provider: 'google',
+              avatarUrl: sanitizeAvatar(fbUser.photoURL || prev.avatarUrl),
+            }
+          : fallbackUser
+      );
+      return { success: true, user: fallbackUser };
+    } catch (error: unknown) {
+      const errObj = error as { code?: string; message?: string };
+      const code = errObj?.code || '';
+      console.error('Google Sign-In error:', code, errObj?.message);
+
+      let msg = errObj?.message || 'Unable to sign in with Google.';
+      if (code === 'auth/popup-closed-by-user') {
+        msg = 'Google sign-in popup was closed before finishing.';
+      } else if (code === 'auth/cancelled-popup-request') {
+        msg = 'Previous Google sign-in request was cancelled. Please try again once.';
+      } else if (code === 'auth/popup-blocked') {
+        msg =
+          'Browser blocked the Google sign-in popup. Please allow popups for this site and try again.';
+      } else if (code === 'auth/unauthorized-domain') {
+        const host = typeof window !== 'undefined' ? window.location.hostname : 'this domain';
+        msg = `Domain "${host}" is not yet authorized in Firebase Authentication. Add "${host}" under Firebase Console → Authentication → Settings → Authorized domains.`;
+      } else if (code === 'auth/operation-not-allowed') {
+        msg =
+          'Google Sign-In provider is disabled in Firebase Console. Enable Google under Authentication → Sign-in method.';
+      } else if (code === 'auth/network-request-failed') {
+        msg = 'Network error while connecting to Google Firebase. Please check your internet connection.';
+      } else if (code === 'auth/account-exists-with-different-credential') {
+        msg = 'An account already exists with this email using a different sign-in method.';
+      } else if (code === 'auth/internal-error') {
+        msg =
+          'Google sign-in encountered a temporary browser popup error. Please ensure third-party cookies/popups are allowed and retry.';
+      }
+
       return { success: false, error: msg };
+    } finally {
+      googleSignInPendingRef.current = false;
     }
   };
 

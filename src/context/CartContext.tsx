@@ -235,7 +235,10 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   // Real-time Firestore listener for authenticated customer's orders
   useEffect(() => {
-    if (!firebaseUser || !firebaseUser.emailVerified) return;
+    if (!firebaseUser || !firebaseUser.emailVerified) {
+      prevStatusMapRef.current = {};
+      return;
+    }
 
     const ordersQuery = query(
       collection(db, 'orders'),

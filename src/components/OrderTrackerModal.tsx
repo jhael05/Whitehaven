@@ -63,25 +63,25 @@ export const OrderTrackerModal: React.FC<OrderTrackerModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm overflow-y-auto">
-      <div className="relative w-full max-w-lg my-8 rounded-3xl bg-[#FAF7F2] shadow-2xl border border-[#D8C7B6] overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-sm">
+      <div className="relative w-full max-w-lg flex flex-col max-h-[92dvh] rounded-t-3xl sm:rounded-3xl bg-[#FAF7F2] shadow-2xl border border-[#D8C7B6] overflow-hidden">
         {/* Header */}
-        <div className="bg-[#3D2517] text-[#FAF7F2] p-6 text-center relative">
+        <div className="bg-[#3D2517] text-[#FAF7F2] p-5 sm:p-6 text-center relative shrink-0">
           <button
             onClick={onClose}
-            className="absolute top-4 right-4 rounded-full bg-white/10 p-2 text-white hover:bg-white/20 transition-colors"
+            className="absolute top-3.5 right-3.5 sm:top-4 sm:right-4 rounded-full bg-white/10 p-2 text-white hover:bg-white/20 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
 
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#8C5332] text-white shadow-inner mb-2 animate-bounce">
-            <Coffee className="w-7 h-7" />
+          <div className="mx-auto flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-full bg-[#8C5332] text-white shadow-inner mb-2 animate-bounce">
+            <Coffee className="w-6 h-6 sm:w-7 sm:h-7" />
           </div>
 
           <span className="inline-block rounded-full bg-[#8C5332]/60 px-3 py-1 text-xs font-bold tracking-widest uppercase text-amber-200 mb-1">
             Order {order.orderNumber}
           </span>
-          <h2 className="font-serif-cafe text-2xl font-bold tracking-tight">
+          <h2 className="font-serif-cafe text-xl sm:text-2xl font-bold tracking-tight">
             Thank You, {order.customerName}!
           </h2>
           <p className="text-xs text-[#E8DCCF]/90 mt-1">
@@ -89,8 +89,10 @@ export const OrderTrackerModal: React.FC<OrderTrackerModalProps> = ({
           </p>
         </div>
 
+        {/* Scrollable Body: Stepper + Order Details */}
+        <div className="flex-1 overflow-y-auto">
         {/* Live Status Progress Stepper */}
-        <div className="p-6 bg-[#F5ECE2] border-b border-[#DECDBE]">
+        <div className="p-4 sm:p-6 bg-[#F5ECE2] border-b border-[#DECDBE]">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div>
               <span className="text-xs font-bold uppercase tracking-wider text-[#5D4037] block">
@@ -227,9 +229,9 @@ export const OrderTrackerModal: React.FC<OrderTrackerModalProps> = ({
         </div>
 
         {/* Order Details & Summary Receipt */}
-        <div className="p-6 space-y-4 max-h-[40vh] overflow-y-auto">
+        <div className="p-4 sm:p-6 space-y-4">
           {/* Order Info Chips */}
-          <div className="grid grid-cols-2 gap-3 text-xs">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
             <div className="rounded-xl bg-white p-3 border border-[#DECDBE]">
               <span className="text-[#7C6656] block text-[10px] uppercase font-semibold">
                 Fulfillment Type
@@ -324,6 +326,7 @@ export const OrderTrackerModal: React.FC<OrderTrackerModalProps> = ({
                     <img
                       src={item.menuItem.image}
                       alt={item.menuItem.name}
+                      referrerPolicy="no-referrer"
                       onError={(e) => {
                         (e.target as HTMLImageElement).src = '/assets/menu/spanish_latte.jpg';
                       }}
@@ -403,7 +406,7 @@ export const OrderTrackerModal: React.FC<OrderTrackerModalProps> = ({
               ) : null}
               <div className="flex justify-between text-sm font-bold text-[#2C1810] pt-1 border-t border-[#DECDBE]">
                 <span>Total Paid</span>
-                <span className="text-[#8C5332] text-base">₱{order.total}</span>
+                <span className="text-[#8C5332] text-base tabular-nums">₱{order.total}</span>
               </div>
             </div>
           </div>
@@ -413,14 +416,15 @@ export const OrderTrackerModal: React.FC<OrderTrackerModalProps> = ({
             📍 White Haven Café • 22 Midway St., Foresthill Subd., Novaliches, Quezon City
           </div>
         </div>
+        </div>
 
         {/* Modal Bottom Buttons */}
-        <div className="p-4 bg-[#EFE7DD] border-t border-[#DECDBE] flex flex-wrap items-center justify-between gap-2.5">
+        <div className="p-4 bg-[#EFE7DD] border-t border-[#DECDBE] flex flex-wrap items-center justify-between gap-2.5 shrink-0">
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={handlePrint}
-              className="flex items-center gap-1.5 rounded-full border border-[#D8C7B6] bg-white px-3.5 py-2 text-xs font-semibold text-[#5D4037] hover:bg-[#FAF7F2] transition-colors cursor-pointer"
+              className="min-h-[40px] flex items-center gap-1.5 rounded-full border border-[#D8C7B6] bg-white px-3.5 py-2 text-xs font-semibold text-[#5D4037] hover:bg-[#FAF7F2] transition-colors cursor-pointer"
             >
               <Printer className="w-3.5 h-3.5" />
               <span>Print</span>
@@ -429,7 +433,7 @@ export const OrderTrackerModal: React.FC<OrderTrackerModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="flex items-center gap-1.5 rounded-full border border-[#D8C7B6] bg-white px-4 py-2 text-xs font-bold text-[#5D4037] hover:bg-[#FAF7F2] hover:text-[#3D2517] transition-all cursor-pointer shadow-xs active:scale-95"
+              className="min-h-[40px] flex items-center gap-1.5 rounded-full border border-[#D8C7B6] bg-white px-4 py-2 text-xs font-bold text-[#5D4037] hover:bg-[#FAF7F2] hover:text-[#3D2517] transition-all cursor-pointer shadow-xs active:scale-95"
             >
               <X className="w-3.5 h-3.5" />
               <span>Close</span>
@@ -442,7 +446,7 @@ export const OrderTrackerModal: React.FC<OrderTrackerModalProps> = ({
               onClose();
               onOrderAgain();
             }}
-            className="flex-1 min-w-[140px] rounded-full bg-[#3D2517] hover:bg-[#2C1810] py-2 px-4 text-xs font-bold text-[#FAF7F2] shadow transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
+            className="flex-1 min-w-[140px] min-h-[40px] rounded-full bg-[#3D2517] hover:bg-[#2C1810] py-2 px-4 text-xs font-bold text-[#FAF7F2] shadow transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
           >
             <Coffee className="w-3.5 h-3.5 text-amber-300" />
             <span>Order Another</span>

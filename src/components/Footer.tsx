@@ -17,9 +17,9 @@ interface FooterProps {
 export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenSocialModal, socials }) => {
   const currentSocials = socials || CAFE_INFO.socials;
   return (
-    <footer className="bg-[#2C1810] text-[#FAF7F2] pt-14 pb-8 border-t border-[#4A2E1B]">
+    <footer className="bg-[#2C1810] text-[#FAF7F2] pt-10 sm:pt-14 pb-8 border-t border-[#4A2E1B]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 pb-10 border-b border-[#4A2E1B]">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8 pb-8 sm:pb-10 border-b border-[#4A2E1B]">
           {/* Brand Info */}
           <div className="space-y-4">
             <CafeLogo size="md" variant="horizontal" light />

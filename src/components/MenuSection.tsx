@@ -74,16 +74,16 @@ export const MenuSection: React.FC<MenuSectionProps> = ({ onSelectItem, onOpenOr
   });
 
   return (
-    <section id="menu-section" className="py-12 md:py-16">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section Header matching screenshot */}
+    <section id="menu-section" className="py-8 sm:py-12 md:py-16">
+      <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
+        {/* Section Header */}
         <div className="text-center max-w-2xl mx-auto space-y-2">
           <div className="inline-flex items-center gap-1.5 rounded-full bg-[#E8DCCF] border border-[#DECDBE] px-3.5 py-1 text-xs font-semibold uppercase tracking-widest text-[#8C5332]">
             <Coffee className="w-3.5 h-3.5" />
             <span>White Haven Cafe Menu</span>
           </div>
 
-          <h2 className="font-serif-cafe text-4xl sm:text-5xl font-bold tracking-tight text-[#2C1810]">
+          <h2 className="font-serif-cafe text-3xl sm:text-5xl font-bold tracking-tight text-[#2C1810]">
             MENU
           </h2>
           <p className="text-sm sm:text-base text-[#6F4E37]">
@@ -102,9 +102,9 @@ export const MenuSection: React.FC<MenuSectionProps> = ({ onSelectItem, onOpenOr
         )}
 
         {/* Search and Category Filters */}
-        <div className="mt-8 flex flex-col md:flex-row items-center justify-between gap-4">
+        <div className="mt-6 sm:mt-8 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3.5 sm:gap-4">
           {/* Categories */}
-          <div className="flex items-center gap-2 overflow-x-auto w-full md:w-auto pb-2 md:pb-0 scrollbar-none">
+          <div className="flex items-center gap-2 overflow-x-auto w-full lg:w-auto pb-1.5 lg:pb-0 scrollbar-none">
             {displayedCategories.map((cat) => {
               const isSelected = selectedCategory === cat;
               const isUsualTab = cat === 'My Usuals';
@@ -114,7 +114,7 @@ export const MenuSection: React.FC<MenuSectionProps> = ({ onSelectItem, onOpenOr
                   key={cat}
                   type="button"
                   onClick={() => setSelectedCategory(cat)}
-                  className={`rounded-full px-4 py-2 text-xs font-semibold whitespace-nowrap transition-all border flex items-center gap-1.5 cursor-pointer active:scale-95 ${
+                  className={`rounded-full px-3.5 sm:px-4 py-2 min-h-[40px] text-xs font-semibold whitespace-nowrap shrink-0 transition-all border flex items-center gap-1.5 cursor-pointer active:scale-95 ${
                     isSelected
                       ? isUsualTab
                         ? 'bg-rose-600 text-white border-rose-600 shadow-md ring-2 ring-rose-300'
@@ -134,7 +134,7 @@ export const MenuSection: React.FC<MenuSectionProps> = ({ onSelectItem, onOpenOr
                   <span>{cat}</span>
                   {isUsualTab && (
                     <span
-                      className={`text-[10px] font-bold px-1.5 py-0.2 rounded-full ${
+                      className={`text-[10px] font-bold px-1.5 py-0.2 rounded-full tabular-nums ${
                         isSelected ? 'bg-white/20 text-white' : 'bg-rose-200 text-rose-800'
                       }`}
                     >
@@ -147,14 +147,14 @@ export const MenuSection: React.FC<MenuSectionProps> = ({ onSelectItem, onOpenOr
           </div>
 
           {/* Search bar */}
-          <div className="relative w-full md:w-64 shrink-0">
-            <Search className="absolute left-3.5 top-2.5 w-4 h-4 text-[#8C5332]" />
+          <div className="relative w-full lg:w-64 xl:w-72 shrink-0">
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#8C5332]" />
             <input
               type="text"
               placeholder="Search drinks or snacks..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full rounded-full border border-[#DECDBE] bg-[#FAF7F2] pl-10 pr-4 py-2 text-xs text-[#2C1810] placeholder-[#9E8B7A] focus:outline-none focus:ring-1 focus:ring-[#8C5332]"
+              className="w-full rounded-full border border-[#DECDBE] bg-[#FAF7F2] pl-10 pr-4 py-2.5 text-xs text-[#2C1810] placeholder-[#9E8B7A] focus:outline-none focus:ring-1 focus:ring-[#8C5332]"
             />
           </div>
         </div>
@@ -238,12 +238,12 @@ export const MenuSection: React.FC<MenuSectionProps> = ({ onSelectItem, onOpenOr
               </div>
 
               {/* Horizontal Scroll of Usual Combos & Usual Drinks */}
-              <div className="flex items-center gap-3.5 overflow-x-auto pb-2 scrollbar-none">
+              <div className="flex items-stretch gap-3.5 overflow-x-auto pb-2 scrollbar-none">
                 {/* 1. Saved Usual Combos */}
                 {usualCombos.map((combo) => (
                   <div
                     key={combo.id}
-                    className="rounded-2xl bg-white border-2 border-amber-300 p-3 shadow-xs hover:shadow-md transition-all shrink-0 w-72 flex flex-col justify-between group"
+                    className="rounded-2xl bg-white border-2 border-amber-300 p-3 shadow-xs hover:shadow-md transition-all shrink-0 w-[264px] sm:w-72 flex flex-col justify-between group"
                   >
                     <div>
                       <div className="flex items-center justify-between gap-1 pb-1 border-b border-amber-100">
@@ -312,7 +312,7 @@ export const MenuSection: React.FC<MenuSectionProps> = ({ onSelectItem, onOpenOr
                 {usualDrinks.map((usual) => (
                   <div
                     key={usual.id}
-                    className="rounded-2xl bg-white border border-rose-200/90 p-3 shadow-xs hover:shadow-md transition-all shrink-0 w-64 flex flex-col justify-between group"
+                    className="rounded-2xl bg-white border border-rose-200/90 p-3 shadow-xs hover:shadow-md transition-all shrink-0 w-[240px] sm:w-64 flex flex-col justify-between group"
                   >
                     <div className="flex items-center gap-2.5">
                       <img
@@ -380,18 +380,18 @@ export const MenuSection: React.FC<MenuSectionProps> = ({ onSelectItem, onOpenOr
 
         {/* Featured 4 Menu Items Showcase */}
         {selectedCategory === 'All' && !searchQuery && (
-          <div className="mt-10 mb-6">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="font-serif-cafe text-xl font-bold text-[#2C1810] flex items-center gap-2">
-                <Heart className="w-4 h-4 text-[#8C5332] fill-[#8C5332]" />
-                Featured Cafe Signatures
+          <div className="mt-8 sm:mt-10 mb-6">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <h3 className="font-serif-cafe text-lg sm:text-xl font-bold text-[#2C1810] flex items-center gap-2">
+                <Heart className="w-4 h-4 text-[#8C5332] fill-[#8C5332] shrink-0" />
+                <span>Featured Cafe Signatures</span>
               </h3>
               <span className="text-xs text-[#7C6656] font-medium">
                 Tap any drink to customize
               </span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
               {featuredItems.slice(0, 4).map((item) => {
                 const favorited = isUsual(item.id);
 
@@ -399,12 +399,13 @@ export const MenuSection: React.FC<MenuSectionProps> = ({ onSelectItem, onOpenOr
                   <div
                     key={item.id}
                     onClick={() => onSelectItem(item)}
-                    className="rounded-3xl bg-[#D9C5B2] hover:bg-[#CFB9A4] p-5 shadow-md hover:shadow-2xl hover:scale-[1.03] active:scale-[0.98] transition-all duration-300 ease-out flex flex-col items-center text-center cursor-pointer border border-[#C7B19C] hover:border-[#C29B63]/60 group relative overflow-hidden"
+                    className="rounded-3xl bg-[#D9C5B2] hover:bg-[#CFB9A4] p-4 sm:p-5 shadow-md hover:shadow-2xl md:hover:scale-[1.02] active:scale-[0.98] transition-all duration-300 ease-out flex flex-col items-center text-center cursor-pointer border border-[#C7B19C] hover:border-[#C29B63]/60 group relative overflow-hidden"
                   >
-                    <div className="relative w-44 h-44 rounded-2xl overflow-hidden bg-white shadow-sm mb-4">
+                    <div className="relative w-36 h-36 sm:w-44 sm:h-44 rounded-2xl overflow-hidden bg-white shadow-sm mb-3.5 sm:mb-4">
                       <img
                         src={item.image}
                         alt={item.name}
+                        referrerPolicy="no-referrer"
                         onError={(e) => {
                           (e.target as HTMLImageElement).src = '/assets/menu/spanish_latte.jpg';
                         }}
@@ -432,8 +433,8 @@ export const MenuSection: React.FC<MenuSectionProps> = ({ onSelectItem, onOpenOr
                       </button>
                     </div>
 
-                    <div className="flex items-center gap-1.5">
-                      <h4 className="font-serif-cafe text-lg font-bold text-[#2C1810]">
+                    <div className="flex flex-wrap items-center justify-center gap-1.5">
+                      <h4 className="font-serif-cafe text-base sm:text-lg font-bold text-[#2C1810]">
                         {item.name}
                       </h4>
                       {favorited && (
@@ -443,7 +444,7 @@ export const MenuSection: React.FC<MenuSectionProps> = ({ onSelectItem, onOpenOr
                       )}
                     </div>
 
-                    <span className="mt-1 font-sans text-base font-bold text-[#3D2517]">
+                    <span className="mt-1 font-sans text-base font-bold text-[#3D2517] tabular-nums">
                       ₱{item.price}
                     </span>
 
@@ -453,7 +454,7 @@ export const MenuSection: React.FC<MenuSectionProps> = ({ onSelectItem, onOpenOr
 
                     <button
                       type="button"
-                      className="mt-4 w-full rounded-full bg-[#3D2517] hover:bg-[#2C1810] text-[#FAF7F2] py-2 px-4 text-xs font-semibold shadow transition-all duration-300 group-hover:shadow-md active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer"
+                      className="mt-4 w-full rounded-full bg-[#3D2517] hover:bg-[#2C1810] text-[#FAF7F2] py-2.5 px-4 text-xs font-semibold shadow transition-all duration-300 group-hover:shadow-md active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>Customize & Order</span>
@@ -467,8 +468,8 @@ export const MenuSection: React.FC<MenuSectionProps> = ({ onSelectItem, onOpenOr
 
         {/* Full Menu Grid or My Usuals Grid */}
         <div className="mt-8">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="font-serif-cafe text-xl font-bold text-[#2C1810]">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h3 className="font-serif-cafe text-lg sm:text-xl font-bold text-[#2C1810]">
               {selectedCategory === 'My Usuals'
                 ? `❤️ Your Usual Drinks & Combos (${totalUsuals})`
                 : selectedCategory === 'All' && !searchQuery
@@ -633,7 +634,7 @@ export const MenuSection: React.FC<MenuSectionProps> = ({ onSelectItem, onOpenOr
               )}
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5 lg:gap-6">
               {filteredItems.map((item) => {
                 const favorited = isUsual(item.id);
                 const matchingUsual = usualDrinks.find((u) => u.menuItemId === item.id);
@@ -648,14 +649,15 @@ export const MenuSection: React.FC<MenuSectionProps> = ({ onSelectItem, onOpenOr
                     className={`rounded-3xl bg-[#FAF7F2] border border-[#DECDBE] overflow-hidden shadow-sm transition-all duration-300 ease-out flex flex-col justify-between group relative ${
                       isSoldOut
                         ? 'opacity-75 cursor-not-allowed'
-                        : 'hover:border-[#C29B63]/70 hover:shadow-xl hover:scale-[1.03] active:scale-[0.98] cursor-pointer'
+                        : 'hover:border-[#C29B63]/70 hover:shadow-xl md:hover:scale-[1.02] active:scale-[0.98] cursor-pointer'
                     }`}
                   >
                     <div>
-                      <div className="relative h-48 w-full bg-[#EFE7DD] overflow-hidden">
+                      <div className="relative h-44 sm:h-48 w-full bg-[#EFE7DD] overflow-hidden">
                         <img
                           src={item.image}
                           alt={item.name}
+                          referrerPolicy="no-referrer"
                           onError={(e) => {
                             (e.target as HTMLImageElement).src = '/assets/menu/spanish_latte.jpg';
                           }}

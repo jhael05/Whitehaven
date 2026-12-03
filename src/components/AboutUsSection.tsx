@@ -27,21 +27,21 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({ onOpenSocialModa
   };
 
   return (
-    <section id="about-section" className="py-12 md:py-20 bg-[#ECE4D8]/60 border-t border-[#D8C7B6]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Main card matching screenshot 863738688_2008525776498378_6810362535445627716_n_9bc0980e.png */}
-        <div className="rounded-3xl border border-[#D8C7B6] bg-[#FAF7F2] p-6 sm:p-10 lg:p-12 shadow-xl">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-            {/* Left Column: Cafe Ambiance Photo from Uploaded Screenshot */}
+    <section id="about-section" className="py-8 sm:py-12 md:py-20 bg-[#ECE4D8]/60 border-t border-[#D8C7B6]">
+      <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
+        <div className="rounded-3xl border border-[#D8C7B6] bg-[#FAF7F2] p-5 sm:p-8 lg:p-12 shadow-xl">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-12 items-center">
+            {/* Left Column: Cafe Ambiance Photo */}
             <div className="lg:col-span-6">
               <div className="relative rounded-3xl overflow-hidden shadow-2xl border-4 border-[#E8DCCF] group">
                 <img
                   src="/assets/aistudio/592953966_10215438617155888_3522533946472374288_n_8124cb4d.jpg"
                   alt="White Haven Cafe Novaliches Storefront and Exterior"
-                  className="w-full h-[380px] sm:h-[460px] object-cover object-center group-hover:scale-105 transition-transform duration-700"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-64 sm:h-80 lg:h-[460px] object-cover object-center group-hover:scale-105 transition-transform duration-700"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent pointer-events-none" />
-                <div className="absolute bottom-4 right-4 text-white text-xs">
+                <div className="absolute bottom-3 right-3 sm:bottom-4 sm:right-4 text-white text-xs">
                   <span className="rounded-full bg-black/50 backdrop-blur-md px-3 py-1 font-semibold text-amber-200 border border-white/20">
                     📍 Novaliches, QC
                   </span>
@@ -49,31 +49,31 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({ onOpenSocialModa
               </div>
             </div>
 
-            {/* Right Column: Exact Info from the screenshot */}
-            <div className="lg:col-span-6 space-y-6">
+            {/* Right Column */}
+            <div className="lg:col-span-6 space-y-5 sm:space-y-6">
               <div>
                 <span className="text-xs font-serif-cafe font-bold tracking-[0.2em] uppercase text-[#8C5332]">
                   VISIT US
                 </span>
-                <h2 className="font-serif-cafe text-4xl sm:text-5xl font-bold tracking-tight text-[#2C1810] mt-1">
+                <h2 className="font-serif-cafe text-3xl sm:text-5xl font-bold tracking-tight text-[#2C1810] mt-1">
                   ABOUT US
                 </h2>
               </div>
 
-              {/* Exact Location from screenshot */}
+              {/* Location */}
               <div className="space-y-1.5">
-                <h3 className="font-serif-cafe text-lg font-bold text-[#2C1810] flex items-center gap-2">
-                  <MapPin className="w-5 h-5 text-[#8C5332]" />
+                <h3 className="font-serif-cafe text-base sm:text-lg font-bold text-[#2C1810] flex items-center gap-2">
+                  <MapPin className="w-5 h-5 text-[#8C5332] shrink-0" />
                   Location:
                 </h3>
-                <p className="text-sm sm:text-base text-[#4A2E1B] leading-relaxed pl-7 font-normal">
+                <p className="text-sm sm:text-base text-[#4A2E1B] leading-relaxed pl-0 sm:pl-7 font-normal">
                   {CAFE_INFO.address}
                 </p>
-                <div className="pl-7 pt-1 flex flex-wrap gap-2">
+                <div className="pl-0 sm:pl-7 pt-1 flex flex-wrap gap-2">
                   <button
                     type="button"
                     onClick={openGoogleMaps}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-[#3D2517] text-[#FAF7F2] px-3.5 py-1.5 text-xs font-semibold hover:bg-[#2C1810] transition-colors"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[#3D2517] text-[#FAF7F2] px-3.5 py-2 text-xs font-semibold hover:bg-[#2C1810] transition-colors cursor-pointer"
                   >
                     <ExternalLink className="w-3.5 h-3.5" />
                     <span>Open in Google Maps</span>
@@ -81,7 +81,7 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({ onOpenSocialModa
                   <button
                     type="button"
                     onClick={handleCopyAddress}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-[#EFE7DD] text-[#5D4037] px-3.5 py-1.5 text-xs font-semibold hover:bg-[#E5D7C7] transition-colors"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[#EFE7DD] text-[#5D4037] px-3.5 py-2 text-xs font-semibold hover:bg-[#E5D7C7] transition-colors cursor-pointer"
                   >
                     {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
                     <span>{copied ? 'Copied!' : 'Copy Address'}</span>
@@ -89,24 +89,24 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({ onOpenSocialModa
                 </div>
               </div>
 
-              {/* Exact Time from screenshot */}
+              {/* Time */}
               <div className="space-y-1.5">
-                <h3 className="font-serif-cafe text-lg font-bold text-[#2C1810] flex items-center gap-2">
-                  <Clock className="w-5 h-5 text-[#8C5332]" />
+                <h3 className="font-serif-cafe text-base sm:text-lg font-bold text-[#2C1810] flex items-center gap-2">
+                  <Clock className="w-5 h-5 text-[#8C5332] shrink-0" />
                   Time:
                 </h3>
-                <p className="text-sm sm:text-base text-[#4A2E1B] pl-7">
+                <p className="text-sm sm:text-base text-[#4A2E1B] pl-0 sm:pl-7">
                   8:00 AM - 12:00 MN (Daily)
                 </p>
               </div>
 
-              {/* Exact Socials from screenshot */}
+              {/* Socials */}
               <div className="space-y-2">
-                <h3 className="font-serif-cafe text-lg font-bold text-[#2C1810] flex items-center gap-2">
-                  <Share2 className="w-5 h-5 text-[#8C5332]" />
+                <h3 className="font-serif-cafe text-base sm:text-lg font-bold text-[#2C1810] flex items-center gap-2">
+                  <Share2 className="w-5 h-5 text-[#8C5332] shrink-0" />
                   Socials:
                 </h3>
-                <div className="pl-7">
+                <div className="pl-0 sm:pl-7">
                   <p className="text-sm font-semibold text-[#4A2E1B] mb-2">
                     {CAFE_INFO.handle}
                   </p>
@@ -171,7 +171,7 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({ onOpenSocialModa
                 <h4 className="text-xs font-bold uppercase tracking-wider text-[#5D4037] mb-2">
                   Cafe Amenities
                 </h4>
-                <div className="grid grid-cols-2 gap-2 text-xs text-[#4A2E1B]">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-[#4A2E1B]">
                   {CAFE_INFO.amenities.map(amenity => (
                     <div key={amenity} className="flex items-center gap-1.5">
                       <span className="text-amber-700">✓</span>

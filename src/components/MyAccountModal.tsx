@@ -217,27 +217,28 @@ export const MyAccountModal: React.FC<MyAccountModalProps> = ({
   const isRewardUnlocked = stampsCount >= 8;
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 animate-fade-in">
-      <div className="relative w-full max-w-3xl bg-[#FAF7F2] rounded-3xl shadow-2xl border border-[#DECDBE] overflow-hidden flex flex-col max-h-[92vh]">
+    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-6 animate-fade-in">
+      <div className="relative w-full max-w-3xl bg-[#FAF7F2] rounded-t-3xl sm:rounded-3xl shadow-2xl border border-[#DECDBE] overflow-hidden flex flex-col max-h-[92dvh]">
         
         {/* Luxury Header Banner */}
-        <div className="bg-[#3D2517] text-[#FAF7F2] px-6 py-5 relative overflow-hidden flex-shrink-0">
+        <div className="bg-[#3D2517] text-[#FAF7F2] px-4 sm:px-6 py-4 sm:py-5 relative overflow-hidden flex-shrink-0">
           <div className="absolute top-0 right-0 w-80 h-80 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
           <div className="absolute bottom-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-[#C29B63]/50 to-transparent" />
 
-          <div className="flex items-center justify-between relative z-10">
-            <div className="flex items-center gap-3.5">
+          <div className="flex items-center justify-between gap-2 relative z-10">
+            <div className="flex items-center gap-3 sm:gap-3.5 min-w-0">
               {/* Profile Avatar or Pure Body Silhouette Icon */}
-              <div className="relative group">
-                <div className="w-13 h-13 rounded-full overflow-hidden bg-[#2C1810] border-2 border-[#C29B63] flex items-center justify-center shadow-md">
+              <div className="relative group shrink-0">
+                <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full overflow-hidden bg-[#2C1810] border-2 border-[#C29B63] flex items-center justify-center shadow-md">
                   {user.avatarUrl ? (
                     <img
                       src={user.avatarUrl}
                       alt={user.name}
+                      referrerPolicy="no-referrer"
                       className="w-full h-full object-cover"
                     />
                   ) : (
-                    <UserIcon className="w-7 h-7 text-[#FAF7F2]" />
+                    <UserIcon className="w-6 h-6 sm:w-7 sm:h-7 text-[#FAF7F2]" />
                   )}
                 </div>
                 <button
@@ -250,17 +251,17 @@ export const MyAccountModal: React.FC<MyAccountModalProps> = ({
                 </button>
               </div>
 
-              <div>
+              <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <h3 className="font-serif-cafe text-xl font-bold tracking-tight text-[#FAF7F2]">
+                  <h3 className="font-serif-cafe text-lg sm:text-xl font-bold tracking-tight text-[#FAF7F2] truncate">
                     {user.name}
                   </h3>
                 </div>
-                <p className="text-xs text-[#DECDBE] mt-0.5 flex items-center gap-2">
-                  <span>{user.emailOrContact}</span>
+                <p className="text-xs text-[#DECDBE] mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                  <span className="truncate max-w-[200px] sm:max-w-none">{user.emailOrContact}</span>
                   {user.memberSince && (
                     <>
-                      <span>•</span>
+                      <span className="hidden sm:inline">•</span>
                       <span className="text-[11px] text-amber-200/80">Member since {user.memberSince}</span>
                     </>
                   )}
@@ -271,7 +272,7 @@ export const MyAccountModal: React.FC<MyAccountModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="text-[#DECDBE] hover:text-white p-2 rounded-full hover:bg-white/10 transition-colors cursor-pointer"
+              className="text-[#DECDBE] hover:text-white p-2 rounded-full hover:bg-white/10 transition-colors cursor-pointer shrink-0"
               title="Close modal"
             >
               <X className="w-5 h-5" />
@@ -370,18 +371,19 @@ export const MyAccountModal: React.FC<MyAccountModalProps> = ({
         />
 
         {/* Modal Scrollable Body */}
-        <div className="p-6 overflow-y-auto flex-1 bg-[#FAF7F2]">
+        <div className="p-4 sm:p-6 overflow-y-auto flex-1 bg-[#FAF7F2]">
           
           {/* TAB 1: PROFILE & PHOTO */}
           {activeTab === 'profile' && (
             <div className="space-y-6 animate-fade-in">
-              <div className="bg-[#F4ECE3] border border-[#DECDBE] rounded-2xl p-5 flex flex-col sm:flex-row items-center justify-between gap-5">
+              <div className="bg-[#F4ECE3] border border-[#DECDBE] rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4 sm:gap-5">
                 <div className="flex items-center gap-4">
                   <div className="w-20 h-20 rounded-full overflow-hidden bg-[#2C1810] border-3 border-[#8C5332] shadow-inner flex items-center justify-center shrink-0">
                     {user.avatarUrl ? (
                       <img
                         src={user.avatarUrl}
                         alt={user.name}
+                        referrerPolicy="no-referrer"
                         className="w-full h-full object-cover"
                       />
                     ) : (
@@ -498,7 +500,7 @@ export const MyAccountModal: React.FC<MyAccountModalProps> = ({
               </form>
 
               {/* Order History Quick Jump */}
-              <div className="pt-4 border-t border-[#DECDBE] flex items-center justify-between">
+              <div className="pt-4 border-t border-[#DECDBE] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <h5 className="text-xs font-bold text-[#2C1810]">Past Café Orders</h5>
                   <p className="text-[11px] text-[#7C6656]">
@@ -511,7 +513,7 @@ export const MyAccountModal: React.FC<MyAccountModalProps> = ({
                     onClose();
                     onOpenOrdersHistory();
                   }}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#DECDBE] bg-white hover:bg-[#F5ECE2] text-xs font-bold text-[#4A2E1B] transition cursor-pointer"
+                  className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-[#DECDBE] bg-white hover:bg-[#F5ECE2] text-xs font-bold text-[#4A2E1B] transition cursor-pointer shrink-0"
                 >
                   <span>View Order Receipts</span>
                   <ChevronRight className="w-3.5 h-3.5 text-[#8C5332]" />
@@ -627,6 +629,7 @@ export const MyAccountModal: React.FC<MyAccountModalProps> = ({
                                     <img
                                       src={ci.menuItem.image}
                                       alt={ci.menuItem.name}
+                                      referrerPolicy="no-referrer"
                                       onError={(e) => {
                                         (e.target as HTMLImageElement).src =
                                           '/assets/menu/spanish_latte.jpg';
@@ -697,6 +700,7 @@ export const MyAccountModal: React.FC<MyAccountModalProps> = ({
                               <img
                                 src={usual.image}
                                 alt={usual.name}
+                                referrerPolicy="no-referrer"
                                 onError={(e) => {
                                   (e.target as HTMLImageElement).src = '/assets/menu/spanish_latte.jpg';
                                 }}
@@ -829,7 +833,7 @@ export const MyAccountModal: React.FC<MyAccountModalProps> = ({
                 </div>
 
                 {/* Reward Banner */}
-                <div className="mt-6 p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 relative z-10 flex items-center justify-between gap-4">
+                <div className="mt-6 p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4">
                   <div className="flex items-center gap-3">
                     <div className="w-9 h-9 rounded-xl bg-amber-400/20 border border-amber-300/40 flex items-center justify-center text-amber-300 shrink-0">
                       <Sparkles className="w-4 h-4" />
@@ -1237,7 +1241,7 @@ export const MyAccountModal: React.FC<MyAccountModalProps> = ({
               </form>
 
               {/* Logout Option */}
-              <div className="pt-6 border-t border-[#DECDBE] flex items-center justify-between">
+              <div className="pt-6 border-t border-[#DECDBE] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <h5 className="text-xs font-bold text-red-800">Sign Out of Account</h5>
                   <p className="text-[11px] text-[#7C6656]">
@@ -1252,7 +1256,7 @@ export const MyAccountModal: React.FC<MyAccountModalProps> = ({
                     onClose();
                     onShowToast('You have been logged out.');
                   }}
-                  className="px-4 py-2 rounded-xl border border-red-300 text-red-700 bg-red-50 hover:bg-red-100 text-xs font-bold transition cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl border border-red-300 text-red-700 bg-red-50 hover:bg-red-100 text-xs font-bold transition cursor-pointer self-start sm:self-auto"
                 >
                   Log Out
                 </button>
@@ -1263,12 +1267,12 @@ export const MyAccountModal: React.FC<MyAccountModalProps> = ({
         </div>
 
         {/* Modal Bottom Close Bar */}
-        <div className="p-4 bg-[#EFE7DD] border-t border-[#DECDBE] flex items-center justify-between flex-shrink-0">
+        <div className="p-4 bg-[#EFE7DD] border-t border-[#DECDBE] flex flex-wrap items-center justify-between gap-2.5 flex-shrink-0">
           <span className="text-[11px] text-[#7C6656] font-medium">White Haven Café Novaliches • Member Portal</span>
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-full border border-[#D8C7B6] bg-white hover:bg-[#FAF7F2] hover:text-[#3D2517] text-xs font-bold text-[#5D4037] transition cursor-pointer flex items-center gap-1.5 active:scale-95 shadow-xs"
+            className="min-h-[40px] px-4 py-2 rounded-full border border-[#D8C7B6] bg-white hover:bg-[#FAF7F2] hover:text-[#3D2517] text-xs font-bold text-[#5D4037] transition cursor-pointer flex items-center gap-1.5 active:scale-95 shadow-xs"
           >
             <X className="w-3.5 h-3.5" />
             <span>Close</span>

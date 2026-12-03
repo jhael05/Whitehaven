@@ -252,8 +252,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm transition-opacity">
-      <div className="relative w-full max-w-md overflow-hidden rounded-3xl bg-[#E8DCCF] p-7 sm:p-9 shadow-2xl border border-[#D4C3B3]">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-sm overflow-y-auto transition-opacity">
+      <div className="relative w-full max-w-md max-h-[92dvh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-[#E8DCCF] p-5 sm:p-8 shadow-2xl border border-[#D4C3B3]">
         {/* Top bar with Return Home button exactly as in the user's uploaded screenshot */}
         <div className="flex items-center justify-between mb-2">
           <button
@@ -512,7 +512,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 </div>
 
                 {/* Social Logins */}
-                <div className="flex items-center justify-center gap-5">
+                <div className="flex items-center justify-center gap-3.5 sm:gap-5 flex-wrap">
                   {/* Google (Real Firebase Google OAuth) */}
                   <button
                     type="button"

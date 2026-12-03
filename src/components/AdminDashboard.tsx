@@ -854,8 +854,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   // =========================================================================
   if (!isAuthReady) {
     return (
-      <div className="min-h-[75vh] flex items-center justify-center p-6 bg-[#FAF7F2]">
-        <div className="rounded-2xl border border-[#DECDBE] bg-white p-8 max-w-sm w-full text-center space-y-3">
+      <div className="min-h-[75dvh] flex items-center justify-center p-4 sm:p-6 bg-[#FAF7F2]">
+        <div className="rounded-2xl border border-[#DECDBE] bg-white p-5 sm:p-8 max-w-sm w-full text-center space-y-3">
           <RefreshCw className="w-7 h-7 text-[#8C5332] animate-spin mx-auto" />
           <p className="font-serif-cafe text-lg font-bold text-[#2C1810]">
             Verifying Administrator Session
@@ -871,8 +871,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   // =========================================================================
   if (!firebaseUser || !firebaseUser.emailVerified) {
     return (
-      <div className="min-h-[82vh] flex items-center justify-center p-4 bg-[#EFE7DD]">
-        <div className="w-full max-w-md rounded-2xl border border-[#DECDBE] bg-[#FAF7F2] p-8 shadow-sm space-y-6 text-center">
+      <div className="min-h-[82dvh] flex items-center justify-center p-4 bg-[#EFE7DD]">
+        <div className="w-full max-w-md rounded-2xl border border-[#DECDBE] bg-[#FAF7F2] p-5 sm:p-8 shadow-sm space-y-6 text-center">
           <div className="flex justify-center">
             <CafeLogo size="md" variant="stacked" />
           </div>
@@ -948,8 +948,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   // =========================================================================
   if (!isAdmin) {
     return (
-      <div className="min-h-[82vh] flex items-center justify-center p-4 bg-[#EFE7DD]">
-        <div className="w-full max-w-md rounded-2xl border border-[#DECDBE] bg-[#FAF7F2] p-8 shadow-sm space-y-5 text-center">
+      <div className="min-h-[82dvh] flex items-center justify-center p-4 bg-[#EFE7DD]">
+        <div className="w-full max-w-md rounded-2xl border border-[#DECDBE] bg-[#FAF7F2] p-5 sm:p-8 shadow-sm space-y-5 text-center">
           <div className="w-12 h-12 rounded-xl bg-red-50 border border-red-200 text-red-700 flex items-center justify-center mx-auto">
             <ShieldAlert className="w-6 h-6" />
           </div>
@@ -1021,7 +1021,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const maxTopItemQty = Math.max(1, ...(analytics.topItems.map((i) => i.qty)));
 
   return (
-    <div className="min-h-screen bg-[#F5EFE6] text-[#2C1810] flex">
+    <div className="min-h-[100dvh] bg-[#F5EFE6] text-[#2C1810] flex overflow-x-clip">
       {/* Mobile Sidebar Backdrop */}
       {isMobileSidebarOpen && (
         <div
@@ -1030,9 +1030,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         />
       )}
 
-      {/* Left Fixed Sidebar (248px) */}
+      {/* Left Fixed Sidebar (256px) */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-64 bg-[#2C1810] text-[#FAF7F2] flex flex-col justify-between border-r border-[#4A2E1B] transition-transform duration-200 lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 w-64 h-[100dvh] lg:sticky lg:top-0 bg-[#2C1810] text-[#FAF7F2] flex flex-col justify-between border-r border-[#4A2E1B] overflow-y-auto shrink-0 transition-transform duration-200 lg:translate-x-0 ${
           isMobileSidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
@@ -1156,12 +1156,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       {/* Main Content Area */}
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Top Utility Header Bar */}
-        <header className="h-16 bg-[#FAF7F2] border-b border-[#DECDBE] px-4 sm:px-6 flex items-center justify-between gap-3 sticky top-0 z-30">
-          <div className="flex items-center gap-3 min-w-0">
+        <header className="h-16 bg-[#FAF7F2] border-b border-[#DECDBE] px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-3 sticky top-0 z-30">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setIsMobileSidebarOpen(true)}
-              className="lg:hidden p-2 rounded-xl border border-[#DECDBE] bg-white text-[#3D2517] cursor-pointer"
+              className="lg:hidden p-2 rounded-xl border border-[#DECDBE] bg-white text-[#3D2517] cursor-pointer min-h-[38px] min-w-[38px] flex items-center justify-center shrink-0"
               aria-label="Open admin navigation"
             >
               <MenuIcon className="w-4 h-4" />
@@ -1234,7 +1234,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               )}
 
               {/* 4 KPI Cards */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
                 <div className="rounded-2xl border border-[#DECDBE] bg-[#FAF7F2] p-5 space-y-1.5">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-[#7C6656]">
                     Total Revenue
@@ -1285,9 +1285,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </div>
 
               {/* Charts Row */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
                 {/* Order Fulfillment & Payment Channels */}
-                <div className="rounded-2xl border border-[#DECDBE] bg-[#FAF7F2] p-6 space-y-5">
+                <div className="rounded-2xl border border-[#DECDBE] bg-[#FAF7F2] p-4 sm:p-6 space-y-5">
                   <div className="flex items-center justify-between">
                     <h2 className="font-serif-cafe text-lg font-bold text-[#2C1810]">
                       Order Channels & Payment Mix
@@ -1328,7 +1328,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     })}
                   </div>
 
-                  <div className="pt-4 border-t border-[#DECDBE] grid grid-cols-4 gap-2 text-center">
+                  <div className="pt-4 border-t border-[#DECDBE] grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
                     {(
                       [
                         { key: 'gcash', label: 'GCash' },
@@ -1351,7 +1351,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </div>
 
                 {/* Top Selling Menu Items */}
-                <div className="rounded-2xl border border-[#DECDBE] bg-[#FAF7F2] p-6 space-y-5">
+                <div className="rounded-2xl border border-[#DECDBE] bg-[#FAF7F2] p-4 sm:p-6 space-y-5">
                   <div className="flex items-center justify-between">
                     <h2 className="font-serif-cafe text-lg font-bold text-[#2C1810]">
                       Top-Selling Menu Items
@@ -1403,7 +1403,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
               {/* Latest Queue Snapshot */}
               <div className="rounded-2xl border border-[#DECDBE] bg-[#FAF7F2] overflow-hidden">
-                <div className="px-6 py-4 border-b border-[#DECDBE] flex items-center justify-between">
+                <div className="px-4 sm:px-6 py-4 border-b border-[#DECDBE] flex flex-wrap items-center justify-between gap-2">
                   <h2 className="font-serif-cafe text-lg font-bold text-[#2C1810]">
                     Recent Incoming Orders
                   </h2>
@@ -1489,7 +1489,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           {activeTab === 'orders' && (
             <div className="space-y-4">
               {/* Filter & Search Toolbar */}
-              <div className="rounded-2xl border border-[#DECDBE] bg-[#FAF7F2] p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              <div className="rounded-2xl border border-[#DECDBE] bg-[#FAF7F2] p-4 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-1.5">
                   {(
                     [
@@ -1531,7 +1531,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   ))}
                 </div>
 
-                <div className="relative w-full lg:w-72">
+                <div className="relative w-full xl:w-72">
                   <Search className="w-4 h-4 text-[#7C6656] absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
@@ -1700,7 +1700,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           {activeTab === 'menu' && (
             <div className="space-y-4">
               {/* Header Controls */}
-              <div className="rounded-2xl border border-[#DECDBE] bg-[#FAF7F2] p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              <div className="rounded-2xl border border-[#DECDBE] bg-[#FAF7F2] p-4 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-1.5">
                   <button
                     type="button"
@@ -1729,8 +1729,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   ))}
                 </div>
 
-                <div className="flex items-center gap-2">
-                  <div className="relative flex-1 lg:w-56">
+                <div className="flex flex-wrap sm:flex-nowrap items-center gap-2">
+                  <div className="relative min-w-0 flex-1 xl:w-56">
                     <Search className="w-4 h-4 text-[#7C6656] absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
                       type="text"
@@ -1945,8 +1945,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                                   </span>
                                 </div>
                               </td>
-                              <td className="px-4 py-3.5 text-right whitespace-nowrap">
-                                <div className="inline-flex items-center gap-1">
+                              <td className="px-4 py-3.5 text-right">
+                                <div className="inline-flex flex-wrap justify-end items-center gap-1">
                                   <button
                                     type="button"
                                     disabled={cust.stampsCount <= 0}
@@ -1989,8 +1989,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </div>
 
               {/* Customer Ratings & Reviews */}
-              <div className="rounded-2xl border border-[#DECDBE] bg-[#FAF7F2] p-6 space-y-4">
-                <div className="flex items-center justify-between">
+              <div className="rounded-2xl border border-[#DECDBE] bg-[#FAF7F2] p-4 sm:p-6 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2.5">
                   <div>
                     <h2 className="font-serif-cafe text-lg font-bold text-[#2C1810]">
                       Customer Reviews & Experience Ratings
@@ -2060,11 +2060,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           {/* =============================================================== */}
           {activeTab === 'settings' && (
             <div className="space-y-6">
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
                 {/* Store Operations Form */}
                 <form
                   onSubmit={handleSaveStoreSettings}
-                  className="rounded-2xl border border-[#DECDBE] bg-[#FAF7F2] p-6 space-y-4"
+                  className="rounded-2xl border border-[#DECDBE] bg-[#FAF7F2] p-4 sm:p-6 space-y-4"
                 >
                   <div className="border-b border-[#DECDBE] pb-3">
                     <h2 className="font-serif-cafe text-lg font-bold text-[#2C1810]">
@@ -2076,7 +2076,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   </div>
 
                   {/* Store Open Toggle */}
-                  <div className="flex items-center justify-between rounded-xl border border-[#DECDBE] bg-white p-3.5">
+                  <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 rounded-xl border border-[#DECDBE] bg-white p-3.5">
                     <div>
                       <span className="text-xs font-bold text-[#2C1810] block">
                         Accepting Customer Orders
@@ -2260,7 +2260,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </form>
 
                 {/* Co-Admin Team RBAC Management */}
-                <div className="rounded-2xl border border-[#DECDBE] bg-[#FAF7F2] p-6 space-y-4">
+                <div className="rounded-2xl border border-[#DECDBE] bg-[#FAF7F2] p-4 sm:p-6 space-y-4">
                   <div className="border-b border-[#DECDBE] pb-3">
                     <h2 className="font-serif-cafe text-lg font-bold text-[#2C1810]">
                       Admin & Barista Team Access
@@ -2271,7 +2271,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   </div>
 
                   <div className="space-y-2">
-                    <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 flex items-center justify-between">
+                    <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 flex flex-wrap items-center justify-between gap-2">
                       <div className="min-w-0">
                         <span className="text-xs font-bold text-amber-950 block">
                           Store Owner (Bootstrapped Super Admin)
@@ -2389,7 +2389,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
               {/* Immutable Audit Trail */}
               <div className="rounded-2xl border border-[#DECDBE] bg-[#FAF7F2] overflow-hidden">
-                <div className="px-6 py-4 border-b border-[#DECDBE] flex items-center justify-between">
+                <div className="px-4 sm:px-6 py-4 border-b border-[#DECDBE] flex items-center justify-between gap-2">
                   <div>
                     <h2 className="font-serif-cafe text-lg font-bold text-[#2C1810]">
                       Administrative Audit Trail
@@ -2447,18 +2447,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       {/* MODAL 1: ORDER DETAIL / TICKET RECEIPT                              */}
       {/* =================================================================== */}
       {selectedOrderDetail && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="w-full max-w-lg rounded-2xl border border-[#DECDBE] bg-[#FAF7F2] shadow-2xl overflow-hidden">
-            <div className="bg-[#2C1810] text-white px-5 py-4 flex items-center justify-between">
-              <div>
-                <h3 className="font-serif-cafe text-lg font-bold">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50 backdrop-blur-xs">
+          <div className="w-full max-w-lg rounded-t-2xl sm:rounded-2xl border border-[#DECDBE] bg-[#FAF7F2] shadow-2xl overflow-hidden flex flex-col max-h-[92dvh]">
+            <div className="shrink-0 bg-[#2C1810] text-white px-4 sm:px-5 py-3.5 sm:py-4 flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <h3 className="font-serif-cafe text-lg font-bold truncate">
                   Ticket {selectedOrderDetail.orderNumber}
                 </h3>
-                <p className="text-[11px] text-[#DECDBE]">
+                <p className="text-[11px] text-[#DECDBE] truncate">
                   Placed {selectedOrderDetail.createdAt} · {selectedOrderDetail.customerName}
                 </p>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 shrink-0">
                 <button
                   type="button"
                   onClick={() => window.print()}
@@ -2477,7 +2477,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </div>
             </div>
 
-            <div className="p-5 space-y-4 max-h-[75vh] overflow-y-auto text-xs">
+            <div className="p-4 sm:p-5 space-y-4 flex-1 overflow-y-auto text-xs">
               {/* Status Selector */}
               <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#DECDBE]">
                 <span className="font-bold uppercase tracking-wider text-[10px] text-[#7C6656]">
@@ -2489,7 +2489,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       key={st}
                       type="button"
                       onClick={() => handleSetOrderStatus(selectedOrderDetail, st)}
-                      className={`px-2.5 py-1 rounded-lg text-[11px] font-bold capitalize cursor-pointer border ${
+                      className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold capitalize cursor-pointer border ${
                         selectedOrderDetail.status === st
                           ? 'bg-[#3D2517] text-white border-[#3D2517]'
                           : 'bg-white text-[#5D4037] border-[#DECDBE] hover:bg-[#EFE7DD]'
@@ -2503,15 +2503,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
               {/* Fulfillment & Contact */}
               <div className="rounded-xl border border-[#DECDBE] bg-white p-3.5 space-y-1.5">
-                <div className="flex justify-between">
+                <div className="flex flex-wrap justify-between gap-1">
                   <span className="text-[#7C6656]">Customer:</span>
-                  <span className="font-bold text-[#2C1810]">
+                  <span className="font-bold text-[#2C1810] text-right">
                     {selectedOrderDetail.customerName} ({selectedOrderDetail.contactNumber})
                   </span>
                 </div>
-                <div className="flex justify-between">
+                <div className="flex flex-wrap justify-between gap-1">
                   <span className="text-[#7C6656]">Order Type:</span>
-                  <span className="font-bold capitalize text-[#2C1810]">
+                  <span className="font-bold capitalize text-[#2C1810] text-right">
                     {selectedOrderDetail.orderType === 'in_store'
                       ? `Dine-In (${selectedOrderDetail.tableNumber || 'Table'})`
                       : selectedOrderDetail.orderType}
@@ -2538,9 +2538,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     </span>
                   </div>
                 )}
-                <div className="flex justify-between pt-1 border-t border-[#EFE7DD]">
+                <div className="flex flex-wrap justify-between gap-1 pt-1 border-t border-[#EFE7DD]">
                   <span className="text-[#7C6656]">Payment:</span>
-                  <span className="font-bold uppercase text-[#2C1810]">
+                  <span className="font-bold uppercase text-[#2C1810] text-right">
                     {selectedOrderDetail.paymentMethod}
                     {selectedOrderDetail.paymentDetails?.gcashReference &&
                       ` (Ref: ${selectedOrderDetail.paymentDetails.gcashReference})`}
@@ -2620,10 +2620,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       {/* MODAL 2: ADD / EDIT MENU ITEM                                       */}
       {/* =================================================================== */}
       {(isNewMenuItemModal || editingMenuItem) && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="w-full max-w-lg rounded-2xl border border-[#DECDBE] bg-[#FAF7F2] shadow-2xl overflow-hidden">
-            <div className="bg-[#2C1810] text-white px-5 py-4 flex items-center justify-between">
-              <h3 className="font-serif-cafe text-lg font-bold">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50 backdrop-blur-xs">
+          <div className="w-full max-w-lg rounded-t-2xl sm:rounded-2xl border border-[#DECDBE] bg-[#FAF7F2] shadow-2xl overflow-hidden flex flex-col max-h-[92dvh]">
+            <div className="shrink-0 bg-[#2C1810] text-white px-4 sm:px-5 py-3.5 sm:py-4 flex items-center justify-between gap-2">
+              <h3 className="font-serif-cafe text-lg font-bold truncate">
                 {isNewMenuItemModal ? 'Add New Menu Item' : `Edit ${editingMenuItem?.name}`}
               </h3>
               <button
@@ -2632,13 +2632,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   setIsNewMenuItemModal(false);
                   setEditingMenuItem(null);
                 }}
-                className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer"
+                className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <form onSubmit={handleSaveMenuForm} className="p-5 space-y-3.5 max-h-[78vh] overflow-y-auto text-xs">
+            <form onSubmit={handleSaveMenuForm} className="p-4 sm:p-5 space-y-3.5 flex-1 overflow-y-auto text-xs">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="sm:col-span-2">
                   <label className="block font-semibold text-[#4A2E1B] mb-1">Item Name *</label>
@@ -2746,7 +2746,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 />
               </div>
 
-              <div className="grid grid-cols-3 gap-2 pt-1">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
                 <label className="flex items-center gap-2 rounded-xl border border-[#DECDBE] bg-white p-2.5 cursor-pointer">
                   <input
                     type="checkbox"
@@ -2777,21 +2777,21 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </label>
               </div>
 
-              <div className="flex justify-end gap-2 pt-2">
+              <div className="flex flex-wrap justify-end gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => {
                     setIsNewMenuItemModal(false);
                     setEditingMenuItem(null);
                   }}
-                  className="px-4 py-2 rounded-xl border border-[#DECDBE] bg-white hover:bg-[#EFE7DD] font-semibold cursor-pointer"
+                  className="px-4 py-2 min-h-[40px] rounded-xl border border-[#DECDBE] bg-white hover:bg-[#EFE7DD] font-semibold cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSavingMenuItem}
-                  className="px-5 py-2 rounded-xl bg-[#3D2517] hover:bg-[#2C1810] disabled:opacity-60 text-white font-bold cursor-pointer"
+                  className="px-5 py-2 min-h-[40px] rounded-xl bg-[#3D2517] hover:bg-[#2C1810] disabled:opacity-60 text-white font-bold cursor-pointer"
                 >
                   {isSavingMenuItem ? 'Saving...' : 'Save Menu Item'}
                 </button>
@@ -2805,26 +2805,26 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       {/* MODAL 3: CONFIRM DELETE MENU ITEM                                   */}
       {/* =================================================================== */}
       {confirmDeleteMenu && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="w-full max-w-sm rounded-2xl border border-[#DECDBE] bg-[#FAF7F2] p-6 shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50 backdrop-blur-xs">
+          <div className="w-full max-w-sm rounded-t-2xl sm:rounded-2xl border border-[#DECDBE] bg-[#FAF7F2] p-5 sm:p-6 shadow-2xl space-y-4">
             <h3 className="font-serif-cafe text-lg font-bold text-[#2C1810]">
               Delete "{confirmDeleteMenu.name}"?
             </h3>
             <p className="text-xs text-[#6F4E37] leading-relaxed">
               This removes the item from the live White Haven menu immediately.
             </p>
-            <div className="flex justify-end gap-2">
+            <div className="flex flex-wrap justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setConfirmDeleteMenu(null)}
-                className="px-4 py-2 rounded-xl border border-[#DECDBE] bg-white text-xs font-semibold cursor-pointer"
+                className="px-4 py-2 min-h-[40px] rounded-xl border border-[#DECDBE] bg-white text-xs font-semibold cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={handleConfirmDeleteMenu}
-                className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold cursor-pointer"
+                className="px-4 py-2 min-h-[40px] rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold cursor-pointer"
               >
                 Delete Item
               </button>
@@ -2837,26 +2837,26 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       {/* MODAL 4: CONFIRM DELETE ORDER                                       */}
       {/* =================================================================== */}
       {confirmDeleteOrder && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="w-full max-w-sm rounded-2xl border border-[#DECDBE] bg-[#FAF7F2] p-6 shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50 backdrop-blur-xs">
+          <div className="w-full max-w-sm rounded-t-2xl sm:rounded-2xl border border-[#DECDBE] bg-[#FAF7F2] p-5 sm:p-6 shadow-2xl space-y-4">
             <h3 className="font-serif-cafe text-lg font-bold text-[#2C1810]">
               Remove Order {confirmDeleteOrder.orderNumber}?
             </h3>
             <p className="text-xs text-[#6F4E37] leading-relaxed">
               This permanently removes this test or cancelled order ticket from Cloud Firestore.
             </p>
-            <div className="flex justify-end gap-2">
+            <div className="flex flex-wrap justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setConfirmDeleteOrder(null)}
-                className="px-4 py-2 rounded-xl border border-[#DECDBE] bg-white text-xs font-semibold cursor-pointer"
+                className="px-4 py-2 min-h-[40px] rounded-xl border border-[#DECDBE] bg-white text-xs font-semibold cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={() => handleDeleteOrder(confirmDeleteOrder)}
-                className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold cursor-pointer"
+                className="px-4 py-2 min-h-[40px] rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold cursor-pointer"
               >
                 Delete Order
               </button>

@@ -32,20 +32,20 @@ export const LoyaltyStampBanner: React.FC<LoyaltyStampBannerProps> = ({
   };
 
   return (
-    <div className="py-6 bg-[#E8DCCF]/50 border-y border-[#DECDBE] relative overflow-hidden">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="rounded-3xl bg-gradient-to-r from-[#2C1810] via-[#3A2216] to-[#24130B] border border-[#C29B63]/40 p-5 sm:p-6 vip-card-shadow flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden">
+    <div className="py-4 sm:py-6 bg-[#E8DCCF]/50 border-y border-[#DECDBE] relative overflow-hidden">
+      <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
+        <div className="rounded-3xl bg-gradient-to-r from-[#2C1810] via-[#3A2216] to-[#24130B] border border-[#C29B63]/40 p-4 sm:p-6 vip-card-shadow flex flex-col lg:flex-row items-center justify-between gap-4 sm:gap-6 relative overflow-hidden">
           {/* Subtle gold sheen background */}
           <div className="absolute top-0 right-0 w-80 h-full bg-gradient-to-l from-[#C29B63]/10 to-transparent pointer-events-none" />
 
           {/* Left Text */}
-          <div className="flex items-center gap-4 relative z-10">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#C29B63]/20 border border-[#C29B63]/40 text-amber-300 shadow-md shrink-0">
-              <Award className="w-6 h-6 text-amber-300" />
+          <div className="flex items-center gap-3.5 sm:gap-4 relative z-10 w-full lg:w-auto">
+            <div className="flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-2xl bg-[#C29B63]/20 border border-[#C29B63]/40 text-amber-300 shadow-md shrink-0">
+              <Award className="w-5 h-5 sm:w-6 sm:h-6 text-amber-300" />
             </div>
-            <div>
+            <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <h3 className="font-serif-cafe text-lg font-bold text-white tracking-wide">
+                <h3 className="font-serif-cafe text-base sm:text-lg font-bold text-white tracking-wide">
                   White Haven Privilège Card
                 </h3>
                 <span className="rounded-full bg-gradient-to-r from-[#C29B63] to-[#A37841] text-[#2C1810] px-2.5 py-0.5 text-[9px] font-black uppercase tracking-widest shadow-sm">
@@ -59,14 +59,14 @@ export const LoyaltyStampBanner: React.FC<LoyaltyStampBannerProps> = ({
           </div>
 
           {/* Right Stamp Slots */}
-          <div className="flex flex-col sm:flex-row items-center gap-4 relative z-10">
-            <div className="flex items-center gap-1.5 sm:gap-2">
+          <div className="flex flex-col sm:flex-row items-center gap-3.5 sm:gap-4 relative z-10 w-full lg:w-auto justify-center lg:justify-end">
+            <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
               {Array.from({ length: 8 }).map((_, i) => {
                 const isStamped = i < stampsCount;
                 return (
                   <div
                     key={i}
-                    className={`flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full border-2 transition-all ${
+                    className={`flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full border-2 transition-all tabular-nums ${
                       isStamped
                         ? 'border-amber-400 bg-gradient-to-br from-amber-400 to-[#8C5332] text-white shadow-[0_0_12px_rgba(251,191,36,0.5)] scale-105'
                         : 'border-dashed border-[#8C5332]/50 bg-black/25 text-[#A8988B]'

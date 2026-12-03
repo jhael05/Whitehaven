@@ -47,8 +47,8 @@ export const SocialLinksModal: React.FC<SocialLinksModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm overflow-y-auto">
-      <div className="relative w-full max-w-md my-8 rounded-3xl bg-[#FAF7F2] shadow-2xl border border-[#D8C7B6] overflow-hidden p-6 sm:p-8">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-sm">
+      <div className="relative w-full max-w-md max-h-[92dvh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-[#FAF7F2] shadow-2xl border border-[#D8C7B6] p-5 sm:p-8">
         <button
           onClick={onClose}
           className="absolute top-4 right-4 rounded-full p-2 text-[#5D4037] hover:bg-[#DECDBE] transition-colors cursor-pointer"
@@ -91,7 +91,7 @@ export const SocialLinksModal: React.FC<SocialLinksModalProps> = ({
               e.stopPropagation();
               window.open(fb, '_blank', 'noopener,noreferrer');
             }}
-            className="flex items-center justify-between rounded-xl bg-[#1877F2]/10 hover:bg-[#1877F2]/20 border border-[#1877F2]/30 p-3 text-xs font-bold text-[#1877F2] transition-colors cursor-pointer"
+            className="min-h-[44px] flex items-center justify-between rounded-xl bg-[#1877F2]/10 hover:bg-[#1877F2]/20 border border-[#1877F2]/30 p-3 text-xs font-bold text-[#1877F2] transition-colors cursor-pointer"
           >
             <div className="flex items-center gap-2.5">
               <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#1877F2] text-white font-bold">
@@ -110,7 +110,7 @@ export const SocialLinksModal: React.FC<SocialLinksModalProps> = ({
               e.stopPropagation();
               window.open(ig, '_blank', 'noopener,noreferrer');
             }}
-            className="flex items-center justify-between rounded-xl bg-[#E1306C]/10 hover:bg-[#E1306C]/20 border border-[#E1306C]/30 p-3 text-xs font-bold text-[#E1306C] transition-colors cursor-pointer"
+            className="min-h-[44px] flex items-center justify-between rounded-xl bg-[#E1306C]/10 hover:bg-[#E1306C]/20 border border-[#E1306C]/30 p-3 text-xs font-bold text-[#E1306C] transition-colors cursor-pointer"
           >
             <div className="flex items-center gap-2.5">
               <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-tr from-[#FD1D1D] to-[#833AB4] text-white text-[10px] font-bold">
@@ -129,7 +129,7 @@ export const SocialLinksModal: React.FC<SocialLinksModalProps> = ({
               e.stopPropagation();
               window.open(tt, '_blank', 'noopener,noreferrer');
             }}
-            className="flex items-center justify-between rounded-xl bg-black/5 hover:bg-black/10 border border-black/20 p-3 text-xs font-bold text-black transition-colors cursor-pointer"
+            className="min-h-[44px] flex items-center justify-between rounded-xl bg-black/5 hover:bg-black/10 border border-black/20 p-3 text-xs font-bold text-black transition-colors cursor-pointer"
           >
             <div className="flex items-center gap-2.5">
               <span className="flex h-7 w-7 items-center justify-center rounded-full bg-black text-white text-[10px] font-bold">

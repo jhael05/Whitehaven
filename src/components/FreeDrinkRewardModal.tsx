@@ -143,23 +143,23 @@ export const FreeDrinkRewardModal: React.FC<FreeDrinkRewardModalProps> = ({
   );
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-sm overflow-y-auto">
-      <div className="relative w-full max-w-3xl my-6 rounded-3xl bg-[#FAF7F2] shadow-2xl border border-[#D8C7B6] overflow-hidden flex flex-col max-h-[90vh]">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/65 backdrop-blur-sm">
+      <div className="relative w-full max-w-3xl rounded-t-3xl sm:rounded-3xl bg-[#FAF7F2] shadow-2xl border border-[#D8C7B6] overflow-hidden flex flex-col max-h-[92dvh]">
         {/* Header */}
-        <div className="bg-gradient-to-r from-[#2C1810] via-[#3A2216] to-[#24130B] text-[#FAF7F2] px-6 py-5 flex items-center justify-between border-b border-[#C29B63]/30 relative overflow-hidden shrink-0">
+        <div className="bg-gradient-to-r from-[#2C1810] via-[#3A2216] to-[#24130B] text-[#FAF7F2] px-4 sm:px-6 py-4 sm:py-5 flex items-center justify-between border-b border-[#C29B63]/30 relative overflow-hidden shrink-0">
           <div className="absolute top-0 right-0 w-64 h-full bg-gradient-to-l from-[#C29B63]/15 to-transparent pointer-events-none" />
-          <div className="relative z-10 flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-[#C29B63]/25 border border-[#C29B63]/40 flex items-center justify-center text-amber-300 shadow-md shrink-0">
-              <Gift className="w-6 h-6 text-amber-300" />
+          <div className="relative z-10 flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-[#C29B63]/25 border border-[#C29B63]/40 flex items-center justify-center text-amber-300 shadow-md shrink-0">
+              <Gift className="w-5 h-5 sm:w-6 sm:h-6 text-amber-300" />
             </div>
-            <div>
+            <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-[10px] uppercase tracking-widest text-amber-300 font-bold bg-amber-400/20 px-2.5 py-0.5 rounded-full border border-amber-300/30">
                   8 Stamps Privilège Reward
                 </span>
                 <span className="text-[10px] text-emerald-400 font-bold">✓ 100% Free</span>
               </div>
-              <h2 className="font-serif-cafe text-xl sm:text-2xl font-bold text-white mt-0.5">
+              <h2 className="font-serif-cafe text-lg sm:text-2xl font-bold text-white mt-0.5 truncate">
                 Claim Your Free Handcrafted Drink
               </h2>
             </div>
@@ -168,7 +168,7 @@ export const FreeDrinkRewardModal: React.FC<FreeDrinkRewardModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="relative z-10 rounded-full bg-white/10 hover:bg-white/20 p-2 text-white transition-colors cursor-pointer"
+            className="relative z-10 rounded-full bg-white/10 hover:bg-white/20 p-2 text-white transition-colors cursor-pointer shrink-0"
             title="Close"
           >
             <X className="w-5 h-5" />
@@ -177,14 +177,14 @@ export const FreeDrinkRewardModal: React.FC<FreeDrinkRewardModalProps> = ({
 
         {/* Claimed Toast Banner */}
         {claimedToast && (
-          <div className="mx-6 mt-4 p-3 rounded-2xl bg-emerald-100 border border-emerald-300 text-emerald-900 text-xs font-bold flex items-center gap-2 animate-fade-in shrink-0">
+          <div className="mx-4 sm:mx-6 mt-4 p-3 rounded-2xl bg-emerald-100 border border-emerald-300 text-emerald-900 text-xs font-bold flex items-center gap-2 animate-fade-in shrink-0">
             <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
             <span>{claimedToast}</span>
           </div>
         )}
 
         {/* Content Body */}
-        <div className="p-6 overflow-y-auto flex-1 space-y-5">
+        <div className="p-4 sm:p-6 overflow-y-auto flex-1 space-y-5">
           {/* If user is customizing a selected drink */}
           {customizingItem ? (
             <div className="space-y-5 animate-fade-in">
@@ -202,6 +202,7 @@ export const FreeDrinkRewardModal: React.FC<FreeDrinkRewardModalProps> = ({
                 <img
                   src={customizingItem.image}
                   alt={customizingItem.name}
+                  referrerPolicy="no-referrer"
                   onError={(e) => {
                     (e.target as HTMLImageElement).src = '/assets/menu/spanish_latte.jpg';
                   }}
@@ -503,7 +504,7 @@ export const FreeDrinkRewardModal: React.FC<FreeDrinkRewardModalProps> = ({
               </div>
 
               {/* Grid of Beverages */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3.5 max-h-[460px] overflow-y-auto pr-1">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
                 {filteredDrinks.map((drink) => (
                   <div
                     key={drink.id}
@@ -514,10 +515,11 @@ export const FreeDrinkRewardModal: React.FC<FreeDrinkRewardModalProps> = ({
                         <img
                           src={drink.image}
                           alt={drink.name}
+                          referrerPolicy="no-referrer"
                           onError={(e) => {
                             (e.target as HTMLImageElement).src = '/assets/menu/spanish_latte.jpg';
                           }}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                          className="w-full h-full object-cover md:group-hover:scale-105 transition-transform duration-300"
                         />
                         <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[9px] font-black uppercase tracking-wider shadow-sm">
                           FREE REWARD
@@ -567,16 +569,16 @@ export const FreeDrinkRewardModal: React.FC<FreeDrinkRewardModalProps> = ({
         </div>
 
         {/* Modal Bottom Bar */}
-        <div className="p-4 bg-[#EFE7DD] border-t border-[#DECDBE] flex items-center justify-between shrink-0">
+        <div className="p-4 bg-[#EFE7DD] border-t border-[#DECDBE] flex flex-wrap items-center justify-between gap-2.5 shrink-0">
           <div className="flex items-center gap-1.5 text-xs text-[#5D4037] font-medium">
-            <Award className="w-4 h-4 text-[#8C5332]" />
+            <Award className="w-4 h-4 text-[#8C5332] shrink-0" />
             <span>Digital Loyalty Stamp Reward • 8 / 8 Stamps</span>
           </div>
 
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-full border border-[#D8C7B6] bg-white hover:bg-[#FAF7F2] text-xs font-bold text-[#5D4037] transition cursor-pointer flex items-center gap-1.5 active:scale-95 shadow-xs"
+            className="min-h-[40px] px-4 py-2 rounded-full border border-[#D8C7B6] bg-white hover:bg-[#FAF7F2] text-xs font-bold text-[#5D4037] transition cursor-pointer flex items-center gap-1.5 active:scale-95 shadow-xs"
           >
             <X className="w-3.5 h-3.5" />
             <span>Close</span>

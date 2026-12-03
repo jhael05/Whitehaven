@@ -82,25 +82,26 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   return (
     <div className="fixed inset-0 z-50 overflow-hidden bg-black/50 backdrop-blur-sm transition-opacity">
       <div className="fixed inset-y-0 right-0 flex max-w-full pl-0 sm:pl-10">
-        <div className="w-screen max-w-md bg-[#FAF7F2] shadow-2xl flex flex-col border-l border-[#DECDBE] h-full">
+        <div className="w-screen max-w-md bg-[#FAF7F2] shadow-2xl flex flex-col border-l border-[#DECDBE] h-[100dvh]">
           {/* Header */}
-          <div className="flex items-center justify-between px-5 py-4 border-b border-[#DECDBE] bg-[#EFE7DD] shrink-0">
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#3D2517] text-white shadow-xs">
+          <div className="flex items-center justify-between px-4 sm:px-5 py-3.5 sm:py-4 border-b border-[#DECDBE] bg-[#EFE7DD] shrink-0">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#3D2517] text-white shadow-xs shrink-0">
                 <ShoppingBag className="w-5 h-5" />
               </div>
-              <div>
-                <h2 className="font-serif-cafe text-lg font-bold text-[#2C1810]">
+              <div className="min-w-0">
+                <h2 className="font-serif-cafe text-lg font-bold text-[#2C1810] truncate">
                   Your Coffee Order
                 </h2>
-                <span className="text-xs text-[#7C6656]">
+                <span className="text-xs text-[#7C6656] tabular-nums">
                   {items.length} {items.length === 1 ? 'item' : 'items'} in cart
                 </span>
               </div>
             </div>
             <button
               onClick={onClose}
-              className="rounded-full p-2 text-[#5D4037] hover:bg-[#DECDBE] transition-colors cursor-pointer"
+              className="rounded-full p-2 text-[#5D4037] hover:bg-[#DECDBE] transition-colors cursor-pointer shrink-0"
+              aria-label="Close cart"
             >
               <X className="w-5 h-5" />
             </button>
@@ -112,7 +113,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               <button
                 type="button"
                 onClick={() => setOrderType('delivery')}
-                className={`py-1.5 px-2 text-xs font-bold rounded-lg transition-all text-center cursor-pointer ${
+                className={`min-h-[38px] py-1.5 px-1.5 sm:px-2 text-[11px] sm:text-xs font-bold rounded-lg transition-all text-center whitespace-nowrap cursor-pointer ${
                   orderType === 'delivery'
                     ? 'bg-[#8C5332] text-white shadow-sm'
                     : 'text-[#5D4037] hover:text-black'
@@ -123,7 +124,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               <button
                 type="button"
                 onClick={() => setOrderType('pickup')}
-                className={`py-1.5 px-2 text-xs font-bold rounded-lg transition-all text-center cursor-pointer ${
+                className={`min-h-[38px] py-1.5 px-1.5 sm:px-2 text-[11px] sm:text-xs font-bold rounded-lg transition-all text-center whitespace-nowrap cursor-pointer ${
                   orderType === 'pickup'
                     ? 'bg-[#3D2517] text-white shadow-sm'
                     : 'text-[#5D4037] hover:text-black'
@@ -134,7 +135,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               <button
                 type="button"
                 onClick={() => setOrderType('in_store')}
-                className={`py-1.5 px-2 text-xs font-bold rounded-lg transition-all text-center cursor-pointer ${
+                className={`min-h-[38px] py-1.5 px-1.5 sm:px-2 text-[11px] sm:text-xs font-bold rounded-lg transition-all text-center whitespace-nowrap cursor-pointer ${
                   orderType === 'in_store'
                     ? 'bg-[#3D2517] text-white shadow-sm'
                     : 'text-[#5D4037] hover:text-black'
@@ -151,7 +152,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
           </div>
 
           {/* Cart Items List */}
-          <div className="flex-1 overflow-y-auto p-5 space-y-4">
+          <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
             {items.length === 0 ? (
               <div className="flex flex-col items-center justify-center h-full text-center py-12">
                 <div className="w-16 h-16 rounded-full bg-[#EFE7DD] flex items-center justify-center text-[#8C5332] mb-3">
@@ -218,10 +219,11 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                           <img
                             src={item.menuItem.image}
                             alt={item.menuItem.name}
+                            referrerPolicy="no-referrer"
                             onError={(e) => {
                               (e.target as HTMLImageElement).src = '/assets/menu/spanish_latte.jpg';
                             }}
-                            className="w-20 h-20 sm:w-22 sm:h-22 rounded-2xl object-cover shrink-0 border-2 border-[#D8C7B6] shadow-2xs bg-[#FAF7F2]"
+                            className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl sm:rounded-2xl object-cover shrink-0 border-2 border-[#D8C7B6] shadow-2xs bg-[#FAF7F2]"
                           />
                           {item.isComplimentaryReward && (
                             <span className="absolute -top-1.5 -left-1.5 px-1.5 py-0.5 rounded-full bg-emerald-600 text-white text-[8px] font-black uppercase tracking-wider shadow-xs">
@@ -232,8 +234,8 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
                         {/* Item Details */}
                         <div className="flex-1 min-w-0">
-                          <div className="flex items-start justify-between gap-1">
-                            <div>
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0">
                               <h4 className="font-serif-cafe font-bold text-sm sm:text-base text-[#2C1810] truncate">
                                 {item.menuItem.name}
                               </h4>
@@ -244,7 +246,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                                 </span>
                               )}
                             </div>
-                            <div className="text-right shrink-0">
+                            <div className="text-right shrink-0 tabular-nums">
                               {item.isComplimentaryReward ? (
                                 <div>
                                   <span className="text-[10px] text-gray-400 line-through block leading-none">
@@ -300,19 +302,19 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                                 type="button"
                                 onClick={() => updateQuantity(item.cartItemId, Math.max(1, item.quantity - 1))}
                                 disabled={item.quantity <= 1}
-                                className="h-6 w-6 rounded flex items-center justify-center text-[#5D4037] hover:bg-white disabled:opacity-30 transition-colors cursor-pointer"
+                                className="h-8 w-8 sm:h-7 sm:w-7 rounded flex items-center justify-center text-[#5D4037] hover:bg-white disabled:opacity-30 transition-colors cursor-pointer"
                               >
-                                <Minus className="w-3 h-3" />
+                                <Minus className="w-3.5 h-3.5" />
                               </button>
-                              <span className="w-7 text-center text-xs font-bold text-[#2C1810]">
+                              <span className="w-7 text-center text-xs font-bold text-[#2C1810] tabular-nums">
                                 {item.quantity}
                               </span>
                               <button
                                 type="button"
                                 onClick={() => updateQuantity(item.cartItemId, item.quantity + 1)}
-                                className="h-6 w-6 rounded flex items-center justify-center text-[#5D4037] hover:bg-white transition-colors cursor-pointer"
+                                className="h-8 w-8 sm:h-7 sm:w-7 rounded flex items-center justify-center text-[#5D4037] hover:bg-white transition-colors cursor-pointer"
                               >
-                                <Plus className="w-3 h-3" />
+                                <Plus className="w-3.5 h-3.5" />
                               </button>
                             </div>
 
@@ -333,7 +335,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 </div>
                 {/* Loyalty Stamp Reward Card (In Scrollable Stream) */}
                 <div className="rounded-2xl bg-gradient-to-r from-amber-50 to-orange-50 p-3.5 border border-amber-200 space-y-2 shadow-2xs">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-1.5">
                     <div className="flex items-center gap-1.5 text-xs font-bold text-[#3D2517]">
                       <Gift className="w-4 h-4 text-[#8C5332]" />
                       <span>Loyalty Stamps ({user?.stampsCount || 0}/8)</span>
@@ -426,21 +428,21 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                       e.preventDefault();
                       handleApplyPromo();
                     }}
-                    className="flex gap-2"
+                    className="flex flex-wrap sm:flex-nowrap gap-2"
                   >
-                    <div className="relative flex-1">
-                      <Tag className="absolute left-3 top-2.5 w-3.5 h-3.5 text-[#8C5332]" />
+                    <div className="relative min-w-0 flex-1">
+                      <Tag className="absolute left-3 top-3 w-3.5 h-3.5 text-[#8C5332]" />
                       <input
                         type="text"
                         placeholder="Promo code (e.g. WHITEHAVEN10)"
                         value={inputCode}
                         onChange={(e) => setInputCode(e.target.value)}
-                        className="w-full rounded-xl border border-[#D8C7B6] bg-[#FAF7F2] pl-8 pr-3 py-2 text-xs uppercase font-medium text-[#2C1810] focus:outline-none focus:ring-1 focus:ring-[#8C5332]"
+                        className="w-full min-h-[40px] rounded-xl border border-[#D8C7B6] bg-[#FAF7F2] pl-8 pr-3 py-2 text-xs uppercase font-medium text-[#2C1810] focus:outline-none focus:ring-1 focus:ring-[#8C5332]"
                       />
                     </div>
                     <button
                       type="submit"
-                      className="rounded-xl bg-[#5D4037] px-4 py-2 text-xs font-bold text-white hover:bg-[#3D2517] transition-colors cursor-pointer shrink-0"
+                      className="min-h-[40px] rounded-xl bg-[#5D4037] px-4 py-2 text-xs font-bold text-white hover:bg-[#3D2517] transition-colors cursor-pointer shrink-0"
                     >
                       Apply
                     </button>
@@ -528,7 +530,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 )}
                 <div className="flex justify-between items-baseline pt-1.5 border-t border-[#DECDBE]">
                   <span className="font-bold text-sm text-[#2C1810]">Total</span>
-                  <span className="text-[#8C5332] text-xl font-black font-serif-cafe">₱{total}</span>
+                  <span className="text-[#8C5332] text-xl font-black font-serif-cafe tabular-nums">₱{total}</span>
                 </div>
               </div>
 

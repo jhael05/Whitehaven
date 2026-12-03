@@ -117,27 +117,27 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <>
-      <header className="sticky top-0 z-40 w-full bg-[#EFE7DD]/95 backdrop-blur-xl border-b border-[#D8C7B6]/90 shadow-sm transition-all relative">
+      <header className="sticky top-0 z-40 w-full bg-[#EFE7DD]/95 backdrop-blur-xl border-b border-[#D8C7B6]/90 shadow-sm transition-all">
         {/* Luxury Gold Hairline Accent */}
         <div className="absolute bottom-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#C29B63]/40 to-transparent pointer-events-none" />
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-20">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between gap-2 h-16 sm:h-20">
             {/* Left: Hamburger Button + Brand Logo */}
-            <div className="flex items-center gap-2.5 sm:gap-3.5">
+            <div className="flex items-center gap-2 sm:gap-3.5 min-w-0">
               <button
                 type="button"
                 onClick={() => setIsSideMenuOpen(true)}
                 aria-label="Open navigation menu"
                 title="Open Menu Options"
-                className="flex items-center justify-center h-10 w-10 rounded-xl border border-[#D8C7B6] bg-[#FAF7F2] text-[#3D2517] hover:bg-white hover:border-[#8C5332] transition-all cursor-pointer shadow-xs active:scale-95 shrink-0"
+                className="flex items-center justify-center h-9 w-9 sm:h-10 sm:w-10 rounded-xl border border-[#D8C7B6] bg-[#FAF7F2] text-[#3D2517] hover:bg-white hover:border-[#8C5332] transition-all cursor-pointer shadow-xs active:scale-95 shrink-0"
               >
                 <Menu className="w-5 h-5" />
               </button>
 
               <button
                 onClick={() => onNavigate('home')}
-                className="flex items-center text-left focus:outline-none group cursor-pointer transition-transform hover:opacity-95 hover:scale-[1.01] active:scale-95"
+                className="flex items-center text-left focus:outline-none group cursor-pointer transition-transform hover:opacity-95 hover:scale-[1.01] active:scale-95 min-w-0"
               >
                 <CafeLogo size="md" variant="horizontal" noBorder />
               </button>
@@ -191,14 +191,14 @@ export const Navbar: React.FC<NavbarProps> = ({
             </nav>
 
             {/* Right Action Buttons */}
-            <div className="flex items-center gap-2.5 sm:gap-3">
+            <div className="flex items-center gap-1.5 sm:gap-2.5 lg:gap-3 shrink-0">
             {/* Live Order Tracker Banner Button if actively brewing / preparing */}
             {latestActiveOrder && (
-              <div className="hidden sm:flex items-center rounded-full bg-amber-100 border border-amber-300 pl-3 pr-1.5 py-1 text-xs font-bold text-amber-900 shadow-xs animate-pulse">
+              <div className="hidden xl:flex items-center rounded-full bg-amber-100 border border-amber-300 pl-3 pr-1.5 py-1 text-xs font-bold text-amber-900 shadow-xs animate-pulse">
                 <button
                   type="button"
                   onClick={() => setActiveOrderModal(latestActiveOrder)}
-                  className="flex items-center gap-1.5 hover:text-[#8C5332] transition-colors cursor-pointer mr-1"
+                  className="flex items-center gap-1.5 hover:text-[#8C5332] transition-colors cursor-pointer mr-1 whitespace-nowrap"
                   title="View live order progress"
                 >
                   <Clock className="w-3.5 h-3.5 text-amber-700" />
@@ -222,24 +222,26 @@ export const Navbar: React.FC<NavbarProps> = ({
             {orders.length > 0 && (
               <button
                 onClick={onOpenOrders}
-                className="flex items-center gap-1.5 rounded-full border border-[#D8C7B6] bg-[#FAF7F2] px-3.5 py-2 text-xs font-semibold text-[#5D4037] hover:bg-white transition-colors cursor-pointer shadow-xs active:scale-95"
+                aria-label="Order History"
+                className="flex items-center gap-1.5 rounded-full border border-[#D8C7B6] bg-[#FAF7F2] px-2.5 sm:px-3.5 py-2 text-xs font-semibold text-[#5D4037] hover:bg-white transition-colors cursor-pointer shadow-xs active:scale-95 shrink-0"
                 title="View order history"
               >
-                <Clock className="w-4 h-4 text-[#8C5332]" />
-                <span className="font-semibold text-[#5D4037]">Order History</span>
+                <Clock className="w-4 h-4 text-[#8C5332] shrink-0" />
+                <span className="hidden md:inline font-semibold text-[#5D4037] whitespace-nowrap">Order History</span>
               </button>
             )}
 
             {/* Cart Button with Count Badge */}
             <button
               onClick={onOpenCart}
-              className="relative flex items-center gap-2 rounded-full bg-[#3D2517] hover:bg-[#2C1810] text-[#FAF7F2] px-4 py-2 text-xs font-bold shadow-md transition-all active:scale-95 cursor-pointer"
+              aria-label="Open Cart"
+              className="relative flex items-center gap-1.5 sm:gap-2 rounded-full bg-[#3D2517] hover:bg-[#2C1810] text-[#FAF7F2] px-2.5 sm:px-4 py-2 text-xs font-bold shadow-md transition-all active:scale-95 cursor-pointer shrink-0"
               title="View cart"
             >
-              <ShoppingBag className="w-4 h-4" />
-              <span className="font-bold">Cart</span>
+              <ShoppingBag className="w-4 h-4 shrink-0" />
+              <span className="hidden sm:inline font-bold">Cart</span>
               {totalCount > 0 && (
-                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-r from-amber-400 to-amber-300 text-[#2C1810] text-[11px] font-black shadow-sm ring-2 ring-[#3D2517] animate-pulse">
+                <span className="flex h-5 min-w-5 px-1 items-center justify-center rounded-full bg-gradient-to-r from-amber-400 to-amber-300 text-[#2C1810] text-[11px] font-black shadow-sm ring-2 ring-[#3D2517] tabular-nums">
                   {totalCount}
                 </span>
               )}
@@ -251,7 +253,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
-                  className="flex items-center gap-2 rounded-full border border-[#D8C7B6] bg-[#FAF7F2] p-1.5 pr-3 hover:bg-white transition-colors shadow-sm cursor-pointer"
+                  className="flex items-center gap-1.5 sm:gap-2 rounded-full border border-[#D8C7B6] bg-[#FAF7F2] p-1 sm:p-1.5 pr-2 sm:pr-3 hover:bg-white transition-colors shadow-sm cursor-pointer shrink-0"
                 >
                   {user.avatarUrl ? (
                     <img
@@ -351,7 +353,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 type="button"
                 onClick={onOpenAuth}
-                className="rounded-full border border-[#5D4037] bg-transparent hover:bg-[#5D4037] hover:text-white px-5 py-2 text-xs font-serif-cafe font-bold tracking-widest uppercase text-[#5D4037] transition-all cursor-pointer shadow-sm"
+                className="rounded-full border border-[#5D4037] bg-transparent hover:bg-[#5D4037] hover:text-white px-3 sm:px-5 py-1.5 sm:py-2 text-[11px] sm:text-xs font-serif-cafe font-bold tracking-widest uppercase text-[#5D4037] transition-all cursor-pointer shadow-sm whitespace-nowrap shrink-0"
               >
                 LOG IN
               </button>
@@ -376,7 +378,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           />
 
           {/* Side Drawer Panel */}
-          <aside className="relative z-10 w-80 max-w-[85vw] bg-[#FAF7F2] h-full shadow-2xl border-r border-[#DECDBE] flex flex-col justify-between overflow-y-auto animate-fade-in">
+          <aside className="relative z-10 w-80 max-w-[88vw] bg-[#FAF7F2] h-[100dvh] shadow-2xl border-r border-[#DECDBE] flex flex-col justify-between overflow-y-auto animate-fade-in">
             <div>
               {/* Drawer Header */}
               <div className="flex items-center justify-between px-5 py-4 border-b border-[#DECDBE] bg-[#EFE7DD]">

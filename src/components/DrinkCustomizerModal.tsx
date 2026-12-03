@@ -102,13 +102,14 @@ export const DrinkCustomizerModal: React.FC<DrinkCustomizerModalProps> = ({
   const availableAddonsList = isFood ? FOOD_ADDONS : DRINK_ADDONS;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm overflow-y-auto animate-fade-in">
-      <div className="relative w-full max-w-xl my-8 rounded-3xl bg-[#FAF7F2] shadow-2xl border border-[#DECDBE] overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
+      <div className="relative w-full max-w-xl flex flex-col max-h-[92dvh] rounded-t-3xl sm:rounded-3xl bg-[#FAF7F2] shadow-2xl border border-[#DECDBE] overflow-hidden">
         {/* Top Header with Image & Title */}
-        <div className="relative h-60 w-full bg-[#E8DCCF] overflow-hidden">
+        <div className="relative h-44 sm:h-56 w-full bg-[#E8DCCF] overflow-hidden shrink-0">
           <img
             src={item.image}
             alt={item.name}
+            referrerPolicy="no-referrer"
             onError={(e) => {
               (e.target as HTMLImageElement).src = '/assets/menu/spanish_latte.jpg';
             }}
@@ -118,14 +119,14 @@ export const DrinkCustomizerModal: React.FC<DrinkCustomizerModalProps> = ({
           
           <button
             onClick={onClose}
-            className="absolute top-4 right-4 rounded-full bg-black/50 p-2 text-white hover:bg-black/75 transition-colors backdrop-blur-md cursor-pointer"
+            className="absolute top-3.5 right-3.5 sm:top-4 sm:right-4 rounded-full bg-black/50 p-2 text-white hover:bg-black/75 transition-colors backdrop-blur-md cursor-pointer"
             title="Close"
           >
             <X className="w-5 h-5" />
           </button>
 
-          <div className="absolute bottom-4 left-6 right-6">
-            <div className="flex items-center gap-2">
+          <div className="absolute bottom-3 sm:bottom-4 left-4 sm:left-6 right-4 sm:right-6">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="text-[10px] font-bold uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-amber-400 text-[#2C1810]">
                 {item.category}
               </span>
@@ -135,7 +136,7 @@ export const DrinkCustomizerModal: React.FC<DrinkCustomizerModalProps> = ({
                 </span>
               )}
             </div>
-            <h2 className="mt-1 font-serif-cafe text-2xl font-bold tracking-tight text-white">
+            <h2 className="mt-1 font-serif-cafe text-xl sm:text-2xl font-bold tracking-tight text-white">
               {item.name}
             </h2>
             <p className="mt-0.5 text-xs text-white/90 line-clamp-2">
@@ -145,7 +146,7 @@ export const DrinkCustomizerModal: React.FC<DrinkCustomizerModalProps> = ({
         </div>
 
         {/* Scrollable Customization Controls */}
-        <div className="max-h-[55vh] overflow-y-auto p-6 space-y-6">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5">
           {!isFood ? (
             <>
               {/* 1. Temperature: Hot or Iced (Only if not Blended and not Soda/Slushie) */}
@@ -259,13 +260,13 @@ export const DrinkCustomizerModal: React.FC<DrinkCustomizerModalProps> = ({
                     </label>
                     <span className="text-xs font-bold text-[#8C5332]">{iceLevel}</span>
                   </div>
-                  <div className="mt-2 grid grid-cols-4 gap-2">
+                  <div className="mt-2 grid grid-cols-2 sm:grid-cols-4 gap-2">
                     {ICE_OPTIONS.map(opt => (
                       <button
                         key={opt}
                         type="button"
                         onClick={() => setIceLevel(opt)}
-                        className={`rounded-lg py-2 text-xs font-semibold transition-all border cursor-pointer ${
+                        className={`rounded-lg py-2 px-2 text-xs font-semibold transition-all border cursor-pointer ${
                           iceLevel === opt
                             ? 'bg-[#8C5332] text-white border-[#8C5332]'
                             : 'bg-[#EFE8DF] text-[#4A2E1B] border-[#D8C7B6] hover:bg-[#E5DBCF]'
@@ -284,7 +285,7 @@ export const DrinkCustomizerModal: React.FC<DrinkCustomizerModalProps> = ({
                   <label className="text-xs font-bold tracking-wider uppercase text-[#5D4037]">
                     Choice of Milk
                   </label>
-                  <div className="mt-2 grid grid-cols-2 gap-2">
+                  <div className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {MILK_OPTIONS.map(opt => (
                       <button
                         key={opt}
@@ -373,22 +374,22 @@ export const DrinkCustomizerModal: React.FC<DrinkCustomizerModalProps> = ({
         </div>
 
         {/* Footer with Quantity & Add to Cart button */}
-        <div className="border-t border-[#DECDBE] bg-[#EFE8DF] px-6 py-4 flex items-center justify-between gap-4">
+        <div className="border-t border-[#DECDBE] bg-[#EFE8DF] px-4 sm:px-6 py-3 sm:py-4 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 sm:gap-3 shrink-0">
           <div className="flex items-center rounded-full bg-white border border-[#D8C7B6] p-1 shadow-sm">
             <button
               type="button"
               onClick={() => setQuantity(Math.max(1, quantity - 1))}
-              className="h-8 w-8 rounded-full flex items-center justify-center text-[#5D4037] hover:bg-[#FAF7F2] transition-colors cursor-pointer"
+              className="h-9 w-9 sm:h-8 sm:w-8 rounded-full flex items-center justify-center text-[#5D4037] hover:bg-[#FAF7F2] transition-colors cursor-pointer"
             >
               <Minus className="w-4 h-4" />
             </button>
-            <span className="w-9 text-center text-sm font-bold text-[#2C1810]">
+            <span className="w-8 sm:w-9 text-center text-sm font-bold text-[#2C1810] tabular-nums">
               {quantity}
             </span>
             <button
               type="button"
               onClick={() => setQuantity(quantity + 1)}
-              className="h-8 w-8 rounded-full flex items-center justify-center text-[#5D4037] hover:bg-[#FAF7F2] transition-colors cursor-pointer"
+              className="h-9 w-9 sm:h-8 sm:w-8 rounded-full flex items-center justify-center text-[#5D4037] hover:bg-[#FAF7F2] transition-colors cursor-pointer"
             >
               <Plus className="w-4 h-4" />
             </button>
@@ -397,7 +398,7 @@ export const DrinkCustomizerModal: React.FC<DrinkCustomizerModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-3 rounded-full border border-[#D8C7B6] bg-white hover:bg-[#FAF7F2] text-xs font-bold text-[#5D4037] transition cursor-pointer flex items-center justify-center gap-1 active:scale-95 shadow-xs"
+            className="min-h-[44px] px-4 py-2.5 rounded-full border border-[#D8C7B6] bg-white hover:bg-[#FAF7F2] text-xs font-bold text-[#5D4037] transition cursor-pointer flex items-center justify-center gap-1 active:scale-95 shadow-xs"
             title="Close without adding"
           >
             <X className="w-3.5 h-3.5" />
@@ -407,10 +408,10 @@ export const DrinkCustomizerModal: React.FC<DrinkCustomizerModalProps> = ({
           <button
             type="button"
             onClick={handleAddToCart}
-            className="flex-1 rounded-full bg-[#3D2517] hover:bg-[#2C1810] active:scale-[0.99] py-3.5 px-6 text-sm font-semibold text-[#FAF7F2] shadow-lg transition-all flex items-center justify-between cursor-pointer"
+            className="flex-1 min-w-[160px] min-h-[44px] rounded-full bg-[#3D2517] hover:bg-[#2C1810] active:scale-[0.99] py-3 px-5 sm:px-6 text-sm font-semibold text-[#FAF7F2] shadow-lg transition-all flex items-center justify-between gap-2 cursor-pointer"
           >
             <span>Add to Order</span>
-            <span className="font-bold text-amber-200">₱{totalPrice}</span>
+            <span className="font-bold text-amber-200 tabular-nums">₱{totalPrice}</span>
           </button>
         </div>
       </div>

@@ -12,10 +12,12 @@
     --cafe-gold: #C29B63;
   }
 
+  html,
   body {
     background-color: var(--cafe-bg);
     color: var(--cafe-dark);
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    overflow-x: clip;
   }
 
   h1, h2, h3, .font-serif-cafe {
@@ -29,6 +31,15 @@
   .font-hand {
     font-family: 'Caveat', cursive;
   }
+}
+
+/* Touch strip horizontal scrollbar helper */
+.scrollbar-none {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
 }
 
 /* Custom scrollbars */
@@ -45,6 +56,17 @@
 }
 ::-webkit-scrollbar-thumb:hover {
   background: #9E7B62;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-steam-1,
+  .animate-steam-2,
+  .animate-float-slow,
+  .animate-pulse-warm,
+  .animate-pulse,
+  .animate-bounce {
+    animation: none !important;
+  }
 }
 
 /* Premium VIP Feels Keyframe Animations */

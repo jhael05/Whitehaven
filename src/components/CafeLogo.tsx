@@ -23,23 +23,23 @@ export const CafeLogo: React.FC<CafeLogoProps> = ({
 
   const iconSizes = {
     sm: 'w-8 h-8',
-    md: 'w-11 h-11',
-    lg: 'w-16 h-16',
-    xl: 'w-24 h-24',
+    md: 'w-9 h-9 sm:w-11 sm:h-11',
+    lg: 'w-14 h-14 sm:w-16 sm:h-16',
+    xl: 'w-20 h-20 sm:w-24 sm:h-24',
   };
 
   const stackedSizes = {
-    sm: 'w-16 h-16',
-    md: 'w-24 h-24',
-    lg: 'w-32 h-32',
-    xl: 'w-40 h-40',
+    sm: 'w-14 h-14 sm:w-16 sm:h-16',
+    md: 'w-20 h-20 sm:w-24 sm:h-24',
+    lg: 'w-28 h-28 sm:w-32 sm:h-32',
+    xl: 'w-32 h-32 sm:w-40 sm:h-40',
   };
 
   const titleSizes = {
-    sm: 'text-sm',
-    md: 'text-lg sm:text-xl',
-    lg: 'text-2xl',
-    xl: 'text-3xl',
+    sm: 'text-xs sm:text-sm',
+    md: 'text-sm sm:text-lg md:text-xl',
+    lg: 'text-xl sm:text-2xl',
+    xl: 'text-2xl sm:text-3xl',
   };
 
   if (variant === 'badge' || variant === 'icon-only') {
@@ -50,6 +50,7 @@ export const CafeLogo: React.FC<CafeLogoProps> = ({
         <img
           src={OFFICIAL_CAFE_LOGO_URL}
           alt="White Haven Café"
+          referrerPolicy="no-referrer"
           className="w-full h-full object-cover rounded-xl"
         />
       </div>
@@ -65,6 +66,7 @@ export const CafeLogo: React.FC<CafeLogoProps> = ({
           <img
             src={OFFICIAL_CAFE_LOGO_URL}
             alt="White Haven Café Logo"
+            referrerPolicy="no-referrer"
             className="w-full h-full object-contain rounded-xl"
           />
         </div>
@@ -74,7 +76,7 @@ export const CafeLogo: React.FC<CafeLogoProps> = ({
 
   // Default: Horizontal lockup (used in Navbar & Footer)
   return (
-    <div className={`inline-flex items-center gap-3 ${className}`}>
+    <div className={`inline-flex items-center gap-2 sm:gap-3 min-w-0 ${className}`}>
       <div
         className={`relative overflow-hidden rounded-xl ${
           noBorder ? '' : `border ${borderColor} bg-[#FAF7F2] p-0.5 shadow-sm`
@@ -83,17 +85,18 @@ export const CafeLogo: React.FC<CafeLogoProps> = ({
         <img
           src={OFFICIAL_CAFE_LOGO_URL}
           alt="White Haven Café Logo"
+          referrerPolicy="no-referrer"
           className="w-full h-full object-cover rounded-lg"
         />
       </div>
-      <div className="flex flex-col text-left">
+      <div className="flex flex-col text-left min-w-0">
         <span
-          className={`font-serif-cafe font-bold tracking-[0.16em] uppercase leading-tight ${titleSizes[size]} ${textColor}`}
+          className={`font-serif-cafe font-bold tracking-[0.11em] sm:tracking-[0.16em] uppercase leading-tight whitespace-nowrap ${titleSizes[size]} ${textColor}`}
         >
           WHITE HAVEN
         </span>
         <span
-          className={`font-hand text-sm sm:text-base italic tracking-widest ${accentColor} -mt-0.5`}
+          className={`font-hand text-xs sm:text-base italic tracking-widest ${accentColor} -mt-0.5 leading-none`}
         >
           café
         </span>

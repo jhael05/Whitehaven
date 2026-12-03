@@ -216,8 +216,8 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
   if (items.length === 0) {
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
-        <div className="relative w-full max-w-md rounded-3xl bg-[#FAF7F2] p-7 shadow-2xl border border-[#D8C7B6] text-center">
+      <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
+        <div className="relative w-full max-w-md max-h-[92dvh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-[#FAF7F2] p-5 sm:p-7 shadow-2xl border border-[#D8C7B6] text-center">
           <button
             onClick={onClose}
             className="absolute top-4 right-4 rounded-full bg-black/5 p-2 text-[#5D4037] hover:bg-black/10 transition-colors cursor-pointer"
@@ -263,8 +263,8 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   // STRICT LOGIN GUARD: Ordering is forbidden without logging in or signing up
   if (!isAuthenticated || !user) {
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
-        <div className="relative w-full max-w-md rounded-3xl bg-[#FAF7F2] p-7 shadow-2xl border border-[#D8C7B6] text-center">
+      <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
+        <div className="relative w-full max-w-md max-h-[92dvh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-[#FAF7F2] p-5 sm:p-7 shadow-2xl border border-[#D8C7B6] text-center">
           <button
             onClick={onClose}
             className="absolute top-4 right-4 rounded-full bg-black/5 p-2 text-[#5D4037] hover:bg-black/10 transition-colors cursor-pointer"
@@ -407,12 +407,12 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm overflow-y-auto">
-      <div className="relative w-full max-w-2xl my-8 rounded-3xl bg-[#FAF7F2] shadow-2xl border border-[#D8C7B6] overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-sm">
+      <div className="relative w-full max-w-2xl flex flex-col max-h-[94dvh] rounded-t-3xl sm:rounded-3xl bg-[#FAF7F2] shadow-2xl border border-[#D8C7B6] overflow-hidden">
         {/* Header */}
-        <div className="bg-[#3D2517] text-[#FAF7F2] px-6 py-5 flex items-center justify-between">
-          <div>
-            <h2 className="font-serif-cafe text-xl font-bold tracking-wide">
+        <div className="bg-[#3D2517] text-[#FAF7F2] px-4 sm:px-6 py-4 sm:py-5 flex items-center justify-between gap-2 shrink-0">
+          <div className="min-w-0">
+            <h2 className="font-serif-cafe text-lg sm:text-xl font-bold tracking-wide">
               Complete Your White Haven Order
             </h2>
             <p className="text-xs text-[#E8DCCF]/80 mt-0.5">
@@ -421,25 +421,25 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="rounded-full bg-white/10 p-2 text-white hover:bg-white/20 transition-colors"
+            className="rounded-full bg-white/10 p-2 text-white hover:bg-white/20 transition-colors shrink-0 cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {!storeSettings.isStoreOpen && (
-          <div className="mx-6 mt-4 rounded-xl bg-amber-100 border border-amber-300 p-3.5 text-xs text-amber-900 font-semibold">
+          <div className="mx-4 sm:mx-6 mt-3 sm:mt-4 rounded-xl bg-amber-100 border border-amber-300 p-3.5 text-xs text-amber-900 font-semibold shrink-0">
             {storeSettings.closureMessage}
           </div>
         )}
 
         {errorMessage && (
-          <div className="mx-6 mt-4 rounded-xl bg-red-100 border border-red-300 p-3 text-xs text-red-800">
+          <div className="mx-4 sm:mx-6 mt-3 sm:mt-4 rounded-xl bg-red-100 border border-red-300 p-3 text-xs text-red-800 shrink-0">
             {errorMessage}
           </div>
         )}
 
-        <form onSubmit={handleSubmitOrder} className="p-6 space-y-6 max-h-[75vh] overflow-y-auto">
+        <form onSubmit={handleSubmitOrder} className="p-4 sm:p-6 space-y-5 flex-1 overflow-y-auto">
           {/* 1. Dining Mode: Delivery vs Pick-up vs In-Store */}
           <div>
             <label className="text-xs font-bold uppercase tracking-wider text-[#5D4037]">
@@ -812,7 +812,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                 </div>
 
                 {/* Seat Grid */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 max-h-56 overflow-y-auto pr-1">
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 max-h-56 overflow-y-auto pr-1">
                   {seats
                     .filter(s => seatAreaFilter === 'All' || s.area === seatAreaFilter)
                     .map(seat => {
@@ -1036,13 +1036,13 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                 <p className="text-[11px] text-[#2C5E3B] mt-0.5">
                   You can pay cash directly to our barista upon picking up or dining in.
                 </p>
-                <div className="mt-3 flex items-center gap-3">
-                  <div className="flex-1">
+                <div className="mt-3 flex flex-col sm:flex-row sm:items-stretch gap-3">
+                  <div className="flex-1 min-w-0">
                     <label className="block text-[11px] font-semibold text-[#1E7E34] mb-1">
                       Cash you will pay (for change calculation):
                     </label>
                     <div className="flex items-center gap-2">
-                      <div className="relative flex-1">
+                      <div className="relative flex-1 min-w-0">
                         <span className="absolute left-3 top-2.5 text-gray-500 text-xs">₱</span>
                         <input
                           type="number"
@@ -1057,16 +1057,16 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                           key={val}
                           type="button"
                           onClick={() => setCashTendered(val)}
-                          className="rounded-lg bg-white border border-[#BEE5C8] px-2.5 py-1.5 text-xs font-semibold text-[#1E7E34] hover:bg-[#E1F3E5]"
+                          className="rounded-lg bg-white border border-[#BEE5C8] px-2.5 py-2 text-xs font-semibold text-[#1E7E34] hover:bg-[#E1F3E5] shrink-0 cursor-pointer"
                         >
                           ₱{val}
                         </button>
                       ))}
                     </div>
                   </div>
-                  <div className="bg-white rounded-xl p-3 border border-[#BEE5C8] text-center min-w-[100px]">
+                  <div className="bg-white rounded-xl p-3 border border-[#BEE5C8] text-center min-w-[110px] flex flex-col justify-center shrink-0">
                     <div className="text-[10px] text-gray-500">Change Due</div>
-                    <div className="text-sm font-bold text-[#1E7E34]">
+                    <div className="text-sm font-bold text-[#1E7E34] tabular-nums">
                       ₱{computedChange >= 0 ? computedChange : 0}
                     </div>
                   </div>
@@ -1176,20 +1176,20 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
               </div>
 
               {/* Promo input field */}
-              <div className="flex gap-2">
-                <div className="relative flex-1">
+              <div className="flex flex-wrap sm:flex-nowrap gap-2">
+                <div className="relative min-w-0 flex-1">
                   <input
                     type="text"
                     value={voucherInput}
                     onChange={(e) => setVoucherInput(e.target.value.toUpperCase())}
                     placeholder="Enter voucher code (e.g. WHITEHAVEN10)"
-                    className="w-full rounded-xl border border-[#DECDBE] bg-white px-3 py-2 text-xs uppercase font-semibold text-[#2C1810] focus:outline-none focus:ring-1 focus:ring-[#8C5332]"
+                    className="w-full min-h-[40px] rounded-xl border border-[#DECDBE] bg-white px-3 py-2 text-xs uppercase font-semibold text-[#2C1810] focus:outline-none focus:ring-1 focus:ring-[#8C5332]"
                   />
                 </div>
                 <button
                   type="button"
                   onClick={() => handleApplyVoucher()}
-                  className="rounded-xl bg-[#5D4037] hover:bg-[#3D2517] px-4 py-2 text-xs font-bold text-white transition-colors cursor-pointer"
+                  className="min-h-[40px] rounded-xl bg-[#5D4037] hover:bg-[#3D2517] px-4 py-2 text-xs font-bold text-white transition-colors cursor-pointer shrink-0"
                 >
                   Apply
                 </button>
@@ -1201,7 +1201,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                       setVoucherInput('');
                       setVoucherMessage({ text: 'Voucher removed.', success: true });
                     }}
-                    className="rounded-xl bg-gray-100 hover:bg-gray-200 px-3 py-2 text-xs font-medium text-gray-700 transition-colors cursor-pointer"
+                    className="min-h-[40px] rounded-xl bg-gray-100 hover:bg-gray-200 px-3 py-2 text-xs font-medium text-gray-700 transition-colors cursor-pointer shrink-0"
                   >
                     Remove
                   </button>
@@ -1293,7 +1293,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
               </div>
 
               {/* 8 Stamp Circles Grid */}
-              <div className="grid grid-cols-8 gap-1.5 py-1">
+              <div className="grid grid-cols-4 sm:grid-cols-8 gap-1.5 py-1">
                 {Array.from({ length: 8 }).map((_, idx) => {
                   const isFilled = idx < (user?.stampsCount || 0);
                   const isEighth = idx === 7;
@@ -1408,6 +1408,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                       <img
                         src={item.menuItem.image}
                         alt={item.menuItem.name}
+                        referrerPolicy="no-referrer"
                         onError={(e) => {
                           (e.target as HTMLImageElement).src = '/assets/menu/spanish_latte.jpg';
                         }}
@@ -1427,7 +1428,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                       </span>
                     </div>
                   </div>
-                  <span className="font-bold text-[#8C5332] shrink-0">₱{item.totalPrice}</span>
+                  <span className="font-bold text-[#8C5332] shrink-0 tabular-nums">₱{item.totalPrice}</span>
                 </div>
               ))}
             </div>
@@ -1435,7 +1436,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
             <div className="mt-3 border-t border-[#DECDBE] pt-2 space-y-1 text-xs">
               <div className="flex justify-between text-[#7C6656]">
                 <span>Subtotal</span>
-                <span>₱{subtotal}</span>
+                <span className="tabular-nums">₱{subtotal}</span>
               </div>
               {orderType === 'delivery' && (
                 <div className="flex justify-between text-[#8C5332] font-semibold">
@@ -1443,13 +1444,13 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                     <Bike className="w-3.5 h-3.5" />
                     <span>Doorstep Delivery Fee</span>
                   </span>
-                  <span>₱{deliveryFee}</span>
+                  <span className="tabular-nums">₱{deliveryFee}</span>
                 </div>
               )}
               {discount > 0 && (
                 <div className="flex justify-between text-emerald-700 font-semibold">
                   <span>Voucher Discount ({promoCode})</span>
-                  <span>-₱{discount}</span>
+                  <span className="tabular-nums">-₱{discount}</span>
                 </div>
               )}
               {loyaltyDiscount > 0 && (
@@ -1458,22 +1459,22 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                     <Gift className="w-3.5 h-3.5 text-amber-600" />
                     <span>8 Stamps Reward: 1 Free Drink</span>
                   </span>
-                  <span>-₱{loyaltyDiscount}</span>
+                  <span className="tabular-nums">-₱{loyaltyDiscount}</span>
                 </div>
               )}
               <div className="flex justify-between text-sm font-bold text-[#2C1810] pt-1.5 border-t border-[#DECDBE]">
                 <span>Total Amount Due</span>
-                <span className="text-[#8C5332] text-base">₱{total}</span>
+                <span className="text-[#8C5332] text-base tabular-nums">₱{total}</span>
               </div>
             </div>
           </div>
 
           {/* Action Buttons */}
-          <div className="flex items-center gap-3 pt-1">
+          <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 sm:gap-3 pt-1">
             <button
               type="button"
               onClick={onClose}
-              className="px-5 py-3.5 rounded-full border border-[#D8C7B6] bg-white hover:bg-[#FAF7F2] text-xs font-bold text-[#5D4037] transition cursor-pointer flex items-center justify-center gap-1.5 active:scale-95 shadow-xs"
+              className="min-h-[44px] px-5 py-3 rounded-full border border-[#D8C7B6] bg-white hover:bg-[#FAF7F2] text-xs font-bold text-[#5D4037] transition cursor-pointer flex items-center justify-center gap-1.5 active:scale-95 shadow-xs"
             >
               <X className="w-4 h-4" />
               <span>Cancel</span>
@@ -1481,10 +1482,10 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
             <button
               type="submit"
               disabled={!storeSettings.isStoreOpen}
-              className="flex-1 rounded-full bg-[#3D2517] hover:bg-[#2C1810] disabled:bg-gray-400 disabled:cursor-not-allowed active:scale-[0.99] py-3.5 text-sm sm:text-base font-bold text-[#FAF7F2] shadow-xl transition-all flex items-center justify-center gap-2 cursor-pointer"
+              className="flex-1 min-w-[200px] min-h-[44px] rounded-full bg-[#3D2517] hover:bg-[#2C1810] disabled:bg-gray-400 disabled:cursor-not-allowed active:scale-[0.99] py-3 px-4 text-sm sm:text-base font-bold text-[#FAF7F2] shadow-xl transition-all flex items-center justify-center gap-2 cursor-pointer"
             >
               <span>{storeSettings.isStoreOpen ? 'Confirm & Place Order' : 'Store Currently Closed'}</span>
-              {storeSettings.isStoreOpen && <span className="text-amber-200">• ₱{total}</span>}
+              {storeSettings.isStoreOpen && <span className="text-amber-200 tabular-nums">• ₱{total}</span>}
             </button>
           </div>
         </form>

@@ -50,65 +50,65 @@ export const HomeHero: React.FC<HomeHeroProps> = ({
   };
 
   return (
-    <section className="relative overflow-hidden min-h-[calc(100vh-5.25rem)] flex items-center py-8 md:py-12">
+    <section className="relative overflow-hidden min-h-[calc(100dvh-4rem)] sm:min-h-[calc(100dvh-5rem)] flex items-center py-4 sm:py-8 md:py-12">
       {/* VIP Ambient Warm Backlight Glows */}
-      <div className="absolute top-10 left-1/4 w-96 h-96 bg-amber-400/20 rounded-full blur-3xl pointer-events-none animate-pulse-warm" />
-      <div className="absolute bottom-10 right-1/4 w-96 h-96 bg-[#8C5332]/20 rounded-full blur-3xl pointer-events-none animate-pulse-warm" style={{ animationDelay: '2.5s' }} />
+      <div className="absolute top-10 left-1/4 w-72 h-72 sm:w-96 sm:h-96 bg-amber-400/20 rounded-full blur-3xl pointer-events-none animate-pulse-warm" />
+      <div className="absolute bottom-10 right-1/4 w-72 h-72 sm:w-96 sm:h-96 bg-[#8C5332]/20 rounded-full blur-3xl pointer-events-none animate-pulse-warm" style={{ animationDelay: '2.5s' }} />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        {/* Main Hero Card Container - matches the aesthetic rounded card in screenshot with VIP depth */}
-        <div className="relative rounded-3xl border border-[#D8C7B6] hover:border-[#C29B63]/60 bg-[#E8DCCF]/85 backdrop-blur-md p-6 sm:p-10 lg:p-12 vip-card-shadow transition-all duration-700">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-            {/* Left Column: Text matching screenshots */}
-            <div className="lg:col-span-7 space-y-6">
+      <div className="max-w-7xl mx-auto w-full px-3.5 sm:px-6 lg:px-8 relative z-10">
+        {/* Main Hero Card Container */}
+        <div className="relative rounded-3xl border border-[#D8C7B6] hover:border-[#C29B63]/60 bg-[#E8DCCF]/85 backdrop-blur-md p-5 sm:p-8 lg:p-12 vip-card-shadow transition-all duration-700">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-12 items-center">
+            {/* Left Column */}
+            <div className="lg:col-span-7 space-y-4 sm:space-y-6">
               {/* Badge */}
-              <div className="inline-flex items-center gap-2 rounded-full bg-[#FAF7F2] border border-[#DECDBE] px-3.5 py-1 text-xs font-semibold text-[#8C5332] shadow-sm">
-                <span className="flex h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+              <div className="inline-flex flex-wrap items-center gap-x-2 gap-y-0.5 rounded-2xl sm:rounded-full bg-[#FAF7F2] border border-[#DECDBE] px-3 sm:px-3.5 py-1.5 sm:py-1 text-[11px] sm:text-xs font-semibold text-[#8C5332] shadow-sm max-w-full">
+                <span className="flex h-2 w-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
                 <span>Now Open in Novaliches, Quezon City</span>
-                <span className="text-[#A8988B]">•</span>
+                <span className="hidden sm:inline text-[#A8988B]">•</span>
                 <span className="text-[11px] font-normal text-[#5D4037]">8:00 AM - 12:00 MN</span>
               </div>
 
-              {/* Exact Header Typography from screenshots */}
-              <h1 className="font-serif-cafe text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-[#2C1810] leading-[1.12]">
+              {/* Headline */}
+              <h1 className="font-serif-cafe text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-[#2C1810] leading-[1.12] text-balance">
                 Welcome to <br />
                 <span className="text-[#3E2723]">White Haven Cafe</span>
               </h1>
 
-              {/* Exact Text from uploaded screenshot */}
-              <p className="text-base sm:text-lg text-[#4A2E1B] leading-relaxed max-w-xl font-normal">
+              {/* Subcopy */}
+              <p className="text-sm sm:text-base lg:text-lg text-[#4A2E1B] leading-relaxed max-w-xl font-normal">
                 Your cozy neighborhood cafe serving up expertly brewed specialty coffee, refreshing drinks and warm atmosphere. Whether you&apos;re grabbing a quick cup on the go or settling in for a relaxing afternoon, we&apos;re always ready to serve you.
               </p>
 
-              {/* Quick Action Buttons for Ordering: Delivery, Pick-up, and In-Store */}
-              <div className="flex flex-wrap items-center gap-3 pt-2">
+              {/* Quick Action Buttons */}
+              <div className="grid grid-cols-1 sm:flex sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3 pt-1 sm:pt-2">
                 <button
                   onClick={handleDelivery}
-                  className="flex items-center gap-2 rounded-full bg-[#8C5332] hover:bg-[#6F3E22] text-[#FAF7F2] px-6 py-3.5 text-sm font-bold shadow-lg hover:shadow-2xl transition-all duration-300 hover:scale-[1.02] active:scale-95 cursor-pointer border border-amber-600/40"
+                  className="flex items-center justify-center gap-2 rounded-full bg-[#8C5332] hover:bg-[#6F3E22] text-[#FAF7F2] px-5 sm:px-6 py-3 sm:py-3.5 min-h-[44px] text-sm font-bold shadow-lg hover:shadow-2xl transition-all duration-300 md:hover:scale-[1.02] active:scale-95 cursor-pointer border border-amber-600/40"
                 >
-                  <Bike className="w-4 h-4 text-amber-300" />
+                  <Bike className="w-4 h-4 text-amber-300 shrink-0" />
                   <span>Order for Delivery</span>
                 </button>
 
                 <button
                   onClick={handlePickUp}
-                  className="flex items-center gap-2 rounded-full bg-[#3D2517] hover:bg-[#2C1810] text-[#FAF7F2] px-6 py-3.5 text-sm font-bold shadow-lg hover:shadow-2xl transition-all duration-300 hover:scale-[1.02] active:scale-95 cursor-pointer border border-[#6D432A]/50"
+                  className="flex items-center justify-center gap-2 rounded-full bg-[#3D2517] hover:bg-[#2C1810] text-[#FAF7F2] px-5 sm:px-6 py-3 sm:py-3.5 min-h-[44px] text-sm font-bold shadow-lg hover:shadow-2xl transition-all duration-300 md:hover:scale-[1.02] active:scale-95 cursor-pointer border border-[#6D432A]/50"
                 >
-                  <ShoppingBag className="w-4 h-4 text-amber-300" />
+                  <ShoppingBag className="w-4 h-4 text-amber-300 shrink-0" />
                   <span>Order for Pick-up</span>
                 </button>
 
                 <button
                   onClick={handleInStore}
-                  className="flex items-center gap-2 rounded-full bg-[#FAF7F2] hover:bg-white text-[#3D2517] border border-[#D0BFB0] hover:border-[#8C5332] px-6 py-3.5 text-sm font-bold shadow-sm hover:shadow-lg transition-all duration-300 hover:scale-[1.02] active:scale-95 cursor-pointer"
+                  className="flex items-center justify-center gap-2 rounded-full bg-[#FAF7F2] hover:bg-white text-[#3D2517] border border-[#D0BFB0] hover:border-[#8C5332] px-5 sm:px-6 py-3 sm:py-3.5 min-h-[44px] text-sm font-bold shadow-sm hover:shadow-lg transition-all duration-300 md:hover:scale-[1.02] active:scale-95 cursor-pointer"
                 >
-                  <Store className="w-4 h-4 text-[#8C5332]" />
+                  <Store className="w-4 h-4 text-[#8C5332] shrink-0" />
                   <span>Dine-In / Table Order</span>
                 </button>
 
                 <button
                   onClick={onExploreMenu}
-                  className="flex items-center gap-1.5 text-xs font-serif-cafe font-bold text-[#5D4037] hover:text-[#2C1810] px-3 py-2 underline uppercase tracking-wider transition-colors"
+                  className="flex items-center justify-center sm:justify-start gap-1.5 text-xs font-serif-cafe font-bold text-[#5D4037] hover:text-[#2C1810] px-3 py-2.5 min-h-[40px] underline uppercase tracking-wider transition-colors cursor-pointer"
                 >
                   <span>View Full Menu</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -177,9 +177,9 @@ export const HomeHero: React.FC<HomeHeroProps> = ({
               </div>
             </div>
 
-            {/* Right Column: Hero Visual from uploaded screenshots with rising steam & VIP depth */}
+            {/* Right Column: Hero Visual */}
             <div className="lg:col-span-5 flex flex-col items-center">
-              <div className="relative w-full max-w-md rounded-3xl overflow-hidden shadow-2xl border-4 border-[#FAF7F2] bg-[#FAF7F2] group hover:shadow-[0_25px_60px_-15px_rgba(44,24,16,0.35)] transition-all duration-700">
+              <div className="relative w-full max-w-md lg:max-w-full rounded-3xl overflow-hidden shadow-2xl border-4 border-[#FAF7F2] bg-[#FAF7F2] group hover:shadow-[0_25px_60px_-15px_rgba(44,24,16,0.35)] transition-all duration-700">
                 {/* Subtle Rising Steam Animation Overlay */}
                 <div className="absolute top-4 right-10 pointer-events-none z-20 flex gap-2">
                   <div className="w-2.5 h-16 bg-gradient-to-t from-white/40 to-transparent rounded-full blur-[2px] animate-steam-1" />
@@ -189,25 +189,27 @@ export const HomeHero: React.FC<HomeHeroProps> = ({
                 <img
                   src="/assets/aistudio/662299249_122121441783158309_7167196707704636690_n_79ade16d.jpg"
                   alt="White Haven Cafe Outdoor Garden Patio Lounge"
-                  className="w-full h-80 sm:h-96 object-cover object-center group-hover:scale-108 transition-transform duration-1000 ease-out"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-60 sm:h-80 lg:h-96 object-cover object-center group-hover:scale-108 transition-transform duration-1000 ease-out"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent pointer-events-none" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent pointer-events-none" />
 
-                {/* Floating Emblem Logo Badge in bottom corner with subtle float */}
-                <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between text-white">
-                  <div className="flex items-center gap-2.5 animate-float-slow">
-                    <div className="w-12 h-12 rounded-full bg-[#FAF7F2] p-0.5 shadow-2xl flex items-center justify-center shrink-0 border-2 border-white/90 overflow-hidden">
+                {/* Floating Emblem Logo Badge */}
+                <div className="absolute bottom-3 left-3 right-3 sm:bottom-4 sm:left-4 sm:right-4 flex items-center justify-between gap-2 text-white">
+                  <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 animate-float-slow">
+                    <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-[#FAF7F2] p-0.5 shadow-2xl flex items-center justify-center shrink-0 border-2 border-white/90 overflow-hidden">
                       <img
                         src="/assets/aistudio/592746460_10215438614435820_8793960037591621354_n_b34158cb.jpg"
                         alt="White Haven Café Logo"
+                        referrerPolicy="no-referrer"
                         className="w-full h-full object-cover rounded-full"
                       />
                     </div>
-                    <div>
-                      <div className="text-xs font-bold tracking-widest uppercase text-white drop-shadow">
+                    <div className="min-w-0">
+                      <div className="text-[11px] sm:text-xs font-bold tracking-wider sm:tracking-widest uppercase text-white drop-shadow truncate">
                         Garden Patio Lounge
                       </div>
-                      <div className="text-[11px] text-amber-200 drop-shadow">
+                      <div className="text-[10px] sm:text-[11px] text-amber-200 drop-shadow truncate">
                         Cozy Ambience • Novaliches, QC
                       </div>
                     </div>
@@ -216,7 +218,7 @@ export const HomeHero: React.FC<HomeHeroProps> = ({
                   <button
                     type="button"
                     onClick={onVisitUs || onExploreMenu}
-                    className="rounded-full bg-black/60 backdrop-blur-md px-3.5 py-1 text-xs font-semibold border border-white/30 whitespace-nowrap shadow-md hover:bg-black/80 transition-colors cursor-pointer"
+                    className="rounded-full bg-black/60 backdrop-blur-md px-3 sm:px-3.5 py-1.5 text-[11px] sm:text-xs font-semibold border border-white/30 whitespace-nowrap shrink-0 shadow-md hover:bg-black/80 transition-colors cursor-pointer"
                   >
                     Visit Us
                   </button>

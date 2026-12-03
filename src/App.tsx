@@ -142,18 +142,21 @@ const MainAppContent: React.FC = () => {
     }
   };
 
+  const hasFloatingCartBar =
+    activeSection !== 'admin' && totalCount > 0 && !isCartOpen && !isCheckoutOpen;
+
   return (
     <div
-      className="min-h-screen flex flex-col selection:bg-[#B38760] selection:text-white transition-colors duration-300"
+      className="min-h-[100dvh] flex flex-col overflow-x-clip selection:bg-[#B38760] selection:text-white transition-colors duration-300"
       style={{ backgroundColor: themeConfig.bgHex }}
     >
 
       {/* Global Notification Toast */}
       {toastMessage && (
-        <div className="fixed top-24 left-1/2 -translate-x-1/2 z-[9999] animate-fade-in pointer-events-none">
-          <div className="rounded-full bg-[#2C1810] text-[#FAF7F2] px-5 py-2.5 text-xs font-bold shadow-2xl border border-white/20 flex items-center gap-2 pointer-events-auto">
-            <span>☕</span>
-            <span>{toastMessage}</span>
+        <div className="fixed top-20 sm:top-24 left-1/2 -translate-x-1/2 z-[9999] w-[calc(100%-2rem)] max-w-md flex justify-center animate-fade-in pointer-events-none">
+          <div className="rounded-full bg-[#2C1810] text-[#FAF7F2] px-4 sm:px-5 py-2.5 text-xs font-bold shadow-2xl border border-white/20 flex items-center gap-2 pointer-events-auto text-center">
+            <span className="shrink-0">☕</span>
+            <span className="line-clamp-2">{toastMessage}</span>
           </div>
         </div>
       )}
@@ -163,7 +166,9 @@ const MainAppContent: React.FC = () => {
         <aside
           role="status"
           aria-live="polite"
-          className="fixed bottom-6 right-4 sm:right-6 z-50 max-w-sm w-[calc(100%-2rem)] bg-[#FAF7F2] border-2 border-[#8C5332] rounded-3xl shadow-2xl p-4 animate-slide-up"
+          className={`fixed right-3 sm:right-6 z-50 max-w-sm w-[calc(100%-1.5rem)] sm:w-[calc(100%-3rem)] bg-[#FAF7F2] border-2 border-[#8C5332] rounded-3xl shadow-2xl p-4 animate-slide-up ${
+            hasFloatingCartBar ? 'bottom-24 sm:bottom-6' : 'bottom-4 sm:bottom-6'
+          }`}
         >
           <div className="flex items-start justify-between gap-2">
             <div className="flex items-center gap-2">
@@ -240,7 +245,7 @@ const MainAppContent: React.FC = () => {
         />
       )}
 
-      <main className="flex-1 flex flex-col">
+      <main className={`flex-1 flex flex-col ${hasFloatingCartBar ? 'pb-24' : ''}`}>
         {activeSection === 'admin' && (
           <AdminDashboard
             onReturnStorefront={() => handleNavigate('home')}
@@ -267,14 +272,14 @@ const MainAppContent: React.FC = () => {
         )}
 
         {activeSection === 'rewards' && (
-          <section className="py-10 md:py-16 flex-1">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+          <section className="py-8 sm:py-12 md:py-16 flex-1">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 sm:space-y-8">
               <div className="text-center max-w-2xl mx-auto space-y-2">
                 <div className="inline-flex items-center gap-1.5 rounded-full bg-[#E8DCCF] border border-[#DECDBE] px-3.5 py-1 text-xs font-semibold uppercase tracking-widest text-[#8C5332]">
                   <Award className="w-3.5 h-3.5" />
                   <span>White Haven Loyalty</span>
                 </div>
-                <h2 className="font-serif-cafe text-4xl sm:text-5xl font-bold tracking-tight text-[#2C1810]">
+                <h2 className="font-serif-cafe text-3xl sm:text-5xl font-bold tracking-tight text-[#2C1810]">
                   LOYALTY REWARDS
                 </h2>
                 <p className="text-sm sm:text-base text-[#6F4E37]">
@@ -351,23 +356,23 @@ const MainAppContent: React.FC = () => {
       )}
 
       {/* Floating Bottom Cart Bar (appears on customer pages when items are in cart) */}
-      {activeSection !== 'admin' && totalCount > 0 && !isCartOpen && !isCheckoutOpen && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-30 w-full max-w-md px-4 animate-fade-in-up">
-          <div className="rounded-full bg-[#2C1810]/95 backdrop-blur-md p-2.5 pr-4 shadow-2xl border border-white/10 flex items-center justify-between text-white">
-            <div className="flex items-center gap-3 pl-2">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-400 text-[#2C1810] font-black text-sm">
+      {hasFloatingCartBar && (
+        <div className="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-30 w-full max-w-md px-3 sm:px-4 animate-fade-in-up">
+          <div className="rounded-full bg-[#2C1810]/95 backdrop-blur-md p-2 pr-3 sm:p-2.5 sm:pr-4 shadow-2xl border border-white/10 flex items-center justify-between gap-2 text-white">
+            <div className="flex items-center gap-2.5 sm:gap-3 pl-1 sm:pl-2 min-w-0">
+              <div className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full bg-amber-400 text-[#2C1810] font-black text-xs sm:text-sm tabular-nums shrink-0">
                 {totalCount}
               </div>
-              <div className="text-left">
-                <div className="text-xs font-bold leading-tight">Your Order</div>
-                <div className="text-xs text-amber-200 font-bold">Total: ₱{total}</div>
+              <div className="text-left min-w-0">
+                <div className="text-xs font-bold leading-tight truncate">Your Order</div>
+                <div className="text-xs text-amber-200 font-bold tabular-nums">Total: ₱{total}</div>
               </div>
             </div>
 
             <button
               type="button"
               onClick={handleProceedToCheckout}
-              className="flex items-center gap-2 rounded-full bg-[#8C5332] hover:bg-[#A0633F] px-4 py-2 text-xs font-bold text-white shadow transition-all active:scale-95 cursor-pointer"
+              className="flex items-center gap-1.5 sm:gap-2 rounded-full bg-[#8C5332] hover:bg-[#A0633F] px-3.5 sm:px-4 py-2 text-xs font-bold text-white shadow transition-all active:scale-95 cursor-pointer whitespace-nowrap shrink-0"
             >
               {!isAuthenticated ? (
                 <>

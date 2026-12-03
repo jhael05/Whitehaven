@@ -212,20 +212,20 @@ export const OrdersHistoryModal: React.FC<OrdersHistoryModalProps> = ({
   );
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/65 backdrop-blur-sm overflow-y-auto">
-      <div className="relative w-full max-w-3xl my-6 rounded-3xl bg-[#FAF7F2] shadow-2xl border border-[#D8C7B6] overflow-hidden flex flex-col max-h-[92vh]">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/65 backdrop-blur-sm">
+      <div className="relative w-full max-w-3xl rounded-t-3xl sm:rounded-3xl bg-[#FAF7F2] shadow-2xl border border-[#D8C7B6] overflow-hidden flex flex-col max-h-[92dvh]">
         
         {/* Header */}
-        <div className="bg-[#3D2517] text-[#FAF7F2] p-5 sm:p-6 flex items-center justify-between shrink-0 relative overflow-hidden">
+        <div className="bg-[#3D2517] text-[#FAF7F2] p-4 sm:p-6 flex items-center justify-between gap-3 shrink-0 relative overflow-hidden">
           <div className="absolute top-0 right-0 w-80 h-80 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
 
-          <div className="flex items-center gap-3.5 relative z-10">
-            <div className="h-11 w-11 rounded-2xl bg-[#8C5332] border border-[#C29B63]/40 flex items-center justify-center text-white shrink-0 shadow-inner">
+          <div className="flex items-center gap-3 sm:gap-3.5 relative z-10 min-w-0">
+            <div className="h-10 w-10 sm:h-11 sm:w-11 rounded-2xl bg-[#8C5332] border border-[#C29B63]/40 flex items-center justify-center text-white shrink-0 shadow-inner">
               <Coffee className="w-5 h-5 text-amber-200" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="font-serif-cafe text-xl sm:text-2xl font-bold tracking-tight">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="font-serif-cafe text-lg sm:text-2xl font-bold tracking-tight">
                   Order History & Combo Pairings
                 </h2>
                 <span className="text-[10px] font-bold bg-[#C29B63]/25 text-amber-200 border border-[#C29B63]/40 px-2.5 py-0.5 rounded-full">
@@ -240,7 +240,7 @@ export const OrdersHistoryModal: React.FC<OrdersHistoryModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-full bg-white/10 p-2 text-white hover:bg-white/20 transition-colors cursor-pointer relative z-10"
+            className="rounded-full bg-white/10 p-2 text-white hover:bg-white/20 transition-colors cursor-pointer relative z-10 shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
@@ -327,6 +327,7 @@ export const OrdersHistoryModal: React.FC<OrdersHistoryModalProps> = ({
                             <img
                               src={ci.menuItem.image}
                               alt={ci.menuItem.name}
+                              referrerPolicy="no-referrer"
                               onError={(e) => {
                                 (e.target as HTMLImageElement).src = '/assets/menu/spanish_latte.jpg';
                               }}
@@ -481,11 +482,12 @@ export const OrdersHistoryModal: React.FC<OrdersHistoryModalProps> = ({
                               <img
                                 src={item.menuItem.image}
                                 alt={item.menuItem.name}
+                                referrerPolicy="no-referrer"
                                 onError={(e) => {
                                   (e.target as HTMLImageElement).src =
                                     '/assets/menu/spanish_latte.jpg';
                                 }}
-                                className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover shrink-0 border-2 border-[#D8C7B6] shadow-sm group-hover:scale-105 transition-transform duration-300 bg-[#EFE7DD]"
+                                className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover shrink-0 border-2 border-[#D8C7B6] shadow-sm md:group-hover:scale-105 transition-transform duration-300 bg-[#EFE7DD]"
                               />
                               <span className="absolute -bottom-1 -right-1 bg-[#3D2517] text-amber-200 border border-[#C29B63]/60 text-[11px] font-bold px-2 py-0.5 rounded-full shadow-xs">
                                 {item.quantity}x
@@ -606,8 +608,8 @@ export const OrdersHistoryModal: React.FC<OrdersHistoryModalProps> = ({
                     {ord.rating && !isRatingOpen ? (
                       /* Display Submitted Rating */
                       <div className="rounded-2xl bg-amber-50/80 border border-amber-200/80 p-3.5 space-y-2">
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex flex-wrap items-center gap-2">
                             <div className="flex items-center text-amber-500">
                               {[1, 2, 3, 4, 5].map((starVal) => (
                                 <Star
@@ -676,7 +678,7 @@ export const OrdersHistoryModal: React.FC<OrdersHistoryModalProps> = ({
                         </div>
 
                         {/* Interactive Star Picker */}
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
                           <div className="flex items-center gap-1">
                             {[1, 2, 3, 4, 5].map((starNum) => (
                               <button
@@ -808,20 +810,20 @@ export const OrdersHistoryModal: React.FC<OrdersHistoryModalProps> = ({
                   </div>
 
                   {/* Order Total & Bottom Reorder Row */}
-                  <div className="flex items-center justify-between pt-3 mt-3 border-t border-[#F0E6DB] text-xs">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 mt-3 border-t border-[#F0E6DB] text-xs">
                     <div>
                       <span className="text-[#7C6656]">Total Paid: </span>
-                      <span className="font-bold text-[#8C5332] text-sm">₱{ord.total}</span>
+                      <span className="font-bold text-[#8C5332] text-sm tabular-nums">₱{ord.total}</span>
                       <span className="text-[10px] text-gray-400 ml-1">
                         ({ord.paymentMethod})
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2 self-end sm:self-auto">
                       <button
                         type="button"
                         onClick={() => onSelectOrder(ord)}
-                        className="rounded-full bg-[#F0E6DB] px-3.5 py-1.5 text-xs font-semibold text-[#5D4037] hover:bg-[#E5D7C7] transition-colors cursor-pointer"
+                        className="min-h-[38px] rounded-full bg-[#F0E6DB] px-3.5 py-1.5 text-xs font-semibold text-[#5D4037] hover:bg-[#E5D7C7] transition-colors cursor-pointer"
                       >
                         Receipt / Tracker
                       </button>
@@ -831,7 +833,7 @@ export const OrdersHistoryModal: React.FC<OrdersHistoryModalProps> = ({
                           reorder(ord);
                           onClose();
                         }}
-                        className="flex items-center gap-1.5 rounded-full bg-[#3D2517] hover:bg-[#2C1810] px-4 py-1.5 text-xs font-bold text-white transition-all shadow-xs cursor-pointer active:scale-95"
+                        className="min-h-[38px] flex items-center gap-1.5 rounded-full bg-[#3D2517] hover:bg-[#2C1810] px-4 py-1.5 text-xs font-bold text-white transition-all shadow-xs cursor-pointer active:scale-95"
                       >
                         <RefreshCw className="w-3 h-3 text-amber-300" />
                         <span>Re-order All</span>
@@ -846,7 +848,7 @@ export const OrdersHistoryModal: React.FC<OrdersHistoryModalProps> = ({
 
         {/* Docked Aesthetic Combo Pair Builder Tray (Visible when 1 or more items are selected) */}
         {selectedPairItems.length > 0 && (
-          <div className="p-4 bg-gradient-to-r from-[#2C1810] via-[#3D2517] to-[#2C1810] text-[#FAF7F2] border-t-2 border-[#C29B63] shrink-0 animate-slide-up shadow-2xl">
+          <div className="p-3.5 sm:p-4 bg-gradient-to-r from-[#2C1810] via-[#3D2517] to-[#2C1810] text-[#FAF7F2] border-t-2 border-[#C29B63] shrink-0 animate-slide-up shadow-2xl">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-xl bg-[#8C5332] text-amber-200 flex items-center justify-center shrink-0 border border-[#C29B63]/40">
@@ -902,6 +904,7 @@ export const OrdersHistoryModal: React.FC<OrdersHistoryModalProps> = ({
                     <img
                       src={p.item.menuItem.image}
                       alt={p.item.menuItem.name}
+                      referrerPolicy="no-referrer"
                       onError={(e) => {
                         (e.target as HTMLImageElement).src = '/assets/menu/spanish_latte.jpg';
                       }}
@@ -938,14 +941,14 @@ export const OrdersHistoryModal: React.FC<OrdersHistoryModalProps> = ({
         )}
 
         {/* Modal Bottom Close Bar */}
-        <div className="p-4 bg-[#EFE7DD] border-t border-[#DECDBE] flex items-center justify-between shrink-0">
+        <div className="p-4 bg-[#EFE7DD] border-t border-[#DECDBE] flex flex-wrap items-center justify-between gap-2.5 shrink-0">
           <span className="text-[11px] text-[#7C6656] font-medium">
             {orders.length} order{orders.length === 1 ? '' : 's'} recorded • {usualCombos.length} saved combo {usualCombos.length === 1 ? 'pair' : 'pairs'}
           </span>
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-full border border-[#D8C7B6] bg-white hover:bg-[#FAF7F2] hover:text-[#3D2517] text-xs font-bold text-[#5D4037] transition cursor-pointer flex items-center gap-1.5 active:scale-95 shadow-xs"
+            className="min-h-[40px] px-4 py-2 rounded-full border border-[#D8C7B6] bg-white hover:bg-[#FAF7F2] hover:text-[#3D2517] text-xs font-bold text-[#5D4037] transition cursor-pointer flex items-center gap-1.5 active:scale-95 shadow-xs"
           >
             <X className="w-3.5 h-3.5" />
             <span>Close</span>

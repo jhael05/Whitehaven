@@ -61,14 +61,6 @@ export const HomeHero: React.FC<HomeHeroProps> = ({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-12 items-center">
             {/* Left Column */}
             <div className="lg:col-span-7 space-y-4 sm:space-y-6">
-              {/* Badge */}
-              <div className="inline-flex flex-wrap items-center gap-x-2 gap-y-0.5 rounded-2xl sm:rounded-full bg-[#FAF7F2] border border-[#DECDBE] px-3 sm:px-3.5 py-1.5 sm:py-1 text-[11px] sm:text-xs font-semibold text-[#8C5332] shadow-sm max-w-full">
-                <span className="flex h-2 w-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
-                <span>Now Open in Novaliches, Quezon City</span>
-                <span className="hidden sm:inline text-[#A8988B]">•</span>
-                <span className="text-[11px] font-normal text-[#5D4037]">8:00 AM - 12:00 MN</span>
-              </div>
-
               {/* Headline */}
               <h1 className="font-serif-cafe text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-[#2C1810] leading-[1.12] text-balance">
                 Welcome to <br />

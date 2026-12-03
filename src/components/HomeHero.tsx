@@ -179,50 +179,23 @@ export const HomeHero: React.FC<HomeHeroProps> = ({
 
             {/* Right Column: Hero Visual */}
             <div className="lg:col-span-5 flex flex-col items-center">
-              <div className="relative w-full max-w-md lg:max-w-full rounded-3xl overflow-hidden shadow-2xl border-4 border-[#FAF7F2] bg-[#FAF7F2] group hover:shadow-[0_25px_60px_-15px_rgba(44,24,16,0.35)] transition-all duration-700">
-                {/* Subtle Rising Steam Animation Overlay */}
-                <div className="absolute top-4 right-10 pointer-events-none z-20 flex gap-2">
-                  <div className="w-2.5 h-16 bg-gradient-to-t from-white/40 to-transparent rounded-full blur-[2px] animate-steam-1" />
-                  <div className="w-3 h-20 bg-gradient-to-t from-white/30 to-transparent rounded-full blur-[2px] animate-steam-2" />
-                </div>
-
-                <img
-                  src="/assets/aistudio/662299249_122121441783158309_7167196707704636690_n_79ade16d.jpg"
-                  alt="White Haven Cafe Outdoor Garden Patio Lounge"
-                  referrerPolicy="no-referrer"
-                  className="w-full h-60 sm:h-80 lg:h-96 object-cover object-center group-hover:scale-108 transition-transform duration-1000 ease-out"
+              <div className="relative w-full max-w-md lg:max-w-full rounded-3xl overflow-hidden shadow-2xl border-4 border-[#FAF7F2] bg-[#FAF7F2] hover:shadow-[0_25px_60px_-15px_rgba(44,24,16,0.35)] transition-all duration-700">
+                <video
+                  ref={(el) => {
+                    if (el) {
+                      el.defaultMuted = true;
+                      el.muted = true;
+                    }
+                  }}
+                  src="/assets/aistudio/675c523b-8ac0-4b77-b17a-ec0707e3b995_ab19e1c2.mp4"
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  disablePictureInPicture
+                  aria-label="White Haven Cafe video"
+                  className="block w-full aspect-[4/5] lg:aspect-auto lg:h-[460px] object-cover object-center"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent pointer-events-none" />
-
-                {/* Floating Emblem Logo Badge */}
-                <div className="absolute bottom-3 left-3 right-3 sm:bottom-4 sm:left-4 sm:right-4 flex items-center justify-between gap-2 text-white">
-                  <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 animate-float-slow">
-                    <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-[#FAF7F2] p-0.5 shadow-2xl flex items-center justify-center shrink-0 border-2 border-white/90 overflow-hidden">
-                      <img
-                        src="/assets/aistudio/592746460_10215438614435820_8793960037591621354_n_b34158cb.jpg"
-                        alt="White Haven Café Logo"
-                        referrerPolicy="no-referrer"
-                        className="w-full h-full object-cover rounded-full"
-                      />
-                    </div>
-                    <div className="min-w-0">
-                      <div className="text-[11px] sm:text-xs font-bold tracking-wider sm:tracking-widest uppercase text-white drop-shadow truncate">
-                        Garden Patio Lounge
-                      </div>
-                      <div className="text-[10px] sm:text-[11px] text-amber-200 drop-shadow truncate">
-                        Cozy Ambience • Novaliches, QC
-                      </div>
-                    </div>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={onVisitUs || onExploreMenu}
-                    className="rounded-full bg-black/60 backdrop-blur-md px-3 sm:px-3.5 py-1.5 text-[11px] sm:text-xs font-semibold border border-white/30 whitespace-nowrap shrink-0 shadow-md hover:bg-black/80 transition-colors cursor-pointer"
-                  >
-                    Visit Us
-                  </button>
-                </div>
               </div>
             </div>
           </div>

@@ -73,13 +73,22 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         if (!snapshot.empty) {
           const cloudItems: MenuItem[] = snapshot.docs.map((d) => {
             const data = d.data();
+            const itemId = String(data.id || d.id);
+            const rawImage = String(data.image || '/assets/menu/spanish_latte.jpg');
+            const defaultMatch = DEFAULT_MENU_WITH_AVAILABILITY.find((m) => m.id === itemId);
+            const resolvedImage =
+              (rawImage.startsWith('https://images.unsplash.com/') ||
+                rawImage.startsWith('/assets/menu/')) &&
+              defaultMatch?.image.startsWith('/assets/aistudio/')
+                ? defaultMatch.image
+                : rawImage;
             return {
-              id: data.id || d.id,
+              id: itemId,
               name: String(data.name || ''),
               description: String(data.description || ''),
               price: Number(data.price || 0),
               category: data.category,
-              image: String(data.image || '/assets/menu/spanish_latte.jpg'),
+              image: resolvedImage,
               isBestSeller: Boolean(data.isBestSeller),
               isFeatured: Boolean(data.isFeatured),
               canCustomize: data.canCustomize !== false,

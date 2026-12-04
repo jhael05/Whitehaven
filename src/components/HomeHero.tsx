@@ -1,8 +1,7 @@
-import React from 'react';
+import React, { useEffect, useRef, useCallback } from 'react';
 import { CAFE_INFO } from '../data/menuData';
-import { CafeLogo } from './CafeLogo';
 import { useCart } from '../context/CartContext';
-import { ShoppingBag, Store, MapPin, ArrowRight, Clock, Bike } from 'lucide-react';
+import { ShoppingBag, Store, ArrowRight, Bike } from 'lucide-react';
 
 interface HomeHeroProps {
   onExploreMenu: () => void;
@@ -29,6 +28,52 @@ export const HomeHero: React.FC<HomeHeroProps> = ({
 }) => {
   const { setOrderType } = useCart();
   const currentSocials = socials || CAFE_INFO.socials;
+  const heroVideoRef = useRef<HTMLVideoElement | null>(null);
+
+  const attemptVideoPlay = useCallback(() => {
+    const video = heroVideoRef.current;
+    if (!video) return;
+    video.defaultMuted = true;
+    video.muted = true;
+    video.playsInline = true;
+    video.setAttribute('muted', '');
+    video.setAttribute('playsinline', '');
+    video.setAttribute('webkit-playsinline', 'true');
+    video.setAttribute('x5-playsinline', 'true');
+    if (video.paused) {
+      const playPromise = video.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {
+          // Mobile Low Power Mode / strict WebView blocked initial autoplay; touch fallback will retry
+        });
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    attemptVideoPlay();
+
+    const handleUserGesture = () => {
+      attemptVideoPlay();
+    };
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        attemptVideoPlay();
+      }
+    };
+
+    window.addEventListener('touchstart', handleUserGesture, { passive: true, once: true });
+    window.addEventListener('pointerdown', handleUserGesture, { passive: true, once: true });
+    window.addEventListener('scroll', handleUserGesture, { passive: true, once: true });
+    document.addEventListener('visibilitychange', handleVisibility);
+
+    return () => {
+      window.removeEventListener('touchstart', handleUserGesture);
+      window.removeEventListener('pointerdown', handleUserGesture);
+      window.removeEventListener('scroll', handleUserGesture);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, [attemptVideoPlay]);
 
   const handleDelivery = () => {
     setOrderType('delivery');
@@ -173,21 +218,28 @@ export const HomeHero: React.FC<HomeHeroProps> = ({
             <div className="lg:col-span-5 flex flex-col items-center">
               <div className="relative w-full max-w-md lg:max-w-full rounded-3xl overflow-hidden shadow-2xl border-4 border-[#FAF7F2] bg-[#FAF7F2] hover:shadow-[0_25px_60px_-15px_rgba(44,24,16,0.35)] transition-all duration-700">
                 <video
-                  ref={(el) => {
-                    if (el) {
-                      el.defaultMuted = true;
-                      el.muted = true;
-                    }
-                  }}
-                  src="/assets/aistudio/675c523b-8ac0-4b77-b17a-ec0707e3b995_ab19e1c2.mp4"
+                  ref={heroVideoRef}
+                  poster="/assets/aistudio/white-haven-hero-poster.jpg"
                   autoPlay
                   loop
                   muted
                   playsInline
-                  disablePictureInPicture
+                  preload="auto"
+                  onCanPlay={attemptVideoPlay}
+                  onLoadedData={attemptVideoPlay}
+                  onClick={attemptVideoPlay}
                   aria-label="White Haven Cafe video"
                   className="block w-full aspect-[4/5] lg:aspect-auto lg:h-[460px] object-cover object-center"
-                />
+                >
+                  <source
+                    src="/assets/aistudio/white-haven-hero-mobile.mp4"
+                    type="video/mp4"
+                  />
+                  <source
+                    src="/assets/aistudio/675c523b-8ac0-4b77-b17a-ec0707e3b995_ab19e1c2.mp4"
+                    type="video/mp4"
+                  />
+                </video>
               </div>
             </div>
           </div>

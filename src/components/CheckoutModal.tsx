@@ -70,6 +70,7 @@ interface CheckoutModalProps {
   onClose: () => void;
   onRequireAuth?: () => void;
   onOpenFreeDrinkPicker?: () => void;
+  onCancelOrder?: () => void;
 }
 
 export const CheckoutModal: React.FC<CheckoutModalProps> = ({
@@ -77,6 +78,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   onClose,
   onRequireAuth,
   onOpenFreeDrinkPicker,
+  onCancelOrder,
 }) => {
   const {
     items,
@@ -102,6 +104,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
     freeDrinkValue,
     loyaltyDiscount,
     createOrder,
+    clearCart,
   } = useCart();
 
   const { user, isAuthenticated, addLoyaltyStamp, claimLoyaltyReward } = useAuth();
@@ -203,12 +206,47 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
   const [errorMessage, setErrorMessage] = useState('');
 
-  // Auto-sync real logged in user details
+  const resetCheckoutForm = () => {
+    setPaymentMethod('gcash');
+    setHouseNumber('');
+    setStreet('');
+    setBarangay('Novaliches Proper');
+    setCustomBarangay('');
+    setCity('Quezon City');
+    setLandmark('');
+    setRiderNotes('');
+    setVoucherInput('');
+    setVoucherMessage(null);
+    setRewardNotice(null);
+    setSeatAreaFilter('All');
+    setSeatNotice(null);
+    setCashTendered('');
+    setCardNumber('');
+    setCardExpiry('');
+    setCardCvv('');
+    setGcashRef('');
+    setErrorMessage('');
+  };
+
+  const handleCancelOrder = () => {
+    clearCart();
+    resetCheckoutForm();
+    onClose();
+    if (onCancelOrder) {
+      onCancelOrder();
+    }
+  };
+
+  // Auto-sync real logged in user details & clear transient alerts when closed
   useEffect(() => {
     if (user && isOpen) {
       setCustomerName(user.name);
       setContactNumber(user.emailOrContact);
       setCardHolder(user.name);
+    } else if (!isOpen) {
+      setErrorMessage('');
+      setVoucherMessage(null);
+      setRewardNotice(null);
     }
   }, [user, isOpen]);
 
@@ -403,6 +441,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
       paymentDetails,
     });
 
+    resetCheckoutForm();
     onClose();
   };
 
@@ -1473,11 +1512,11 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
           <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 sm:gap-3 pt-1">
             <button
               type="button"
-              onClick={onClose}
-              className="min-h-[44px] px-5 py-3 rounded-full border border-[#D8C7B6] bg-white hover:bg-[#FAF7F2] text-xs font-bold text-[#5D4037] transition cursor-pointer flex items-center justify-center gap-1.5 active:scale-95 shadow-xs"
+              onClick={handleCancelOrder}
+              className="min-h-[44px] px-5 py-3 rounded-full border border-[#D8C7B6] bg-white hover:bg-red-50 hover:border-red-300 hover:text-red-700 text-xs font-bold text-[#5D4037] transition cursor-pointer flex items-center justify-center gap-1.5 active:scale-95 shadow-xs"
             >
               <X className="w-4 h-4" />
-              <span>Cancel</span>
+              <span>Cancel Order</span>
             </button>
             <button
               type="submit"

@@ -143,53 +143,6 @@ export const Navbar: React.FC<NavbarProps> = ({
               </button>
             </div>
 
-            {/* Center Navigation Links */}
-            <nav className="hidden lg:flex items-center gap-7">
-              <button
-                onClick={() => onNavigate('home')}
-                className={`text-xs font-serif-cafe uppercase tracking-[0.18em] transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                  activeSection === 'home'
-                    ? 'text-[#2C1810] font-bold border-b-2 border-[#8C5332] pb-1'
-                    : 'text-[#5D4037] hover:text-[#2C1810]'
-                }`}
-              >
-                HOME
-              </button>
-
-              <button
-                onClick={() => onNavigate('menu')}
-                className={`text-xs font-serif-cafe uppercase tracking-[0.18em] transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                  activeSection === 'menu'
-                    ? 'text-[#2C1810] font-bold border-b-2 border-[#8C5332] pb-1'
-                    : 'text-[#5D4037] hover:text-[#2C1810]'
-                }`}
-              >
-                MENU
-              </button>
-
-              <button
-                onClick={() => onNavigate('rewards')}
-                className={`text-xs font-serif-cafe uppercase tracking-[0.18em] transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                  activeSection === 'rewards'
-                    ? 'text-[#2C1810] font-bold border-b-2 border-[#8C5332] pb-1'
-                    : 'text-[#5D4037] hover:text-[#2C1810]'
-                }`}
-              >
-                REWARDS
-              </button>
-
-              <button
-                onClick={() => onNavigate('about')}
-                className={`text-xs font-serif-cafe uppercase tracking-[0.18em] transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                  activeSection === 'about'
-                    ? 'text-[#2C1810] font-bold border-b-2 border-[#8C5332] pb-1'
-                    : 'text-[#5D4037] hover:text-[#2C1810]'
-                }`}
-              >
-                ABOUT US
-              </button>
-            </nav>
-
             {/* Right Action Buttons */}
             <div className="flex items-center gap-1.5 sm:gap-2.5 lg:gap-3 shrink-0">
             {/* Live Order Tracker Banner Button if actively brewing / preparing */}
@@ -540,24 +493,8 @@ export const Navbar: React.FC<NavbarProps> = ({
               </div>
             </div>
 
-            {/* Staff & Admin Entry + Drawer Footer */}
-            <div className="p-4 border-t border-[#DECDBE] bg-[#EFE7DD]/70 text-xs text-[#5D4037] space-y-3">
-              <button
-                type="button"
-                onClick={() => handleSideNavigate('admin')}
-                className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border text-left transition-colors cursor-pointer ${
-                  activeSection === 'admin'
-                    ? 'bg-[#3D2517] text-[#FAF7F2] border-[#3D2517]'
-                    : 'bg-[#FAF7F2] text-[#2C1810] border-[#D8C7B6] hover:bg-white'
-                }`}
-              >
-                <span className="flex items-center gap-2.5 font-bold text-xs">
-                  <ShieldCheck className="w-4 h-4 text-[#8C5332]" />
-                  <span>Admin & Staff Portal</span>
-                </span>
-                <ChevronRight className="w-4 h-4 text-[#8C5332]" />
-              </button>
-
+            {/* Drawer Footer */}
+            <div className="p-4 border-t border-[#DECDBE] bg-[#EFE7DD]/70 text-xs text-[#5D4037]">
               <div className="space-y-0.5">
                 <p className="font-serif-cafe font-bold text-[#2C1810]">White Haven Café</p>
                 <p className="text-[11px] text-[#7C6656]">Novaliches, Quezon City · 3:00 PM – 1:00 AM</p>

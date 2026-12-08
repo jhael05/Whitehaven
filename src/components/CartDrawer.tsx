@@ -79,6 +79,13 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     setTimeout(() => setStampNotice(null), 4000);
   };
 
+  const handleClearOrder = () => {
+    clearCart();
+    setInputCode('');
+    setPromoMessage(null);
+    setStampNotice(null);
+  };
+
   return (
     <div className="fixed inset-0 z-50 overflow-hidden bg-black/50 backdrop-blur-sm transition-opacity">
       <div className="fixed inset-y-0 right-0 flex max-w-full pl-0 sm:pl-10">
@@ -567,7 +574,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 <div className="flex items-center justify-between text-xs pt-0.5">
                   <button
                     type="button"
-                    onClick={clearCart}
+                    onClick={handleClearOrder}
                     className="text-[11px] text-[#7C6656] hover:text-red-700 transition-colors py-0.5 cursor-pointer"
                   >
                     Clear Order

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { MenuItem, Customization } from '../types/cafe';
 import { useCart } from '../context/CartContext';
 import { X, Plus, Minus, Flame, Check, Sparkles, Utensils, Coffee } from 'lucide-react';
@@ -55,6 +55,19 @@ export const DrinkCustomizerModal: React.FC<DrinkCustomizerModalProps> = ({
   const [milkType, setMilkType] = useState<Customization['milkType']>('Whole Milk');
   const [selectedAddOns, setSelectedAddOns] = useState<string[]>([]);
   const [notes, setNotes] = useState('');
+
+  useEffect(() => {
+    if (isOpen && item) {
+      setQuantity(1);
+      setTemperature('Iced');
+      setSize(item.category === 'Blended Frappes' ? 'Grande (22oz) (+₱25)' : 'Regular (16oz)');
+      setSweetness('50%');
+      setIceLevel('Regular Ice');
+      setMilkType('Whole Milk');
+      setSelectedAddOns([]);
+      setNotes('');
+    }
+  }, [isOpen, item]);
 
   if (!isOpen || !item) return null;
 

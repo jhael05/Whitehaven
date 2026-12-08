@@ -416,6 +416,7 @@ const MainAppContent: React.FC = () => {
           setIsAuthOpen(true);
         }}
         onOpenFreeDrinkPicker={() => setIsFreeDrinkRewardModalOpen(true)}
+        onCancelOrder={() => showToast('Order cancelled and reset.')}
       />
 
       {/* Auth Modal (Login, Signup, Socials, 3-Step OTP Forgot Password) */}
@@ -429,6 +430,7 @@ const MainAppContent: React.FC = () => {
         initialMode={authInitialMode}
         noticeMessage={authNoticeMessage}
         onSuccess={handleAuthSuccess}
+        onOpenAdmin={() => handleNavigate('admin')}
       />
 
       {/* Live Order Tracker Modal */}

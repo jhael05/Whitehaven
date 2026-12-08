@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { CafeLogo } from './CafeLogo';
 import { useAuth } from '../context/AuthContext';
-import { X, ArrowLeft, CheckCircle2, AlertCircle, Mail, Eye, EyeOff, Lock, RefreshCw } from 'lucide-react';
+import { X, ArrowLeft, CheckCircle2, AlertCircle, Mail, Eye, EyeOff, Lock, RefreshCw, ShieldCheck } from 'lucide-react';
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -9,6 +9,7 @@ interface AuthModalProps {
   initialMode?: 'login' | 'signup' | 'forgot';
   noticeMessage?: string;
   onSuccess?: () => void;
+  onOpenAdmin?: () => void;
 }
 
 type ForgotStep = 'enter_contact' | 'enter_otp' | 'new_password';
@@ -19,6 +20,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   initialMode = 'login',
   noticeMessage,
   onSuccess,
+  onOpenAdmin,
 }) => {
   const {
     signInWithGoogle,
@@ -385,6 +387,21 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 >
                   Forgot Password?
                 </button>
+
+                {/* Admin & Staff Portal Link (below Forgot Password) */}
+                {onOpenAdmin && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      handleClose();
+                      onOpenAdmin();
+                    }}
+                    className="mt-2.5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#8C5332] hover:text-[#3D2517] hover:underline cursor-pointer transition-colors"
+                  >
+                    <ShieldCheck className="w-3.5 h-3.5" />
+                    <span>Admin & Staff Portal</span>
+                  </button>
+                )}
 
                 {/* Divider */}
                 <div className="relative my-4 w-full">

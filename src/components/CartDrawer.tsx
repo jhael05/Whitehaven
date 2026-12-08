@@ -23,6 +23,7 @@ interface CartDrawerProps {
   onClose: () => void;
   onProceedToCheckout: () => void;
   onOpenFreeDrinkPicker?: () => void;
+  onCancelOrder?: () => void;
 }
 
 export const CartDrawer: React.FC<CartDrawerProps> = ({
@@ -30,6 +31,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   onClose,
   onProceedToCheckout,
   onOpenFreeDrinkPicker,
+  onCancelOrder,
 }) => {
   const { user, isAuthenticated } = useAuth();
   const {
@@ -84,6 +86,10 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     setInputCode('');
     setPromoMessage(null);
     setStampNotice(null);
+    onClose();
+    if (onCancelOrder) {
+      onCancelOrder();
+    }
   };
 
   return (
@@ -550,36 +556,39 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   </div>
                 )}
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    onClose();
-                    onProceedToCheckout();
-                  }}
-                  className="w-full rounded-full bg-[#3D2517] hover:bg-[#2C1810] active:scale-[0.99] py-3 px-5 text-sm font-semibold text-[#FAF7F2] shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
-                >
-                  {!isAuthenticated ? (
-                    <>
-                      <Lock className="w-4 h-4 text-amber-300" />
-                      <span>Log In / Sign Up to Order</span>
-                    </>
-                  ) : (
-                    <>
-                      <span>Proceed to Checkout</span>
-                      <ArrowRight className="w-4 h-4" />
-                    </>
-                  )}
-                </button>
-
-                <div className="flex items-center justify-between text-xs pt-0.5">
+                <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={handleClearOrder}
-                    className="text-[11px] text-[#7C6656] hover:text-red-700 transition-colors py-0.5 cursor-pointer"
+                    className="rounded-full border border-[#D8C7B6] bg-white hover:bg-red-50 hover:border-red-300 hover:text-red-700 active:scale-[0.99] py-3 px-4 text-xs font-bold text-[#5D4037] transition-all flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
                   >
-                    Clear Order
+                    <X className="w-4 h-4" />
+                    <span>Cancel Order</span>
                   </button>
 
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onClose();
+                      onProceedToCheckout();
+                    }}
+                    className="flex-1 rounded-full bg-[#3D2517] hover:bg-[#2C1810] active:scale-[0.99] py-3 px-4 text-xs sm:text-sm font-semibold text-[#FAF7F2] shadow-md transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                  >
+                    {!isAuthenticated ? (
+                      <>
+                        <Lock className="w-4 h-4 text-amber-300 shrink-0" />
+                        <span>Log In to Order</span>
+                      </>
+                    ) : (
+                      <>
+                        <span>Proceed to Checkout</span>
+                        <ArrowRight className="w-4 h-4 shrink-0" />
+                      </>
+                    )}
+                  </button>
+                </div>
+
+                <div className="flex items-center justify-end text-xs pt-0.5">
                   <button
                     type="button"
                     onClick={onClose}

@@ -42,6 +42,7 @@ const MainAppContent: React.FC = () => {
     orders,
     orderNotification,
     dismissOrderNotification,
+    clearCart,
   } = useCart();
   const { isAuthenticated, isAdmin, user } = useAuth();
   const { storeSettings, updateStoreSettings } = useStore();
@@ -357,35 +358,50 @@ const MainAppContent: React.FC = () => {
 
       {/* Floating Bottom Cart Bar (appears on customer pages when items are in cart) */}
       {hasFloatingCartBar && (
-        <div className="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-30 w-full max-w-md px-3 sm:px-4 animate-fade-in-up">
-          <div className="rounded-full bg-[#2C1810]/95 backdrop-blur-md p-2 pr-3 sm:p-2.5 sm:pr-4 shadow-2xl border border-white/10 flex items-center justify-between gap-2 text-white">
-            <div className="flex items-center gap-2.5 sm:gap-3 pl-1 sm:pl-2 min-w-0">
+        <div className="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-30 w-full max-w-lg px-3 sm:px-4 animate-fade-in-up">
+          <div className="rounded-full bg-[#2C1810]/95 backdrop-blur-md p-2 pr-2.5 sm:p-2.5 sm:pr-3.5 shadow-2xl border border-white/10 flex items-center justify-between gap-2 text-white">
+            <div className="flex items-center gap-2 sm:gap-3 pl-1 sm:pl-2 min-w-0">
               <div className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full bg-amber-400 text-[#2C1810] font-black text-xs sm:text-sm tabular-nums shrink-0">
                 {totalCount}
               </div>
               <div className="text-left min-w-0">
-                <div className="text-xs font-bold leading-tight truncate">Your Order</div>
-                <div className="text-xs text-amber-200 font-bold tabular-nums">Total: ₱{total}</div>
+                <div className="text-[11px] sm:text-xs font-bold leading-tight truncate">Your Order</div>
+                <div className="text-[11px] sm:text-xs text-amber-200 font-bold tabular-nums">Total: ₱{total}</div>
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={handleProceedToCheckout}
-              className="flex items-center gap-1.5 sm:gap-2 rounded-full bg-[#8C5332] hover:bg-[#A0633F] px-3.5 sm:px-4 py-2 text-xs font-bold text-white shadow transition-all active:scale-95 cursor-pointer whitespace-nowrap shrink-0"
-            >
-              {!isAuthenticated ? (
-                <>
-                  <Lock className="w-3.5 h-3.5 text-amber-300" />
-                  <span>Log In to Order</span>
-                </>
-              ) : (
-                <>
-                  <span>Checkout</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </>
-              )}
-            </button>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  clearCart();
+                  showToast('Order cancelled and reset.');
+                }}
+                title="Cancel and reset your current order"
+                className="flex items-center gap-1 rounded-full bg-white/10 hover:bg-red-500/85 border border-white/15 px-2.5 sm:px-3 py-2 text-[11px] sm:text-xs font-semibold text-[#E8DCCF] hover:text-white transition-all active:scale-95 cursor-pointer whitespace-nowrap"
+              >
+                <X className="w-3.5 h-3.5 shrink-0" />
+                <span>Cancel Order</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleProceedToCheckout}
+                className="flex items-center gap-1 sm:gap-1.5 rounded-full bg-[#8C5332] hover:bg-[#A0633F] px-3 sm:px-4 py-2 text-[11px] sm:text-xs font-bold text-white shadow transition-all active:scale-95 cursor-pointer whitespace-nowrap shrink-0"
+              >
+                {!isAuthenticated ? (
+                  <>
+                    <Lock className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                    <span>Log In to Order</span>
+                  </>
+                ) : (
+                  <>
+                    <span>Checkout</span>
+                    <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                  </>
+                )}
+              </button>
+            </div>
           </div>
         </div>
       )}
@@ -403,6 +419,7 @@ const MainAppContent: React.FC = () => {
         onClose={() => setIsCartOpen(false)}
         onProceedToCheckout={handleProceedToCheckout}
         onOpenFreeDrinkPicker={() => setIsFreeDrinkRewardModalOpen(true)}
+        onCancelOrder={() => showToast('Order cancelled and reset.')}
       />
 
       {/* Checkout Modal (Pick-up vs In-Store + Cash, Card, GCash, Maya) */}

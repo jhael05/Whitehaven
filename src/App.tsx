@@ -63,6 +63,7 @@ const MainAppContent: React.FC = () => {
   const [isMyAccountOpen, setIsMyAccountOpen] = useState(false);
   const [isSocialModalOpen, setIsSocialModalOpen] = useState(false);
   const [isFreeDrinkRewardModalOpen, setIsFreeDrinkRewardModalOpen] = useState(false);
+  const [isProceedConfirmOpen, setIsProceedConfirmOpen] = useState(false);
 
   const [selectedMenuItem, setSelectedMenuItem] = useState<MenuItem | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -77,6 +78,7 @@ const MainAppContent: React.FC = () => {
   const handleProceedToCheckout = () => {
     if (!isAuthenticated || !user) {
       setIsCartOpen(false);
+      setIsProceedConfirmOpen(false);
       setAuthNoticeMessage('Please log in or create a registered account to complete your order at White Haven Café.');
       setAuthInitialMode('login');
       setProceedToCheckoutAfterAuth(true);
@@ -84,7 +86,7 @@ const MainAppContent: React.FC = () => {
       return;
     }
     setAuthNoticeMessage('');
-    setIsCheckoutOpen(true);
+    setIsProceedConfirmOpen(true);
   };
 
   const handleAuthSuccess = () => {
@@ -163,18 +165,24 @@ const MainAppContent: React.FC = () => {
         </div>
       )}
 
-      {/* Real-time Live Order Progress In-App Notification Banner */}
+      {/* Real-time Live Order Progress In-App Notification Banner (stays until completed) */}
       {orderNotification && (
         <aside
           role="status"
           aria-live="polite"
-          className={`fixed right-3 sm:right-6 z-50 max-w-sm w-[calc(100%-1.5rem)] sm:w-[calc(100%-3rem)] bg-[#FAF7F2] border-2 border-[#8C5332] rounded-3xl shadow-2xl p-4 animate-slide-up ${
-            hasFloatingCartBar ? 'bottom-24 sm:bottom-6' : 'bottom-4 sm:bottom-6'
+          className={`fixed right-3 sm:right-6 z-40 max-w-sm w-[calc(100%-1.5rem)] sm:w-[calc(100%-3rem)] bg-[#FAF7F2] border-2 border-[#8C5332] rounded-3xl shadow-2xl p-4 animate-slide-up ${
+            hasFloatingCartBar ? 'bottom-24 lg:bottom-6' : 'bottom-4 sm:bottom-6'
           }`}
         >
           <div className="flex items-start justify-between gap-2">
             <div className="flex items-center gap-2">
-              <span className="flex h-2.5 w-2.5 rounded-full bg-emerald-500 animate-ping" />
+              <span
+                className={`flex h-2.5 w-2.5 rounded-full ${
+                  orderNotification.status === 'completed'
+                    ? 'bg-emerald-500'
+                    : 'bg-emerald-500 animate-ping'
+                }`}
+              />
               <span className="text-[10px] font-bold uppercase tracking-widest text-[#8C5332]">
                 Order Update • {orderNotification.orderNumber}
               </span>
@@ -211,7 +219,9 @@ const MainAppContent: React.FC = () => {
 
           <div className="mt-3 flex items-center justify-between pt-2.5 border-t border-[#DECDBE]">
             <span className="text-[10px] text-[#7C6656] font-medium">
-              {orderNotification.timestamp}
+              {orderNotification.status === 'completed'
+                ? orderNotification.timestamp
+                : `${orderNotification.timestamp} • Live Progress`}
             </span>
             <button
               type="button"
@@ -220,7 +230,9 @@ const MainAppContent: React.FC = () => {
                 if (target) {
                   setActiveOrderModal(target);
                 }
-                dismissOrderNotification();
+                if (orderNotification.status === 'completed') {
+                  dismissOrderNotification();
+                }
               }}
               className="inline-flex items-center gap-1 rounded-full bg-[#3D2517] hover:bg-[#2C1810] text-[#FAF7F2] px-3 py-1 text-xs font-bold transition-all shadow-xs cursor-pointer active:scale-95"
             >
@@ -497,6 +509,51 @@ const MainAppContent: React.FC = () => {
         onClose={() => setIsFreeDrinkRewardModalOpen(false)}
         onOpenCart={() => setIsCartOpen(true)}
       />
+
+      {/* Are You Sure Confirmation before Proceeding to Checkout */}
+      {isProceedConfirmOpen && (
+        <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in">
+          <div className="w-full max-w-sm rounded-3xl bg-[#FAF7F2] border-2 border-[#D8C7B6] p-6 shadow-2xl space-y-4 text-center">
+            <div className="w-12 h-12 rounded-2xl bg-[#EFE7DD] border border-[#D8C7B6] flex items-center justify-center text-[#8C5332] mx-auto">
+              <ShoppingBag className="w-6 h-6" />
+            </div>
+            <div>
+              <h3 className="font-serif-cafe text-xl font-bold text-[#2C1810]">
+                Are you sure?
+              </h3>
+              <p className="text-xs text-[#6F4E37] mt-1 leading-relaxed">
+                Are you sure you want to proceed to checkout with{' '}
+                <strong className="text-[#2C1810]">
+                  {totalCount} {totalCount === 1 ? 'item' : 'items'}
+                </strong>{' '}
+                totaling{' '}
+                <strong className="text-[#8C5332] tabular-nums">₱{formatPrice(total)}</strong>?
+              </p>
+            </div>
+            <div className="flex items-center gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => setIsProceedConfirmOpen(false)}
+                className="flex-1 min-h-[42px] rounded-full border border-[#D8C7B6] bg-white hover:bg-[#EFE7DD] text-xs font-bold text-[#5D4037] transition cursor-pointer"
+              >
+                No, Go Back
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsProceedConfirmOpen(false);
+                  setIsCartOpen(false);
+                  setIsCheckoutOpen(true);
+                }}
+                className="flex-1 min-h-[42px] rounded-full bg-[#3D2517] hover:bg-[#2C1810] text-xs font-bold text-[#FAF7F2] shadow-lg transition cursor-pointer active:scale-95 flex items-center justify-center gap-1.5"
+              >
+                <span>Yes, Proceed</span>
+                <ArrowRight className="w-3.5 h-3.5 text-amber-300" />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
     </div>
   );

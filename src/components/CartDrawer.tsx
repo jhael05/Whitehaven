@@ -572,7 +572,6 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   <button
                     type="button"
                     onClick={() => {
-                      onClose();
                       onProceedToCheckout();
                     }}
                     className="flex-1 rounded-full bg-[#3D2517] hover:bg-[#2C1810] active:scale-[0.99] py-3 px-4 text-xs sm:text-sm font-semibold text-[#FAF7F2] shadow-md transition-all flex items-center justify-center gap-1.5 cursor-pointer"

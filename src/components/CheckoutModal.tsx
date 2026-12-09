@@ -206,6 +206,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   const [gcashRef, setGcashRef] = useState('');
 
   const [errorMessage, setErrorMessage] = useState('');
+  const [showPlaceOrderConfirm, setShowPlaceOrderConfirm] = useState(false);
 
   const resetCheckoutForm = () => {
     setPaymentMethod('gcash');
@@ -227,6 +228,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
     setCardCvv('');
     setGcashRef('');
     setErrorMessage('');
+    setShowPlaceOrderConfirm(false);
   };
 
   const handleCancelOrder = () => {
@@ -248,6 +250,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
       setErrorMessage('');
       setVoucherMessage(null);
       setRewardNotice(null);
+      setShowPlaceOrderConfirm(false);
     }
   }, [user, isOpen]);
 
@@ -369,6 +372,21 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
     .filter((val) => val > total)
     .slice(0, 2);
 
+  const buildValidatedDeliveryData = (): DeliveryDetails | undefined => {
+    if (orderType !== 'delivery') return undefined;
+    const resolvedBrgy = barangay === 'Other' ? customBarangay.trim() : barangay.trim();
+    const landmarkText = landmark.trim() ? ` (Landmark: ${landmark.trim()})` : '';
+    return {
+      houseNumber: houseNumber.trim(),
+      street: street.trim(),
+      barangay: resolvedBrgy,
+      city: city.trim(),
+      landmark: landmark.trim() || undefined,
+      riderNotes: riderNotes.trim() || undefined,
+      formattedAddress: `${houseNumber.trim()}, ${street.trim()}, Brgy. ${resolvedBrgy}, ${city.trim()}${landmarkText}`,
+    };
+  };
+
   const handleSubmitOrder = (e: React.FormEvent) => {
     e.preventDefault();
     if (!storeSettings.isStoreOpen) {
@@ -403,9 +421,6 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
       }
     }
 
-    setErrorMessage('');
-
-    let deliveryData: DeliveryDetails | undefined = undefined;
     if (orderType === 'delivery') {
       if (!houseNumber.trim()) {
         setErrorMessage('Please enter your House, Unit, or Building Number for delivery.');
@@ -420,17 +435,15 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
         setErrorMessage('Please specify your Barangay for delivery.');
         return;
       }
+    }
 
-      const landmarkText = landmark.trim() ? ` (Landmark: ${landmark.trim()})` : '';
-      deliveryData = {
-        houseNumber: houseNumber.trim(),
-        street: street.trim(),
-        barangay: resolvedBrgy,
-        city: city.trim(),
-        landmark: landmark.trim() || undefined,
-        riderNotes: riderNotes.trim() || undefined,
-        formattedAddress: `${houseNumber.trim()}, ${street.trim()}, Brgy. ${resolvedBrgy}, ${city.trim()}${landmarkText}`,
-      };
+    setErrorMessage('');
+    setShowPlaceOrderConfirm(true);
+  };
+
+  const handleConfirmPlaceOrder = () => {
+    const deliveryData = buildValidatedDeliveryData();
+    if (deliveryData) {
       setContextDeliveryDetails(deliveryData);
     }
 
@@ -1606,6 +1619,75 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
             </button>
           </div>
         </form>
+
+        {/* Are You Sure Confirmation Overlay before placing order */}
+        {showPlaceOrderConfirm && (
+          <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-fade-in">
+            <div className="w-full max-w-sm rounded-3xl bg-[#FAF7F2] border-2 border-[#D8C7B6] p-6 shadow-2xl space-y-4 text-center">
+              <div className="w-12 h-12 rounded-2xl bg-[#EFE7DD] border border-[#D8C7B6] flex items-center justify-center text-[#8C5332] mx-auto">
+                <CheckCircle2 className="w-6 h-6" />
+              </div>
+              <div>
+                <h3 className="font-serif-cafe text-xl font-bold text-[#2C1810]">
+                  Are you sure?
+                </h3>
+                <p className="text-xs text-[#6F4E37] mt-1 leading-relaxed">
+                  Please confirm before we submit your order to White Haven Café.
+                </p>
+              </div>
+
+              <div className="rounded-2xl bg-[#EFE7DD]/70 border border-[#DECDBE] p-3.5 text-left text-xs space-y-1.5">
+                <div className="flex justify-between">
+                  <span className="text-[#7C6656]">Order Type</span>
+                  <span className="font-bold text-[#2C1810] capitalize">
+                    {orderType === 'in_store' ? 'In-Store / Dine-in' : orderType}
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-[#7C6656]">Payment Method</span>
+                  <span className="font-bold uppercase text-[#2C1810]">{paymentMethod}</span>
+                </div>
+                {paymentMethod === 'cash' && (
+                  <>
+                    <div className="flex justify-between">
+                      <span className="text-[#7C6656]">Cash Tendered</span>
+                      <span className="font-bold text-[#1E7E34] tabular-nums">
+                        ₱{formatPrice(total === 0 ? 0 : parsedCash)}
+                      </span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-[#7C6656]">Change Due</span>
+                      <span className="font-bold text-[#1E7E34] tabular-nums">
+                        ₱{formatPrice(computedChange)}
+                      </span>
+                    </div>
+                  </>
+                )}
+                <div className="flex justify-between pt-1.5 border-t border-[#DECDBE] text-sm font-bold text-[#2C1810]">
+                  <span>Total Amount Due</span>
+                  <span className="text-[#8C5332] tabular-nums">₱{formatPrice(total)}</span>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2.5 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setShowPlaceOrderConfirm(false)}
+                  className="flex-1 min-h-[42px] rounded-full border border-[#D8C7B6] bg-white hover:bg-[#EFE7DD] text-xs font-bold text-[#5D4037] transition cursor-pointer"
+                >
+                  No, Go Back
+                </button>
+                <button
+                  type="button"
+                  onClick={handleConfirmPlaceOrder}
+                  className="flex-1 min-h-[42px] rounded-full bg-[#3D2517] hover:bg-[#2C1810] text-xs font-bold text-[#FAF7F2] shadow-lg transition cursor-pointer active:scale-95"
+                >
+                  Yes, Place Order
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

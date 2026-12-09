@@ -207,6 +207,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [discountPercent, setDiscountPercent] = useState<number>(0);
   const [activeOrderModal, setActiveOrderModal] = useState<Order | null>(null);
   const [orderNotification, setOrderNotification] = useState<OrderNotification | null>(null);
+  const dismissedNotifKeyRef = useRef<string | null>(null);
 
   const playNotificationChime = (type: OrderStatus) => {
     try {
@@ -370,6 +371,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }).catch((err) => console.warn('Order status Firestore sync:', err));
     }
 
+    dismissedNotifKeyRef.current = null;
     setOrderNotification({
       id: `notif_${Date.now()}_${newStatus}`,
       orderNumber: resolvedOrderNumber,
@@ -383,7 +385,12 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const dismissOrderNotification = () => {
-    setOrderNotification(null);
+    setOrderNotification((curr) => {
+      if (curr) {
+        dismissedNotifKeyRef.current = `${curr.orderNumber}_${curr.status}`;
+      }
+      return null;
+    });
   };
 
   const advanceOrderStatus = (orderId: string) => {
@@ -418,14 +425,45 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     });
   };
 
+  // Only auto-dismiss the notification once the order is completed; keep active orders visible
   useEffect(() => {
-    if (orderNotification) {
+    if (orderNotification && orderNotification.status === 'completed') {
       const timer = setTimeout(() => {
         setOrderNotification(null);
       }, 7000);
       return () => clearTimeout(timer);
     }
   }, [orderNotification]);
+
+  // Keep notification synced and pinned for any active (non-completed) order
+  useEffect(() => {
+    const activeOrder = orders.find((o) => o.status !== 'completed');
+    if (activeOrder) {
+      const key = `${activeOrder.orderNumber}_${activeOrder.status}`;
+      if (dismissedNotifKeyRef.current === key) return;
+
+      setOrderNotification((curr) => {
+        if (
+          curr &&
+          curr.orderNumber === activeOrder.orderNumber &&
+          curr.status === activeOrder.status
+        ) {
+          return curr;
+        }
+        const copy = getStatusNotificationCopy(activeOrder, activeOrder.status);
+        return {
+          id: `notif_active_${activeOrder.id}_${activeOrder.status}`,
+          orderNumber: activeOrder.orderNumber,
+          status: activeOrder.status,
+          title: copy.title,
+          message: copy.message,
+          timestamp: activeOrder.statusUpdatedAt || activeOrder.createdAt,
+        };
+      });
+    } else if (orders.length === 0) {
+      setOrderNotification((curr) => (curr && curr.status !== 'completed' ? null : curr));
+    }
+  }, [orders]);
 
   useEffect(() => {
     localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
@@ -743,6 +781,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     setActiveOrderModal(newOrder);
 
+    dismissedNotifKeyRef.current = null;
     const initCopy = getStatusNotificationCopy(newOrder, 'received');
     setOrderNotification({
       id: `notif_${Date.now()}_received`,

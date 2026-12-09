@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useCart } from '../context/CartContext';
 import { Order, CartItem, UsualComboItem, UsualCombo } from '../types/cafe';
+import { formatPrice } from '../utils/formatPrice';
 import {
   X,
   RefreshCw,
@@ -341,8 +342,8 @@ export const OrdersHistoryModal: React.FC<OrdersHistoryModalProps> = ({
                                 {ci.customization?.temperature || 'Iced'} • {ci.customization?.size?.split(' ')[0] || '16oz'}
                               </span>
                             </div>
-                            <span className="text-xs font-bold text-[#8C5332]">
-                              ₱{ci.totalPrice}
+                            <span className="text-xs font-bold text-[#8C5332] tabular-nums">
+                              ₱{formatPrice(ci.totalPrice)}
                             </span>
                           </div>
                         ))}
@@ -350,8 +351,8 @@ export const OrdersHistoryModal: React.FC<OrdersHistoryModalProps> = ({
                     </div>
 
                     <div className="pt-2 border-t border-[#F0E6DB] flex items-center justify-between gap-2">
-                      <span className="text-xs font-black text-[#8C5332]">
-                        ₱{combo.totalPrice}
+                      <span className="text-xs font-black text-[#8C5332] tabular-nums">
+                        ₱{formatPrice(combo.totalPrice)}
                       </span>
                       <button
                         type="button"
@@ -500,8 +501,8 @@ export const OrdersHistoryModal: React.FC<OrdersHistoryModalProps> = ({
                                 <h4 className="font-serif-cafe font-bold text-sm sm:text-base text-[#2C1810]">
                                   {item.menuItem.name}
                                 </h4>
-                                <span className="text-sm sm:text-base font-black text-[#8C5332]">
-                                  ₱{item.totalPrice}
+                                <span className="text-sm sm:text-base font-black text-[#8C5332] tabular-nums">
+                                  ₱{formatPrice(item.totalPrice)}
                                 </span>
                               </div>
 
@@ -813,7 +814,7 @@ export const OrdersHistoryModal: React.FC<OrdersHistoryModalProps> = ({
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 mt-3 border-t border-[#F0E6DB] text-xs">
                     <div>
                       <span className="text-[#7C6656]">Total Paid: </span>
-                      <span className="font-bold text-[#8C5332] text-sm tabular-nums">₱{ord.total}</span>
+                      <span className="font-bold text-[#8C5332] text-sm tabular-nums">₱{formatPrice(ord.total)}</span>
                       <span className="text-[10px] text-gray-400 ml-1">
                         ({ord.paymentMethod})
                       </span>
@@ -887,7 +888,7 @@ export const OrdersHistoryModal: React.FC<OrdersHistoryModalProps> = ({
                   className="px-4 py-2 rounded-full bg-gradient-to-r from-[#8C5332] to-[#C29B63] hover:from-[#724125] hover:to-[#B3874F] text-white text-xs font-bold transition shadow-md flex items-center gap-1.5 active:scale-95 cursor-pointer"
                 >
                   <Sparkles className="w-3.5 h-3.5 text-amber-100" />
-                  <span>Save Combo Pair (₱{selectedPairTotal})</span>
+                  <span>Save Combo Pair (₱{formatPrice(selectedPairTotal)})</span>
                 </button>
               </div>
             </div>
@@ -912,7 +913,7 @@ export const OrdersHistoryModal: React.FC<OrdersHistoryModalProps> = ({
                     />
                     <div className="flex flex-col">
                       <span className="font-bold text-white leading-tight">{p.item.menuItem.name}</span>
-                      <span className="text-[10px] text-amber-200">₱{p.item.totalPrice}</span>
+                      <span className="text-[10px] text-amber-200 tabular-nums">₱{formatPrice(p.item.totalPrice)}</span>
                     </div>
                     <button
                       type="button"

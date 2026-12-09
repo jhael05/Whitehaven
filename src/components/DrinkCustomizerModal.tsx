@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { MenuItem, Customization } from '../types/cafe';
 import { useCart } from '../context/CartContext';
+import { formatPrice } from '../utils/formatPrice';
 import { X, Plus, Minus, Flame, Check, Sparkles, Utensils, Coffee } from 'lucide-react';
 
 interface DrinkCustomizerModalProps {
@@ -231,7 +232,7 @@ export const DrinkCustomizerModal: React.FC<DrinkCustomizerModalProps> = ({
                         }`}
                       >
                         <span className="text-sm font-semibold">Grande (22oz)</span>
-                        <span className="text-xs text-amber-300 font-bold">+₱25</span>
+                        <span className="text-xs text-amber-300 font-bold">+₱{formatPrice(25)}</span>
                       </button>
                     </>
                   )}
@@ -313,7 +314,7 @@ export const DrinkCustomizerModal: React.FC<DrinkCustomizerModalProps> = ({
                         <span>{opt.split(' (')[0]}</span>
                         {opt.includes('+') && (
                           <span className="text-[11px] opacity-80">
-                            +{opt.split('+')[1].replace(')', '')}
+                            +₱{formatPrice(opt.match(/\+₱(\d+)/)?.[1] || 0)}
                           </span>
                         )}
                       </button>
@@ -364,7 +365,7 @@ export const DrinkCustomizerModal: React.FC<DrinkCustomizerModalProps> = ({
                       </div>
                       <span>{addon.label.split(' (+')[0]}</span>
                     </div>
-                    <span className="text-[#8C5332] font-bold">+₱{addon.price}</span>
+                    <span className="text-[#8C5332] font-bold">+₱{formatPrice(addon.price)}</span>
                   </button>
                 );
               })}
@@ -424,7 +425,7 @@ export const DrinkCustomizerModal: React.FC<DrinkCustomizerModalProps> = ({
             className="flex-1 min-w-[160px] min-h-[44px] rounded-full bg-[#3D2517] hover:bg-[#2C1810] active:scale-[0.99] py-3 px-5 sm:px-6 text-sm font-semibold text-[#FAF7F2] shadow-lg transition-all flex items-center justify-between gap-2 cursor-pointer"
           >
             <span>Add to Order</span>
-            <span className="font-bold text-amber-200 tabular-nums">₱{totalPrice}</span>
+            <span className="font-bold text-amber-200 tabular-nums">₱{formatPrice(totalPrice)}</span>
           </button>
         </div>
       </div>

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { GCashLogo, MayaLogo } from './PaymentLogos';
+import { formatPrice } from '../utils/formatPrice';
 import { Copy, Check, ZoomIn, Download, Smartphone, QrCode } from 'lucide-react';
 
 interface PaymentQRCodeProps {
@@ -214,7 +215,7 @@ export const PaymentQRCode: React.FC<PaymentQRCodeProps> = ({
           <div className={`p-2.5 rounded-xl ${brandBgLight} border ${brandBorder} flex items-center justify-between`}>
             <div>
               <span className="text-[10px] text-gray-600 block">Exact Amount to Pay:</span>
-              <span className="text-lg font-black text-gray-900">₱{amount.toLocaleString()}</span>
+              <span className="text-lg font-black text-gray-900 tabular-nums">₱{formatPrice(amount)}</span>
             </div>
             <div className="text-right">
               <span className="inline-block rounded-md bg-white/80 px-2 py-0.5 text-[10px] font-semibold text-gray-700 border border-gray-200">
@@ -258,8 +259,8 @@ export const PaymentQRCode: React.FC<PaymentQRCodeProps> = ({
 
             <div className="mt-4 p-3 rounded-xl bg-gray-50 border border-gray-200">
               <span className="text-xs text-gray-500 block">Total Due</span>
-              <span className={`text-2xl font-black ${brandText}`}>
-                ₱{amount.toLocaleString()}
+              <span className={`text-2xl font-black tabular-nums ${brandText}`}>
+                ₱{formatPrice(amount)}
               </span>
             </div>
 

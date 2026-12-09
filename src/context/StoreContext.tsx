@@ -20,6 +20,7 @@ import {
 } from '../firebase';
 import { MENU_ITEMS, CAFE_INFO } from '../data/menuData';
 import { MenuItem, StoreSettings, AuditLogRecord } from '../types/cafe';
+import { formatPrice } from '../utils/formatPrice';
 
 const DEFAULT_STORE_SETTINGS: StoreSettings = {
   isStoreOpen: true,
@@ -272,7 +273,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           await updateDoc(doc(db, 'menuItems', safeId), payload);
         }
         await logAdminAction(
-          `${isNew ? 'Created' : 'Updated'} menu item "${item.name}" (₱${item.price})`,
+          `${isNew ? 'Created' : 'Updated'} menu item "${item.name}" (₱${formatPrice(item.price)})`,
           'menu',
           safeId
         );

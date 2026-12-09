@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
+import { formatPrice } from '../utils/formatPrice';
 import { Award, Coffee, Gift, Check, CheckCircle2 } from 'lucide-react';
 
 interface LoyaltyStampBannerProps {
@@ -98,7 +99,7 @@ export const LoyaltyStampBanner: React.FC<LoyaltyStampBannerProps> = ({
                   {isFreeDrinkClaimed ? (
                     <>
                       <CheckCircle2 className="w-3.5 h-3.5 text-white" />
-                      <span>{hasFreeDrinkInCart ? '✓ Free Drink in Cart' : `✓ Free Drink (-₱${freeDrinkValue})`}</span>
+                      <span>{hasFreeDrinkInCart ? '✓ Free Drink in Cart' : `✓ Free Drink (-₱${formatPrice(freeDrinkValue)})`}</span>
                     </>
                   ) : (
                     <>

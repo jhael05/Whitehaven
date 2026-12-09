@@ -3,6 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { useCart } from '../context/CartContext';
 import { CafeThemeId, UserSavedAddress } from '../types/cafe';
+import { formatPrice } from '../utils/formatPrice';
 import {
   X,
   User as UserIcon,
@@ -644,8 +645,8 @@ export const MyAccountModal: React.FC<MyAccountModalProps> = ({
                                         {ci.customization?.temperature || 'Iced'} • {ci.customization?.size?.split(' ')[0] || '16oz'}
                                       </span>
                                     </div>
-                                    <span className="text-xs font-bold text-[#8C5332]">
-                                      ₱{ci.totalPrice}
+                                    <span className="text-xs font-bold text-[#8C5332] tabular-nums">
+                                      ₱{formatPrice(ci.totalPrice)}
                                     </span>
                                   </div>
                                 ))}
@@ -655,8 +656,8 @@ export const MyAccountModal: React.FC<MyAccountModalProps> = ({
                             <div className="mt-3 pt-2.5 border-t border-amber-100 flex items-center justify-between gap-2">
                               <div>
                                 <span className="text-[10px] text-[#7C6656] block">Combo Total:</span>
-                                <span className="text-sm font-black text-[#8C5332]">
-                                  ₱{combo.totalPrice}
+                                <span className="text-sm font-black text-[#8C5332] tabular-nums">
+                                  ₱{formatPrice(combo.totalPrice)}
                                 </span>
                               </div>
                               <button
@@ -726,8 +727,8 @@ export const MyAccountModal: React.FC<MyAccountModalProps> = ({
                                 <h4 className="font-serif-cafe text-base font-bold text-[#2C1810] group-hover:text-rose-700 transition-colors">
                                   {usual.name}
                                 </h4>
-                                <span className="text-xs font-black text-[#8C5332]">
-                                  ₱{usual.price}
+                                <span className="text-xs font-black text-[#8C5332] tabular-nums">
+                                  ₱{formatPrice(usual.price)}
                                 </span>
                                 <div className="text-[11px] text-[#7C6656] mt-1 bg-[#FAF7F2] p-1.5 rounded-lg border border-[#EFE7DD]">
                                   <span>
@@ -759,7 +760,7 @@ export const MyAccountModal: React.FC<MyAccountModalProps> = ({
                                 className="px-4 py-2 rounded-xl bg-gradient-to-r from-rose-600 to-[#8C5332] hover:from-rose-500 hover:to-[#6F3E22] text-white text-xs font-bold shadow-xs transition-all flex items-center gap-1.5 active:scale-95 cursor-pointer"
                               >
                                 <Sparkles className="w-3.5 h-3.5 text-amber-200" />
-                                <span>1-Click Order (₱{usual.price})</span>
+                                <span>1-Click Order (₱{formatPrice(usual.price)})</span>
                               </button>
                             </div>
                           </div>
@@ -878,7 +879,7 @@ export const MyAccountModal: React.FC<MyAccountModalProps> = ({
                           Your complimentary handcrafted drink is ready!
                         </p>
                         <p className="text-[11px] text-amber-100/80">
-                          Pick any specialty coffee, matcha, frappe, or slushie at ₱0.
+                          Pick any specialty coffee, matcha, frappe, or slushie at ₱0.00.
                         </p>
                       </div>
                     </div>

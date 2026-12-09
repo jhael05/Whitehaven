@@ -31,6 +31,7 @@ import {
 import { GCashLogo, MayaLogo, CardsLogo, CashLogo } from './PaymentLogos';
 import { CafeLogo } from './CafeLogo';
 import { PaymentQRCode } from './PaymentQRCode';
+import { formatPrice } from '../utils/formatPrice';
 
 interface SeatOption {
   id: string;
@@ -353,8 +354,20 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
     );
   }
 
-  const parsedCash = parseFloat(cashTendered) || 0;
+  const trimmedCash = cashTendered.trim();
+  const rawParsedCash = trimmedCash === '' ? NaN : Number(trimmedCash);
+  const hasValidNumericCash = trimmedCash !== '' && Number.isFinite(rawParsedCash);
+  const parsedCash = hasValidNumericCash ? rawParsedCash : 0;
+  const isCashBelowTotalEntered =
+    paymentMethod === 'cash' &&
+    total > 0 &&
+    trimmedCash !== '' &&
+    (!Number.isFinite(rawParsedCash) || rawParsedCash < total);
+  const cashShortfall = total > parsedCash ? total - parsedCash : 0;
   const computedChange = parsedCash > total ? parsedCash - total : 0;
+  const higherBillOptions = [100, 200, 300, 400, 500, 1000, 1500, 2000]
+    .filter((val) => val > total)
+    .slice(0, 2);
 
   const handleSubmitOrder = (e: React.FormEvent) => {
     e.preventDefault();
@@ -373,6 +386,21 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
     if (!contactNumber.trim()) {
       setErrorMessage('Please enter your contact phone number.');
       return;
+    }
+
+    if (paymentMethod === 'cash' && total > 0) {
+      if (!hasValidNumericCash) {
+        setErrorMessage(
+          `Please enter your cash payment amount. It must be exact or higher than ₱${formatPrice(total)}.`
+        );
+        return;
+      }
+      if (rawParsedCash < total) {
+        setErrorMessage(
+          `Insufficient cash payment (₱${formatPrice(rawParsedCash)}). Please enter ₱${formatPrice(total)} or higher — cash payment must be exact or greater than your total order.`
+        );
+        return;
+      }
     }
 
     setErrorMessage('');
@@ -409,7 +437,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
     let paymentDetails: any = {};
     if (paymentMethod === 'cash') {
       paymentDetails = {
-        cashTendered: parsedCash,
+        cashTendered: total === 0 ? 0 : parsedCash,
         change: computedChange,
       };
     } else if (paymentMethod === 'card') {
@@ -478,7 +506,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
           </div>
         )}
 
-        <form onSubmit={handleSubmitOrder} className="p-4 sm:p-6 space-y-5 flex-1 overflow-y-auto">
+        <form onSubmit={handleSubmitOrder} noValidate className="p-4 sm:p-6 space-y-5 flex-1 overflow-y-auto">
           {/* 1. Dining Mode: Delivery vs Pick-up vs In-Store */}
           <div>
             <label className="text-xs font-bold uppercase tracking-wider text-[#5D4037]">
@@ -506,7 +534,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                 </div>
                 <div>
                   <div className="font-bold text-xs sm:text-sm text-[#2C1810]">Doorstep Delivery</div>
-                  <div className="text-[11px] text-[#7C6656]">30-45 mins • ₱{storeSettings.deliveryFee} fee</div>
+                  <div className="text-[11px] text-[#7C6656]">30-45 mins • ₱{formatPrice(storeSettings.deliveryFee)} fee</div>
                 </div>
               </button>
 
@@ -600,7 +628,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                       </button>
                     )}
                     <span className="text-xs font-bold text-emerald-800 bg-emerald-100 px-2.5 py-1 rounded-full border border-emerald-300">
-                      🛵 ₱{storeSettings.deliveryFee} Local Delivery
+                      🛵 ₱{formatPrice(storeSettings.deliveryFee)} Local Delivery
                     </span>
                   </div>
                 </div>
@@ -1073,40 +1101,84 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
               <div className="mt-3 rounded-2xl bg-[#EAF7ED] p-4 border border-[#BEE5C8] text-xs">
                 <span className="font-bold text-[#1E7E34]">Cash Payment at Counter</span>
                 <p className="text-[11px] text-[#2C5E3B] mt-0.5">
-                  You can pay cash directly to our barista upon picking up or dining in.
+                  You can pay cash directly to our barista upon picking up or dining in. Cash tendered must be exact or higher than ₱{formatPrice(total)}.
                 </p>
                 <div className="mt-3 flex flex-col sm:flex-row sm:items-stretch gap-3">
                   <div className="flex-1 min-w-0">
                     <label className="block text-[11px] font-semibold text-[#1E7E34] mb-1">
-                      Cash you will pay (for change calculation):
+                      Cash you will pay (min. ₱{formatPrice(total)}):
                     </label>
-                    <div className="flex items-center gap-2">
-                      <div className="relative flex-1 min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <div className="relative flex-1 min-w-[140px]">
                         <span className="absolute left-3 top-2.5 text-gray-500 text-xs">₱</span>
                         <input
                           type="number"
+                          min={total}
+                          step="0.01"
+                          required={total > 0}
                           value={cashTendered}
-                          onChange={(e) => setCashTendered(e.target.value)}
-                          placeholder="500"
-                          className="w-full rounded-xl border border-[#BEE5C8] bg-white pl-7 pr-3 py-2 text-xs text-[#2C1810] font-semibold focus:outline-none"
+                          onChange={(e) => {
+                            setCashTendered(e.target.value);
+                            if (errorMessage) setErrorMessage('');
+                          }}
+                          placeholder={formatPrice(total)}
+                          className={`w-full rounded-xl border bg-white pl-7 pr-3 py-2 text-xs text-[#2C1810] font-semibold focus:outline-none ${
+                            isCashBelowTotalEntered
+                              ? 'border-red-400 ring-1 ring-red-400'
+                              : 'border-[#BEE5C8]'
+                          }`}
                         />
                       </div>
-                      {['500', '1000'].map(val => (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCashTendered(total.toFixed(2));
+                          if (errorMessage) setErrorMessage('');
+                        }}
+                        className="rounded-lg bg-white border border-[#BEE5C8] px-2.5 py-2 text-xs font-semibold text-[#1E7E34] hover:bg-[#E1F3E5] shrink-0 cursor-pointer tabular-nums"
+                      >
+                        Exact (₱{formatPrice(total)})
+                      </button>
+                      {higherBillOptions.map((val) => (
                         <button
                           key={val}
                           type="button"
-                          onClick={() => setCashTendered(val)}
-                          className="rounded-lg bg-white border border-[#BEE5C8] px-2.5 py-2 text-xs font-semibold text-[#1E7E34] hover:bg-[#E1F3E5] shrink-0 cursor-pointer"
+                          onClick={() => {
+                            setCashTendered(val.toFixed(2));
+                            if (errorMessage) setErrorMessage('');
+                          }}
+                          className="rounded-lg bg-white border border-[#BEE5C8] px-2.5 py-2 text-xs font-semibold text-[#1E7E34] hover:bg-[#E1F3E5] shrink-0 cursor-pointer tabular-nums"
                         >
-                          ₱{val}
+                          ₱{formatPrice(val)}
                         </button>
                       ))}
                     </div>
+                    {isCashBelowTotalEntered ? (
+                      <p className="mt-1.5 text-[11px] font-bold text-red-600">
+                        Insufficient cash: must be at least ₱{formatPrice(total)} (short by ₱{formatPrice(cashShortfall)}).
+                      </p>
+                    ) : trimmedCash === '' && total > 0 ? (
+                      <p className="mt-1.5 text-[11px] text-[#2C5E3B]">
+                        Enter ₱{formatPrice(total)} or higher before placing your order.
+                      </p>
+                    ) : null}
                   </div>
-                  <div className="bg-white rounded-xl p-3 border border-[#BEE5C8] text-center min-w-[110px] flex flex-col justify-center shrink-0">
-                    <div className="text-[10px] text-gray-500">Change Due</div>
-                    <div className="text-sm font-bold text-[#1E7E34] tabular-nums">
-                      ₱{computedChange >= 0 ? computedChange : 0}
+                  <div
+                    className={`bg-white rounded-xl p-3 border text-center min-w-[120px] flex flex-col justify-center shrink-0 ${
+                      isCashBelowTotalEntered ? 'border-red-300' : 'border-[#BEE5C8]'
+                    }`}
+                  >
+                    <div className="text-[10px] text-gray-500">
+                      {isCashBelowTotalEntered ? 'Shortfall' : 'Change Due'}
+                    </div>
+                    <div
+                      className={`text-sm font-bold tabular-nums ${
+                        isCashBelowTotalEntered ? 'text-red-600' : 'text-[#1E7E34]'
+                      }`}
+                    >
+                      {isCashBelowTotalEntered
+                        ? `-₱${formatPrice(cashShortfall)}`
+                        : `₱${formatPrice(computedChange)}`}
                     </div>
                   </div>
                 </div>
@@ -1209,7 +1281,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                 </span>
                 {promoCode && (
                   <span className="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-full border border-emerald-300">
-                    Active: {promoCode} (-₱{discount})
+                    Active: {promoCode} (-₱{formatPrice(discount)})
                   </span>
                 )}
               </div>
@@ -1369,7 +1441,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                       <span>🎉 8/8 Stamps Reached! Reward Unlocked!</span>
                     </div>
                     <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                      Worth ₱{freeDrinkValue}
+                      Worth ₱{formatPrice(freeDrinkValue)}
                     </span>
                   </div>
 
@@ -1389,7 +1461,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                     {isFreeDrinkClaimed ? (
                       <>
                         <CheckCircle2 className="w-4 h-4 text-white" />
-                        <span>✓ 1 Free Drink Claimed (-₱{freeDrinkValue}) • Tap to Remove</span>
+                        <span>✓ 1 Free Drink Claimed (-₱{formatPrice(freeDrinkValue)}) • Tap to Remove</span>
                       </>
                     ) : (
                       <>
@@ -1408,7 +1480,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                     className="w-full py-2 px-3 rounded-xl text-xs font-semibold text-[#8C5332] bg-[#FAF7F2] hover:bg-white border border-[#D8C7B6] transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <Sparkles className="w-3.5 h-3.5 text-amber-600" />
-                    <span>{isFreeDrinkClaimed ? '✨ Choose / Swap Different Free Beverage (₱0)' : '✨ Pick Free Beverage from Menu (₱0)'}</span>
+                    <span>{isFreeDrinkClaimed ? '✨ Choose / Swap Different Free Beverage (₱0.00)' : '✨ Pick Free Beverage from Menu (₱0.00)'}</span>
                   </button>
                 </div>
               ) : (
@@ -1467,7 +1539,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                       </span>
                     </div>
                   </div>
-                  <span className="font-bold text-[#8C5332] shrink-0 tabular-nums">₱{item.totalPrice}</span>
+                  <span className="font-bold text-[#8C5332] shrink-0 tabular-nums">₱{formatPrice(item.totalPrice)}</span>
                 </div>
               ))}
             </div>
@@ -1475,7 +1547,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
             <div className="mt-3 border-t border-[#DECDBE] pt-2 space-y-1 text-xs">
               <div className="flex justify-between text-[#7C6656]">
                 <span>Subtotal</span>
-                <span className="tabular-nums">₱{subtotal}</span>
+                <span className="tabular-nums">₱{formatPrice(subtotal)}</span>
               </div>
               {orderType === 'delivery' && (
                 <div className="flex justify-between text-[#8C5332] font-semibold">
@@ -1483,13 +1555,13 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                     <Bike className="w-3.5 h-3.5" />
                     <span>Doorstep Delivery Fee</span>
                   </span>
-                  <span className="tabular-nums">₱{deliveryFee}</span>
+                  <span className="tabular-nums">₱{formatPrice(deliveryFee)}</span>
                 </div>
               )}
               {discount > 0 && (
                 <div className="flex justify-between text-emerald-700 font-semibold">
                   <span>Voucher Discount ({promoCode})</span>
-                  <span className="tabular-nums">-₱{discount}</span>
+                  <span className="tabular-nums">-₱{formatPrice(discount)}</span>
                 </div>
               )}
               {loyaltyDiscount > 0 && (
@@ -1498,15 +1570,21 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                     <Gift className="w-3.5 h-3.5 text-amber-600" />
                     <span>8 Stamps Reward: 1 Free Drink</span>
                   </span>
-                  <span className="tabular-nums">-₱{loyaltyDiscount}</span>
+                  <span className="tabular-nums">-₱{formatPrice(loyaltyDiscount)}</span>
                 </div>
               )}
               <div className="flex justify-between text-sm font-bold text-[#2C1810] pt-1.5 border-t border-[#DECDBE]">
                 <span>Total Amount Due</span>
-                <span className="text-[#8C5332] text-base tabular-nums">₱{total}</span>
+                <span className="text-[#8C5332] text-base tabular-nums">₱{formatPrice(total)}</span>
               </div>
             </div>
           </div>
+
+          {errorMessage && (
+            <div className="rounded-xl bg-red-100 border border-red-300 p-3 text-xs font-semibold text-red-800">
+              {errorMessage}
+            </div>
+          )}
 
           {/* Action Buttons */}
           <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 sm:gap-3 pt-1">
@@ -1524,7 +1602,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
               className="flex-1 min-w-[200px] min-h-[44px] rounded-full bg-[#3D2517] hover:bg-[#2C1810] disabled:bg-gray-400 disabled:cursor-not-allowed active:scale-[0.99] py-3 px-4 text-sm sm:text-base font-bold text-[#FAF7F2] shadow-xl transition-all flex items-center justify-center gap-2 cursor-pointer"
             >
               <span>{storeSettings.isStoreOpen ? 'Confirm & Place Order' : 'Store Currently Closed'}</span>
-              {storeSettings.isStoreOpen && <span className="text-amber-200 tabular-nums">• ₱{total}</span>}
+              {storeSettings.isStoreOpen && <span className="text-amber-200 tabular-nums">• ₱{formatPrice(total)}</span>}
             </button>
           </div>
         </form>

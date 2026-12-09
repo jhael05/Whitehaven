@@ -17,6 +17,7 @@ import {
 } from '../firebase';
 import { useAuth } from './AuthContext';
 import { useStore } from './StoreContext';
+import { formatPrice } from '../utils/formatPrice';
 import {
   MenuItem,
   Customization,
@@ -596,7 +597,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (items.length === 0) {
       return {
         success: false,
-        message: 'Your cart is empty. Pick your complimentary handcrafted drink from the menu for ₱0!',
+        message: 'Your cart is empty. Pick your complimentary handcrafted drink from the menu for ₱0.00!',
       };
     }
     setIsFreeDrinkClaimed(true);
@@ -612,7 +613,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
     return {
       success: true,
-      message: `1 Free Handcrafted Drink Claimed! ₱${freeDrinkValue} deducted from your order.`,
+      message: `1 Free Handcrafted Drink Claimed! ₱${formatPrice(freeDrinkValue)} deducted from your order.`,
     };
   };
 

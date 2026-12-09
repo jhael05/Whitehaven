@@ -20,6 +20,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { useStore } from '../context/StoreContext';
 import { useCart, getStatusNotificationCopy } from '../context/CartContext';
+import { formatPrice, formatPesoText } from '../utils/formatPrice';
 import {
   Order,
   OrderStatus,
@@ -1243,7 +1244,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     Total Revenue
                   </span>
                   <div className="text-2xl sm:text-3xl font-bold text-[#2C1810] tabular-nums">
-                    ₱{analytics.totalRevenue.toLocaleString()}
+                    ₱{formatPrice(analytics.totalRevenue)}
                   </div>
                   <p className="text-xs text-[#6F4E37] tabular-nums">
                     Across {analytics.totalOrders} tracked orders
@@ -1267,7 +1268,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     Average Order Value
                   </span>
                   <div className="text-2xl sm:text-3xl font-bold text-[#2C1810] tabular-nums">
-                    ₱{analytics.avgOrderValue.toLocaleString()}
+                    ₱{formatPrice(analytics.avgOrderValue)}
                   </div>
                   <p className="text-xs text-[#6F4E37] tabular-nums">
                     Menu items listed: {menuItems.length}
@@ -1383,7 +1384,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                                 {idx + 1}. {item.name}
                               </span>
                               <span className="text-[#5D4037] font-bold tabular-nums shrink-0">
-                                {item.qty} sold · ₱{item.revenue.toLocaleString()}
+                                {item.qty} sold · ₱{formatPrice(item.revenue)}
                               </span>
                             </div>
                             <svg className="w-full h-2.5 rounded-full bg-[#EFE7DD] overflow-hidden" viewBox="0 0 100 10" preserveAspectRatio="none">
@@ -1456,7 +1457,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                                   : ord.orderType}
                               </td>
                               <td className="px-5 py-3 text-right font-bold tabular-nums text-[#8C5332]">
-                                ₱{ord.total}
+                                ₱{formatPrice(ord.total)}
                               </td>
                               <td className="px-5 py-3">
                                 <span
@@ -1642,7 +1643,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
                               <td className="px-4 py-3.5 text-right whitespace-nowrap">
                                 <span className="font-bold text-[#8C5332] tabular-nums block">
-                                  ₱{ord.total}
+                                  ₱{formatPrice(ord.total)}
                                 </span>
                                 <span className="text-[10px] uppercase text-[#7C6656] font-semibold">
                                   {ord.paymentMethod}
@@ -1798,7 +1799,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                               {item.category}
                             </td>
                             <td className="px-4 py-3 text-right font-bold tabular-nums text-[#8C5332] whitespace-nowrap">
-                              ₱{item.price}
+                              ₱{formatPrice(item.price)}
                             </td>
                             <td className="px-4 py-3 whitespace-nowrap">
                               <button
@@ -1932,7 +1933,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                                   {stats.count} orders
                                 </span>
                                 <span className="text-[11px] text-[#8C5332] font-semibold">
-                                  ₱{stats.spend.toLocaleString()}
+                                  ₱{formatPrice(stats.spend)}
                                 </span>
                               </td>
                               <td className="px-4 py-3.5">
@@ -2547,8 +2548,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     {selectedOrderDetail.paymentMethod}
                     {selectedOrderDetail.paymentDetails?.gcashReference &&
                       ` (Ref: ${selectedOrderDetail.paymentDetails.gcashReference})`}
-                    {selectedOrderDetail.paymentDetails?.cashTendered
-                      ? ` (Tendered ₱${selectedOrderDetail.paymentDetails.cashTendered})`
+                    {selectedOrderDetail.paymentDetails?.cashTendered !== undefined &&
+                      selectedOrderDetail.paymentDetails?.cashTendered > 0
+                      ? ` (Tendered ₱${formatPrice(selectedOrderDetail.paymentDetails.cashTendered)})`
                       : ''}
                   </span>
                 </div>
@@ -2569,17 +2571,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         {ci.quantity}× {ci.menuItem.name}
                       </span>
                       <span className="text-[11px] text-[#7C6656] block">
-                        {ci.customization.temperature} · {ci.customization.size} · Sugar{' '}
-                        {ci.customization.sweetness} · {ci.customization.milkType}
+                        {ci.customization.temperature} · {formatPesoText(ci.customization.size)} · Sugar{' '}
+                        {ci.customization.sweetness} · {formatPesoText(ci.customization.milkType)}
                       </span>
                       {ci.customization.addOns.length > 0 && (
                         <span className="text-[11px] text-[#8C5332] block">
-                          Add-ons: {ci.customization.addOns.join(', ')}
+                          Add-ons: {formatPesoText(ci.customization.addOns.join(', '))}
                         </span>
                       )}
                     </div>
                     <span className="font-bold tabular-nums text-[#8C5332] shrink-0">
-                      ₱{ci.totalPrice}
+                      ₱{formatPrice(ci.totalPrice)}
                     </span>
                   </div>
                 ))}
@@ -2589,29 +2591,29 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <div className="rounded-xl border border-[#DECDBE] bg-[#EFE7DD]/60 p-3.5 space-y-1">
                 <div className="flex justify-between text-[#5D4037]">
                   <span>Subtotal</span>
-                  <span className="tabular-nums">₱{selectedOrderDetail.subtotal}</span>
+                  <span className="tabular-nums">₱{formatPrice(selectedOrderDetail.subtotal)}</span>
                 </div>
                 {(selectedOrderDetail.deliveryFee || 0) > 0 && (
                   <div className="flex justify-between text-[#5D4037]">
                     <span>Delivery Fee</span>
-                    <span className="tabular-nums">₱{selectedOrderDetail.deliveryFee}</span>
+                    <span className="tabular-nums">₱{formatPrice(selectedOrderDetail.deliveryFee)}</span>
                   </div>
                 )}
                 {selectedOrderDetail.discount > 0 && (
                   <div className="flex justify-between text-emerald-700">
                     <span>Promo Discount</span>
-                    <span className="tabular-nums">-₱{selectedOrderDetail.discount}</span>
+                    <span className="tabular-nums">-₱{formatPrice(selectedOrderDetail.discount)}</span>
                   </div>
                 )}
                 {(selectedOrderDetail.loyaltyDiscount || 0) > 0 && (
                   <div className="flex justify-between text-[#8C5332]">
                     <span>Loyalty Free Drink</span>
-                    <span className="tabular-nums">-₱{selectedOrderDetail.loyaltyDiscount}</span>
+                    <span className="tabular-nums">-₱{formatPrice(selectedOrderDetail.loyaltyDiscount)}</span>
                   </div>
                 )}
                 <div className="flex justify-between font-bold text-sm text-[#2C1810] pt-1.5 border-t border-[#DECDBE]">
                   <span>Total Paid / Due</span>
-                  <span className="tabular-nums text-[#8C5332]">₱{selectedOrderDetail.total}</span>
+                  <span className="tabular-nums text-[#8C5332]">₱{formatPrice(selectedOrderDetail.total)}</span>
                 </div>
               </div>
             </div>

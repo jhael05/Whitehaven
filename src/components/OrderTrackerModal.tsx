@@ -1,5 +1,6 @@
 import React from 'react';
 import { Order } from '../types/cafe';
+import { formatPrice } from '../utils/formatPrice';
 import { X, CheckCircle2, Clock, Coffee, Printer, Store, ShoppingBag, Award, Gift, Check, Bike, MapPin } from 'lucide-react';
 
 interface OrderTrackerModalProps {
@@ -343,7 +344,7 @@ export const OrderTrackerModal: React.FC<OrderTrackerModalProps> = ({
                       <h4 className="font-serif-cafe font-bold text-sm sm:text-base text-[#2C1810]">
                         {item.menuItem.name}
                       </h4>
-                      <span className="text-sm font-black text-[#8C5332] shrink-0">₱{item.totalPrice}</span>
+                      <span className="text-sm font-black text-[#8C5332] shrink-0 tabular-nums">₱{formatPrice(item.totalPrice)}</span>
                     </div>
 
                     {/* Customization Chips */}
@@ -378,7 +379,7 @@ export const OrderTrackerModal: React.FC<OrderTrackerModalProps> = ({
             <div className="mt-3 border-t border-[#DECDBE] pt-2 space-y-1 text-xs">
               <div className="flex justify-between text-[#7C6656]">
                 <span>Subtotal</span>
-                <span>₱{order.subtotal}</span>
+                <span className="tabular-nums">₱{formatPrice(order.subtotal)}</span>
               </div>
               {order.orderType === 'delivery' && (
                 <div className="flex justify-between text-[#8C5332] font-semibold">
@@ -386,13 +387,13 @@ export const OrderTrackerModal: React.FC<OrderTrackerModalProps> = ({
                     <Bike className="w-3.5 h-3.5" />
                     <span>Doorstep Delivery Fee</span>
                   </span>
-                  <span>₱{order.deliveryFee ?? 49}</span>
+                  <span className="tabular-nums">₱{formatPrice(order.deliveryFee ?? 49)}</span>
                 </div>
               )}
               {order.discount > 0 && (
                 <div className="flex justify-between text-emerald-700 font-semibold">
                   <span>Voucher Discount</span>
-                  <span>-₱{order.discount}</span>
+                  <span className="tabular-nums">-₱{formatPrice(order.discount)}</span>
                 </div>
               )}
               {order.loyaltyDiscount && order.loyaltyDiscount > 0 ? (
@@ -401,12 +402,12 @@ export const OrderTrackerModal: React.FC<OrderTrackerModalProps> = ({
                     <Gift className="w-3.5 h-3.5 text-amber-600" />
                     <span>8 Stamps Reward: 1 Free Drink</span>
                   </span>
-                  <span>-₱{order.loyaltyDiscount}</span>
+                  <span className="tabular-nums">-₱{formatPrice(order.loyaltyDiscount)}</span>
                 </div>
               ) : null}
               <div className="flex justify-between text-sm font-bold text-[#2C1810] pt-1 border-t border-[#DECDBE]">
                 <span>Total Paid</span>
-                <span className="text-[#8C5332] text-base tabular-nums">₱{order.total}</span>
+                <span className="text-[#8C5332] text-base tabular-nums">₱{formatPrice(order.total)}</span>
               </div>
             </div>
           </div>

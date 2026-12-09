@@ -28,6 +28,7 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 
 import { MenuItem, Order } from './types/cafe';
 import { CAFE_INFO } from './data/menuData';
+import { formatPrice } from './utils/formatPrice';
 import { ShoppingBag, ArrowRight, Lock, X, Bell, CheckCircle2, Award, Coffee } from 'lucide-react';
 
 const SOCIALS_STORAGE_KEY = 'white_haven_social_links';
@@ -366,7 +367,7 @@ const MainAppContent: React.FC = () => {
               </div>
               <div className="text-left min-w-0">
                 <div className="text-[11px] sm:text-xs font-bold leading-tight truncate">Your Order</div>
-                <div className="text-[11px] sm:text-xs text-amber-200 font-bold tabular-nums">Total: ₱{total}</div>
+                <div className="text-[11px] sm:text-xs text-amber-200 font-bold tabular-nums">Total: ₱{formatPrice(total)}</div>
               </div>
             </div>
 

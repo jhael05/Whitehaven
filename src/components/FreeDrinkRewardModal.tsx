@@ -3,6 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { useStore } from '../context/StoreContext';
 import { MenuItem, Customization, Category } from '../types/cafe';
+import { formatPrice } from '../utils/formatPrice';
 import confetti from 'canvas-confetti';
 import {
   Gift,
@@ -118,7 +119,7 @@ export const FreeDrinkRewardModal: React.FC<FreeDrinkRewardModalProps> = ({
     };
 
     addFreeRewardDrinkToCart(customizingItem, customization);
-    setClaimedToast(`🎉 Free ${customizingItem.name} added to your cart for ₱0!`);
+    setClaimedToast(`🎉 Free ${customizingItem.name} added to your cart for ₱0.00!`);
 
     setTimeout(() => {
       setCustomizingItem(null);
@@ -220,11 +221,11 @@ export const FreeDrinkRewardModal: React.FC<FreeDrinkRewardModalProps> = ({
                     {customizingItem.description}
                   </p>
                   <div className="mt-2 flex items-center justify-center sm:justify-start gap-2">
-                    <span className="text-xs text-gray-500 line-through">
-                      ₱{customizingItem.price}
+                    <span className="text-xs text-gray-500 line-through tabular-nums">
+                      ₱{formatPrice(customizingItem.price)}
                     </span>
                     <span className="text-sm font-black text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-lg border border-emerald-200">
-                      ₱0 (FREE)
+                      ₱0.00 (FREE)
                     </span>
                   </div>
                 </div>
@@ -419,7 +420,7 @@ export const FreeDrinkRewardModal: React.FC<FreeDrinkRewardModalProps> = ({
                         You have drink(s) in your cart!
                       </h4>
                       <p className="text-[11px] text-[#6F4E37]">
-                        Deduct 100% off your highest drink (save ₱{freeDrinkValue}) right away!
+                        Deduct 100% off your highest drink (save ₱{formatPrice(freeDrinkValue)}) right away!
                       </p>
                     </div>
                   </div>
@@ -430,7 +431,7 @@ export const FreeDrinkRewardModal: React.FC<FreeDrinkRewardModalProps> = ({
                     className="w-full sm:w-auto px-4 py-2 rounded-xl bg-[#8C5332] hover:bg-[#6F3E22] text-amber-100 font-bold text-xs shadow-md transition cursor-pointer shrink-0 active:scale-95 flex items-center justify-center gap-1.5"
                   >
                     <Check className="w-3.5 h-3.5" />
-                    <span>Apply Free Discount (-₱{freeDrinkValue})</span>
+                    <span>Apply Free Discount (-₱{formatPrice(freeDrinkValue)})</span>
                   </button>
                 </div>
               )}
@@ -443,7 +444,7 @@ export const FreeDrinkRewardModal: React.FC<FreeDrinkRewardModalProps> = ({
                     <span>
                       {hasFreeDrinkInCart
                         ? 'Your Complimentary Free Drink is in your cart!'
-                        : `1 Free Drink discount (-₱${freeDrinkValue}) is active in your cart!`}
+                        : `1 Free Drink discount (-₱${formatPrice(freeDrinkValue)}) is active in your cart!`}
                     </span>
                   </div>
                   <button
@@ -464,7 +465,7 @@ export const FreeDrinkRewardModal: React.FC<FreeDrinkRewardModalProps> = ({
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
                   <div>
                     <h4 className="font-serif-cafe text-base font-bold text-[#2C1810]">
-                      Select Any Handcrafted Beverage (₱0 / 100% Free)
+                      Select Any Handcrafted Beverage (₱0.00 / 100% Free)
                     </h4>
                     <p className="text-xs text-[#7C6656]">
                       Choose from our premium espresso, non-coffee, signature slushies, or frappes:
@@ -544,11 +545,11 @@ export const FreeDrinkRewardModal: React.FC<FreeDrinkRewardModalProps> = ({
 
                     <div className="mt-3 pt-2.5 border-t border-[#F0E6DB] flex items-center justify-between">
                       <div>
-                        <span className="text-[10px] text-gray-400 line-through block leading-none">
-                          ₱{drink.price}
+                        <span className="text-[10px] text-gray-400 line-through block leading-none tabular-nums">
+                          ₱{formatPrice(drink.price)}
                         </span>
                         <span className="text-xs font-black text-emerald-700">
-                          ₱0 (8 Stamps)
+                          ₱0.00 (8 Stamps)
                         </span>
                       </div>
 

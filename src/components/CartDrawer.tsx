@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
+import { useStore } from '../context/StoreContext';
 import { AVAILABLE_VOUCHERS } from '../types/cafe';
+import { formatPrice } from '../utils/formatPrice';
 import {
   X,
   Trash2,
@@ -34,6 +36,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   onCancelOrder,
 }) => {
   const { user, isAuthenticated } = useAuth();
+  const { storeSettings } = useStore();
   const {
     items,
     updateQuantity,
@@ -159,7 +162,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             </div>
             {orderType === 'delivery' && (
               <p className="mt-1 text-[11px] text-[#8C5332] text-center font-medium">
-                🛵 Doorstep Delivery • ₱49 flat rate in Novaliches / QC
+                🛵 Doorstep Delivery • ₱{formatPrice(storeSettings.deliveryFee)} flat rate in Novaliches / QC
               </p>
             )}
           </div>
@@ -186,7 +189,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                       <span>8 Stamps Unlocked!</span>
                     </div>
                     <p className="text-[11px] text-[#6F4E37]">
-                      You have 8 stamps! Pick any handcrafted drink for ₱0 (100% Free).
+                      You have 8 stamps! Pick any handcrafted drink for ₱0.00 (100% Free).
                     </p>
                     <button
                       type="button"
@@ -197,7 +200,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                       className="w-full py-2 px-3 rounded-xl bg-[#8C5332] hover:bg-[#6F3E22] active:scale-95 text-amber-100 hover:text-white text-xs font-bold shadow-md transition flex items-center justify-center gap-1.5 cursor-pointer"
                     >
                       <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-                      <span>Pick Free Drink Now (₱0)</span>
+                      <span>Pick Free Drink Now (₱0.00)</span>
                     </button>
                   </div>
                 ) : (
@@ -263,15 +266,15 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                               {item.isComplimentaryReward ? (
                                 <div>
                                   <span className="text-[10px] text-gray-400 line-through block leading-none">
-                                    ₱{item.menuItem.price}
+                                    ₱{formatPrice(item.menuItem.price)}
                                   </span>
                                   <span className="font-bold text-xs text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded">
-                                    ₱0 FREE
+                                    ₱0.00 FREE
                                   </span>
                                 </div>
                               ) : (
                                 <span className="font-bold text-sm sm:text-base text-[#8C5332]">
-                                  ₱{item.totalPrice}
+                                  ₱{formatPrice(item.totalPrice)}
                                 </span>
                               )}
                             </div>
@@ -365,7 +368,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                           <Award className="w-3.5 h-3.5 text-amber-600" />
                           8 of 8 Stamps Completed!
                         </span>
-                        <span className="text-emerald-700 font-bold">1 Free Drink (₱{freeDrinkValue})</span>
+                        <span className="text-emerald-700 font-bold">1 Free Drink (₱{formatPrice(freeDrinkValue)})</span>
                       </div>
                       <button
                         type="button"
@@ -379,7 +382,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                         {isFreeDrinkClaimed ? (
                           <>
                             <CheckCircle2 className="w-3.5 h-3.5 text-white" />
-                            <span>✓ Free Drink Claimed (-₱{freeDrinkValue}) • Tap to Remove</span>
+                            <span>✓ Free Drink Claimed (-₱{formatPrice(freeDrinkValue)}) • Tap to Remove</span>
                           </>
                         ) : (
                           <>
@@ -398,7 +401,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                         className="w-full py-1.5 px-3 rounded-xl text-xs font-semibold text-[#8C5332] bg-white hover:bg-amber-50 border border-amber-300 transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                       >
                         <Sparkles className="w-3.5 h-3.5 text-amber-600" />
-                        <span>{isFreeDrinkClaimed ? '✨ Swap / Choose Different Free Drink (₱0)' : '✨ Pick Free Beverage from Menu (₱0)'}</span>
+                        <span>{isFreeDrinkClaimed ? '✨ Swap / Choose Different Free Drink (₱0.00)' : '✨ Pick Free Beverage from Menu (₱0.00)'}</span>
                       </button>
                     </div>
                   ) : (
@@ -521,29 +524,29 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               <div className="space-y-1 text-xs">
                 <div className="flex justify-between text-[#7C6656]">
                   <span>Subtotal ({items.reduce((sum, item) => sum + item.quantity, 0)} items)</span>
-                  <span>₱{subtotal}</span>
+                  <span className="tabular-nums">₱{formatPrice(subtotal)}</span>
                 </div>
                 {orderType === 'delivery' && (
                   <div className="flex justify-between text-[#8C5332] font-semibold">
                     <span>🛵 Delivery Fee</span>
-                    <span>₱{deliveryFee}</span>
+                    <span className="tabular-nums">₱{formatPrice(deliveryFee)}</span>
                   </div>
                 )}
                 {discount > 0 && (
                   <div className="flex justify-between text-emerald-700 font-semibold">
                     <span>Voucher ({promoCode})</span>
-                    <span>-₱{discount}</span>
+                    <span className="tabular-nums">-₱{formatPrice(discount)}</span>
                   </div>
                 )}
                 {loyaltyDiscount > 0 && (
                   <div className="flex justify-between text-[#8C5332] font-bold bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
                     <span>🎁 8 Stamps Free Drink</span>
-                    <span>-₱{loyaltyDiscount}</span>
+                    <span className="tabular-nums">-₱{formatPrice(loyaltyDiscount)}</span>
                   </div>
                 )}
                 <div className="flex justify-between items-baseline pt-1.5 border-t border-[#DECDBE]">
                   <span className="font-bold text-sm text-[#2C1810]">Total</span>
-                  <span className="text-[#8C5332] text-xl font-black font-serif-cafe tabular-nums">₱{total}</span>
+                  <span className="text-[#8C5332] text-xl font-black font-serif-cafe tabular-nums">₱{formatPrice(total)}</span>
                 </div>
               </div>
 

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { MenuItem, Category } from '../types/cafe';
 import { useCart } from '../context/CartContext';
 import { useStore } from '../context/StoreContext';
+import { formatPrice } from '../utils/formatPrice';
 import {
   Search,
   Heart,
@@ -288,8 +289,8 @@ export const MenuSection: React.FC<MenuSectionProps> = ({ onSelectItem, onOpenOr
                                 {ci.customization?.temperature || 'Iced'} • {ci.customization?.size?.split(' ')[0] || '16oz'}
                               </span>
                             </div>
-                            <span className="text-[10px] font-bold text-[#8C5332]">
-                              ₱{ci.totalPrice}
+                            <span className="text-[10px] font-bold text-[#8C5332] tabular-nums">
+                              ₱{formatPrice(ci.totalPrice)}
                             </span>
                           </div>
                         ))}
@@ -303,7 +304,7 @@ export const MenuSection: React.FC<MenuSectionProps> = ({ onSelectItem, onOpenOr
                       className="mt-2 w-full rounded-xl bg-gradient-to-r from-[#8C5332] to-[#A0633F] hover:from-[#724125] hover:to-[#8C5332] text-white py-2 px-3 text-xs font-bold shadow-xs transition-all flex items-center justify-center gap-1.5 active:scale-95 cursor-pointer"
                     >
                       <Sparkles className="w-3.5 h-3.5 text-amber-200" />
-                      <span>1-Click Order Pair (₱{combo.totalPrice})</span>
+                      <span>1-Click Order Pair (₱{formatPrice(combo.totalPrice)})</span>
                     </button>
                   </div>
                 ))}
@@ -348,8 +349,8 @@ export const MenuSection: React.FC<MenuSectionProps> = ({ onSelectItem, onOpenOr
                             <Heart className="w-3.5 h-3.5 fill-rose-500" />
                           </button>
                         </div>
-                        <span className="text-xs font-black text-[#8C5332] block">
-                          ₱{usual.price}
+                        <span className="text-xs font-black text-[#8C5332] block tabular-nums">
+                          ₱{formatPrice(usual.price)}
                         </span>
                         <p className="text-[10px] text-[#7C6656] truncate mt-0.5">
                           {usual.customization?.temperature || 'Iced'} •{' '}
@@ -369,7 +370,7 @@ export const MenuSection: React.FC<MenuSectionProps> = ({ onSelectItem, onOpenOr
                       className="mt-2.5 w-full rounded-xl bg-gradient-to-r from-rose-600 to-[#8C5332] hover:from-rose-500 hover:to-[#6F3E22] text-white py-2 px-3 text-xs font-bold shadow-xs transition-all flex items-center justify-center gap-1.5 active:scale-95 cursor-pointer"
                     >
                       <Sparkles className="w-3.5 h-3.5 text-amber-200" />
-                      <span>1-Click Order (₱{usual.price})</span>
+                      <span>1-Click Order (₱{formatPrice(usual.price)})</span>
                     </button>
                   </div>
                 ))}
@@ -445,7 +446,7 @@ export const MenuSection: React.FC<MenuSectionProps> = ({ onSelectItem, onOpenOr
                     </div>
 
                     <span className="mt-1 font-sans text-base font-bold text-[#3D2517] tabular-nums">
-                      ₱{item.price}
+                      ₱{formatPrice(item.price)}
                     </span>
 
                     <p className="mt-2 text-xs text-[#4A2E1B] line-clamp-2">
@@ -544,8 +545,8 @@ export const MenuSection: React.FC<MenuSectionProps> = ({ onSelectItem, onOpenOr
                                 {ci.customization?.temperature || 'Iced'} • {ci.customization?.size?.split(' ')[0] || '16oz'}
                               </span>
                             </div>
-                            <span className="text-xs font-bold text-[#8C5332]">
-                              ₱{ci.totalPrice}
+                            <span className="text-xs font-bold text-[#8C5332] tabular-nums">
+                              ₱{formatPrice(ci.totalPrice)}
                             </span>
                           </div>
                         ))}
@@ -555,7 +556,7 @@ export const MenuSection: React.FC<MenuSectionProps> = ({ onSelectItem, onOpenOr
                     <div className="pt-2 border-t border-amber-100 flex items-center justify-between gap-2">
                       <div>
                         <span className="text-[11px] text-[#7C6656] block">Combo Total:</span>
-                        <span className="text-sm font-black text-[#8C5332]">₱{combo.totalPrice}</span>
+                        <span className="text-sm font-black text-[#8C5332] tabular-nums">₱{formatPrice(combo.totalPrice)}</span>
                       </div>
                       <button
                         type="button"
@@ -705,7 +706,7 @@ export const MenuSection: React.FC<MenuSectionProps> = ({ onSelectItem, onOpenOr
                         </button>
 
                         <span className="absolute bottom-3 right-3 rounded-full bg-black/65 backdrop-blur-md px-2.5 py-1 text-xs font-bold text-white shadow-md tabular-nums">
-                          ₱{item.price}
+                          ₱{formatPrice(item.price)}
                         </span>
                       </div>
 
@@ -736,7 +737,7 @@ export const MenuSection: React.FC<MenuSectionProps> = ({ onSelectItem, onOpenOr
                           className="w-full rounded-full bg-gradient-to-r from-rose-600 to-[#8C5332] hover:from-rose-500 hover:to-[#6F3E22] text-white py-2 px-3 text-xs font-bold transition-all duration-300 active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
                         >
                           <Sparkles className="w-3.5 h-3.5 text-amber-200" />
-                          <span>1-Click Order My Usual (₱{item.price})</span>
+                          <span>1-Click Order My Usual (₱{formatPrice(item.price)})</span>
                         </button>
                       )}
 

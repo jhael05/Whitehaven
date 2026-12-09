@@ -2,21 +2,18 @@ import React, { useState } from 'react';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { useStore } from '../context/StoreContext';
-import { AVAILABLE_VOUCHERS } from '../types/cafe';
 import { formatPrice } from '../utils/formatPrice';
 import {
   X,
   Trash2,
   Plus,
   Minus,
-  Tag,
   ArrowRight,
   ShoppingBag,
   Lock,
   Gift,
   Award,
   CheckCircle2,
-  Check,
   Sparkles,
 } from 'lucide-react';
 
@@ -43,11 +40,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     removeFromCart,
     clearCart,
     subtotal,
-    discount,
     total,
-    promoCode,
-    applyPromoCode,
-    removePromoCode,
     orderType,
     setOrderType,
     deliveryFee,
@@ -57,21 +50,9 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     loyaltyDiscount,
   } = useCart();
 
-  const [inputCode, setInputCode] = useState('');
-  const [promoMessage, setPromoMessage] = useState<{ success: boolean; text: string } | null>(null);
   const [stampNotice, setStampNotice] = useState<string | null>(null);
 
   if (!isOpen) return null;
-
-  const handleApplyPromo = (codeToApply?: string) => {
-    const target = (codeToApply || inputCode).trim();
-    if (!target) return;
-    const res = applyPromoCode(target);
-    setPromoMessage({ success: res.success, text: res.message });
-    if (res.success) {
-      setInputCode(target.toUpperCase());
-    }
-  };
 
   const handleClaimReward = () => {
     if (items.length === 0 && onOpenFreeDrinkPicker) {
@@ -86,8 +67,6 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
   const handleClearOrder = () => {
     clearCart();
-    setInputCode('');
-    setPromoMessage(null);
     setStampNotice(null);
     onClose();
     if (onCancelOrder) {
@@ -162,7 +141,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             </div>
             {orderType === 'delivery' && (
               <p className="mt-1 text-[11px] text-[#8C5332] text-center font-medium">
-                🛵 Doorstep Delivery • ₱{formatPrice(storeSettings.deliveryFee)} flat rate in Novaliches / QC
+                🛵 Doorstep Delivery • ₱{formatPrice(storeSettings.deliveryFee)} flat rate (Within Quezon City only)
               </p>
             )}
           </div>
@@ -312,26 +291,34 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                           )}
 
                           {/* Stepper & Remove */}
-                          <div className="mt-2.5 flex items-center justify-between">
-                            <div className="flex items-center rounded-lg border border-[#DECDBE] bg-[#FAF7F2] p-0.5">
-                              <button
-                                type="button"
-                                onClick={() => updateQuantity(item.cartItemId, Math.max(1, item.quantity - 1))}
-                                disabled={item.quantity <= 1}
-                                className="h-8 w-8 sm:h-7 sm:w-7 rounded flex items-center justify-center text-[#5D4037] hover:bg-white disabled:opacity-30 transition-colors cursor-pointer"
-                              >
-                                <Minus className="w-3.5 h-3.5" />
-                              </button>
-                              <span className="w-7 text-center text-xs font-bold text-[#2C1810] tabular-nums">
-                                {item.quantity}
-                              </span>
-                              <button
-                                type="button"
-                                onClick={() => updateQuantity(item.cartItemId, item.quantity + 1)}
-                                className="h-8 w-8 sm:h-7 sm:w-7 rounded flex items-center justify-center text-[#5D4037] hover:bg-white transition-colors cursor-pointer"
-                              >
-                                <Plus className="w-3.5 h-3.5" />
-                              </button>
+                          <div className="mt-2.5 flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-1.5">
+                              <div className="flex items-center rounded-lg border border-[#DECDBE] bg-[#FAF7F2] p-0.5">
+                                <button
+                                  type="button"
+                                  onClick={() => updateQuantity(item.cartItemId, Math.max(1, item.quantity - 1))}
+                                  disabled={item.quantity <= 1}
+                                  className="h-8 w-8 sm:h-7 sm:w-7 rounded flex items-center justify-center text-[#5D4037] hover:bg-white disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                                >
+                                  <Minus className="w-3.5 h-3.5" />
+                                </button>
+                                <span className="w-7 text-center text-xs font-bold text-[#2C1810] tabular-nums">
+                                  {item.quantity}
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => updateQuantity(item.cartItemId, Math.min(10, item.quantity + 1))}
+                                  disabled={item.quantity >= 10}
+                                  className="h-8 w-8 sm:h-7 sm:w-7 rounded flex items-center justify-center text-[#5D4037] hover:bg-white disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                                >
+                                  <Plus className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
+                              {item.quantity >= 10 && (
+                                <span className="text-[10px] font-bold text-[#8C5332] bg-amber-100 px-1.5 py-0.5 rounded">
+                                  Max 10
+                                </span>
+                              )}
                             </div>
 
                             <button
@@ -424,95 +411,6 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     </p>
                   )}
                 </div>
-
-                {/* Promo Code & Vouchers (In Scrollable Stream) */}
-                <div className="rounded-2xl bg-white p-3.5 border border-[#DECDBE] space-y-2.5 shadow-2xs">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-1.5 text-xs font-bold text-[#3D2517]">
-                      <Tag className="w-3.5 h-3.5 text-[#8C5332]" />
-                      <span>Promo Code & Vouchers</span>
-                    </div>
-                    {promoCode && (
-                      <span className="text-[10px] font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-md">
-                        Code Active
-                      </span>
-                    )}
-                  </div>
-
-                  <form
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      handleApplyPromo();
-                    }}
-                    className="flex flex-wrap sm:flex-nowrap gap-2"
-                  >
-                    <div className="relative min-w-0 flex-1">
-                      <Tag className="absolute left-3 top-3 w-3.5 h-3.5 text-[#8C5332]" />
-                      <input
-                        type="text"
-                        placeholder="Promo code (e.g. WHITEHAVEN10)"
-                        value={inputCode}
-                        onChange={(e) => setInputCode(e.target.value)}
-                        className="w-full min-h-[40px] rounded-xl border border-[#D8C7B6] bg-[#FAF7F2] pl-8 pr-3 py-2 text-xs uppercase font-medium text-[#2C1810] focus:outline-none focus:ring-1 focus:ring-[#8C5332]"
-                      />
-                    </div>
-                    <button
-                      type="submit"
-                      className="min-h-[40px] rounded-xl bg-[#5D4037] px-4 py-2 text-xs font-bold text-white hover:bg-[#3D2517] transition-colors cursor-pointer shrink-0"
-                    >
-                      Apply
-                    </button>
-                  </form>
-
-                  {promoMessage && (
-                    <p
-                      className={`text-xs font-medium ${
-                        promoMessage.success ? 'text-emerald-700' : 'text-red-700'
-                      }`}
-                    >
-                      {promoMessage.text}
-                    </p>
-                  )}
-
-                  {promoCode && (
-                    <div className="flex items-center justify-between rounded-lg bg-emerald-100/80 px-2.5 py-1 text-xs text-emerald-800">
-                      <span>Applied: <strong>{promoCode}</strong></span>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          removePromoCode();
-                          setInputCode('');
-                        }}
-                        className="text-emerald-900 font-bold hover:underline cursor-pointer"
-                      >
-                        Remove
-                      </button>
-                    </div>
-                  )}
-
-                  {/* Available Voucher Chips */}
-                  <div>
-                    <span className="block text-[10px] font-bold uppercase tracking-wider text-[#7C6656] mb-1">
-                      Tap to apply voucher:
-                    </span>
-                    <div className="flex flex-wrap gap-1.5">
-                      {AVAILABLE_VOUCHERS.map((v) => (
-                        <button
-                          key={v.code}
-                          type="button"
-                          onClick={() => handleApplyPromo(v.code)}
-                          className={`text-[10px] px-2.5 py-1 rounded-lg border font-mono transition-all cursor-pointer ${
-                            promoCode === v.code
-                              ? 'bg-emerald-100 border-emerald-400 text-emerald-900 font-bold'
-                              : 'bg-[#FAF7F2] border-[#D8C7B6] text-[#8C5332] hover:bg-white'
-                          }`}
-                        >
-                          {v.code} ({v.discountDisplay})
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
               </>
             )}
           </div>
@@ -530,12 +428,6 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   <div className="flex justify-between text-[#8C5332] font-semibold">
                     <span>🛵 Delivery Fee</span>
                     <span className="tabular-nums">₱{formatPrice(deliveryFee)}</span>
-                  </div>
-                )}
-                {discount > 0 && (
-                  <div className="flex justify-between text-emerald-700 font-semibold">
-                    <span>Voucher ({promoCode})</span>
-                    <span className="tabular-nums">-₱{formatPrice(discount)}</span>
                   </div>
                 )}
                 {loyaltyDiscount > 0 && (

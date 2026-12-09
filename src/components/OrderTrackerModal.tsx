@@ -390,12 +390,6 @@ export const OrderTrackerModal: React.FC<OrderTrackerModalProps> = ({
                   <span className="tabular-nums">₱{formatPrice(order.deliveryFee ?? 49)}</span>
                 </div>
               )}
-              {order.discount > 0 && (
-                <div className="flex justify-between text-emerald-700 font-semibold">
-                  <span>Voucher Discount</span>
-                  <span className="tabular-nums">-₱{formatPrice(order.discount)}</span>
-                </div>
-              )}
               {order.loyaltyDiscount && order.loyaltyDiscount > 0 ? (
                 <div className="flex justify-between text-[#8C5332] font-bold bg-amber-50 px-2 py-1 rounded border border-amber-200">
                   <span className="flex items-center gap-1">

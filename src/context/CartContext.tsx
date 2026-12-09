@@ -487,6 +487,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const addToCart = (menuItem: MenuItem, customization: Customization, quantity = 1) => {
+    const clampedQty = Math.max(1, Math.min(10, quantity));
     const unitPrice = calculateItemUnitPrice(menuItem.price, customization);
     const cartItemId = `${menuItem.id}-${customization.size}-${customization.temperature}-${customization.sweetness}-${customization.milkType}-${[...customization.addOns].sort().join(',')}`;
 
@@ -494,7 +495,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const existingIndex = prevItems.findIndex((i) => i.cartItemId === cartItemId);
       if (existingIndex > -1) {
         const next = [...prevItems];
-        const newQty = next[existingIndex].quantity + quantity;
+        const newQty = Math.min(10, next[existingIndex].quantity + clampedQty);
         next[existingIndex] = {
           ...next[existingIndex],
           quantity: newQty,
@@ -507,10 +508,10 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         {
           cartItemId,
           menuItem,
-          quantity,
+          quantity: clampedQty,
           customization,
           unitPrice,
-          totalPrice: quantity * unitPrice,
+          totalPrice: clampedQty * unitPrice,
         },
       ];
     });
@@ -531,10 +532,15 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       removeFromCart(cartItemId);
       return;
     }
+    const clampedQty = Math.min(10, qty);
     setItems((prev) =>
       prev.map((item) =>
         item.cartItemId === cartItemId
-          ? { ...item, quantity: qty, totalPrice: item.isComplimentaryReward ? 0 : qty * item.unitPrice }
+          ? {
+              ...item,
+              quantity: clampedQty,
+              totalPrice: item.isComplimentaryReward ? 0 : clampedQty * item.unitPrice,
+            }
           : item
       )
     );
@@ -596,7 +602,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const deliveryFee = orderType === 'delivery' ? storeSettings.deliveryFee : 0;
   const subtotal = items.reduce((acc, curr) => acc + curr.totalPrice, 0);
-  const discount = Math.round((subtotal * discountPercent) / 100);
+  const discount = discountPercent > 0 ? 0 : 0;
 
   const eligibleDrinks = items.filter(
     (i) =>
@@ -655,22 +661,10 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     };
   };
 
-  const applyPromoCode = (code: string) => {
-    const clean = code.trim().toUpperCase();
-    const activePromo = storeSettings.promoCode.trim().toUpperCase();
-    if (storeSettings.isPromoActive && (clean === activePromo || clean === 'WHITEHAVEN10' || clean === 'HAVEN10')) {
-      const pct = clean === activePromo ? storeSettings.promoDiscountPercent : 10;
-      setPromoCode(clean);
-      setDiscountPercent(pct);
-      return { success: true, message: `${pct}% promo discount (${clean}) applied!` };
-    }
-    if (!storeSettings.isPromoActive) {
-      return { success: false, message: 'Promotions are currently paused by store management.' };
-    }
-    return {
-      success: false,
-      message: `Invalid promo code. Use active code "${activePromo}".`,
-    };
+  const applyPromoCode = (_code: string) => {
+    setPromoCode('');
+    setDiscountPercent(0);
+    return { success: false, message: 'Promo discounts are currently unavailable.' };
   };
 
   const removePromoCode = () => {

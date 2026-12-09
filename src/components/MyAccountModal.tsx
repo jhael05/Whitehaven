@@ -72,7 +72,7 @@ export const MyAccountModal: React.FC<MyAccountModalProps> = ({
   const [houseNumber, setHouseNumber] = useState(user?.defaultAddress?.houseNumber || '');
   const [street, setStreet] = useState(user?.defaultAddress?.street || '');
   const [barangay, setBarangay] = useState(user?.defaultAddress?.barangay || 'Gulod');
-  const [city, setCity] = useState(user?.defaultAddress?.city || 'Quezon City');
+  const [city, setCity] = useState('Quezon City');
   const [landmark, setLandmark] = useState(user?.defaultAddress?.landmark || '');
   const [riderNotes, setRiderNotes] = useState(user?.defaultAddress?.riderNotes || '');
   const [isSavingAddress, setIsSavingAddress] = useState(false);
@@ -95,7 +95,7 @@ export const MyAccountModal: React.FC<MyAccountModalProps> = ({
         setHouseNumber(user.defaultAddress.houseNumber);
         setStreet(user.defaultAddress.street);
         setBarangay(user.defaultAddress.barangay);
-        setCity(user.defaultAddress.city);
+        setCity('Quezon City');
         setLandmark(user.defaultAddress.landmark || '');
         setRiderNotes(user.defaultAddress.riderNotes || '');
       }
@@ -174,7 +174,7 @@ export const MyAccountModal: React.FC<MyAccountModalProps> = ({
       houseNumber: houseNumber.trim(),
       street: street.trim(),
       barangay: barangay.trim(),
-      city: city.trim(),
+      city: 'Quezon City',
       landmark: landmark.trim() || undefined,
       riderNotes: riderNotes.trim() || undefined,
     };
@@ -1079,13 +1079,13 @@ export const MyAccountModal: React.FC<MyAccountModalProps> = ({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-xs font-bold text-[#4A2E1B] mb-1.5">
-                      Barangay
+                      Barangay (Quezon City)
                     </label>
                     <input
                       type="text"
                       value={barangay}
                       onChange={(e) => setBarangay(e.target.value)}
-                      placeholder="e.g. Gulod, San Bartolome, Novaliches"
+                      placeholder="e.g. Gulod, San Bartolome, Novaliches Proper"
                       className="w-full px-3.5 py-2.5 rounded-xl border border-[#DECDBE] bg-white text-sm text-[#2C1810] focus:outline-none focus:ring-2 focus:ring-[#8C5332]"
                       required
                     />
@@ -1095,14 +1095,17 @@ export const MyAccountModal: React.FC<MyAccountModalProps> = ({
                     <label className="block text-xs font-bold text-[#4A2E1B] mb-1.5">
                       City / Municipality
                     </label>
-                    <input
-                      type="text"
+                    <select
                       value={city}
-                      onChange={(e) => setCity(e.target.value)}
-                      placeholder="e.g. Quezon City, Caloocan"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#DECDBE] bg-white text-sm text-[#2C1810] focus:outline-none focus:ring-2 focus:ring-[#8C5332]"
+                      onChange={() => setCity('Quezon City')}
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#DECDBE] bg-[#F5ECE2] text-sm font-semibold text-[#2C1810] focus:outline-none focus:ring-2 focus:ring-[#8C5332]"
                       required
-                    />
+                    >
+                      <option value="Quezon City">Quezon City (Within QC Only)</option>
+                    </select>
+                    <p className="text-[11px] text-[#8C5332] mt-1 font-medium">
+                      Delivery is available within Quezon City only.
+                    </p>
                   </div>
                 </div>
 

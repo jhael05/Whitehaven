@@ -177,7 +177,7 @@ const TAB_TITLES: Record<AdminTab, { title: string; subtitle: string }> = {
   },
   settings: {
     title: 'Store Operations, Team & Audit Trail',
-    subtitle: 'Configure operating status, delivery fees, promotions, staff roles, and logs',
+    subtitle: 'Configure operating status, delivery fees, staff roles, and logs',
   },
 };
 
@@ -2072,10 +2072,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 >
                   <div className="border-b border-[#DECDBE] pb-3">
                     <h2 className="font-serif-cafe text-lg font-bold text-[#2C1810]">
-                      Store Operations & Promo Controls
+                      Store Operations & Delivery Controls
                     </h2>
                     <p className="text-xs text-[#7C6656]">
-                      Changes sync live to customer storefront banners, delivery checkout, and promo validation.
+                      Changes sync live to customer storefront banners and Quezon City delivery checkout.
                     </p>
                   </div>
 
@@ -2119,10 +2119,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     />
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
                     <div>
                       <label className="block text-xs font-semibold text-[#4A2E1B] mb-1">
-                        Delivery Fee (₱)
+                        Delivery Fee (₱) — Quezon City Only
                       </label>
                       <input
                         type="number"
@@ -2138,58 +2138,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         className="w-full rounded-xl border border-[#DECDBE] bg-white px-3 py-2 text-xs font-bold tabular-nums text-[#2C1810]"
                       />
                     </div>
-                    <div>
-                      <label className="block text-xs font-semibold text-[#4A2E1B] mb-1">
-                        Active Promo Code
-                      </label>
-                      <input
-                        type="text"
-                        maxLength={32}
-                        value={draftSettings.promoCode}
-                        onChange={(e) =>
-                          setDraftSettings((prev) => ({
-                            ...prev,
-                            promoCode: e.target.value.toUpperCase(),
-                          }))
-                        }
-                        className="w-full rounded-xl border border-[#DECDBE] bg-white px-3 py-2 text-xs font-mono font-bold uppercase text-[#2C1810]"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-semibold text-[#4A2E1B] mb-1">
-                        Promo Discount (%)
-                      </label>
-                      <input
-                        type="number"
-                        min={0}
-                        max={90}
-                        value={draftSettings.promoDiscountPercent}
-                        onChange={(e) =>
-                          setDraftSettings((prev) => ({
-                            ...prev,
-                            promoDiscountPercent: Math.min(90, Math.max(0, Number(e.target.value) || 0)),
-                          }))
-                        }
-                        className="w-full rounded-xl border border-[#DECDBE] bg-white px-3 py-2 text-xs font-bold tabular-nums text-[#2C1810]"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setDraftSettings((prev) => ({ ...prev, isPromoActive: !prev.isPromoActive }))
-                      }
-                      className={`flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-xs font-semibold cursor-pointer ${
-                        draftSettings.isPromoActive
-                          ? 'border-emerald-300 bg-emerald-50 text-emerald-900'
-                          : 'border-[#DECDBE] bg-white text-[#7C6656]'
-                      }`}
-                    >
-                      <span>Storewide Promo Voucher</span>
-                      <span className="font-bold">{draftSettings.isPromoActive ? 'ON' : 'OFF'}</span>
-                    </button>
 
                     <button
                       type="button"
@@ -2597,12 +2545,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   <div className="flex justify-between text-[#5D4037]">
                     <span>Delivery Fee</span>
                     <span className="tabular-nums">₱{formatPrice(selectedOrderDetail.deliveryFee)}</span>
-                  </div>
-                )}
-                {selectedOrderDetail.discount > 0 && (
-                  <div className="flex justify-between text-emerald-700">
-                    <span>Promo Discount</span>
-                    <span className="tabular-nums">-₱{formatPrice(selectedOrderDetail.discount)}</span>
                   </div>
                 )}
                 {(selectedOrderDetail.loyaltyDiscount || 0) > 0 && (

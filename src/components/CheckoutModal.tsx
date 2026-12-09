@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { useStore } from '../context/StoreContext';
-import { OrderType, PaymentMethod, AVAILABLE_VOUCHERS, DeliveryDetails } from '../types/cafe';
+import { OrderType, PaymentMethod, DeliveryDetails } from '../types/cafe';
 import {
   X,
   Check,
@@ -19,9 +19,7 @@ import {
   Armchair,
   Award,
   QrCode,
-  Tag,
   Gift,
-  Ticket,
   CheckCircle2,
   Bike,
   MapPin,
@@ -84,7 +82,6 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   const {
     items,
     subtotal,
-    discount,
     total,
     orderType,
     setOrderType,
@@ -97,9 +94,6 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
     setDeliveryDetails: setContextDeliveryDetails,
     specialInstructions,
     setSpecialInstructions,
-    promoCode,
-    applyPromoCode,
-    removePromoCode,
     isFreeDrinkClaimed,
     toggleFreeDrinkClaim,
     freeDrinkValue,
@@ -127,9 +121,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
     contextDeliveryDetails?.barangay || user?.defaultAddress?.barangay || 'Novaliches Proper'
   );
   const [customBarangay, setCustomBarangay] = useState('');
-  const [city, setCity] = useState(
-    contextDeliveryDetails?.city || user?.defaultAddress?.city || 'Quezon City'
-  );
+  const [city, setCity] = useState('Quezon City');
   const [landmark, setLandmark] = useState(
     contextDeliveryDetails?.landmark || user?.defaultAddress?.landmark || ''
   );
@@ -137,23 +129,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
     contextDeliveryDetails?.riderNotes || user?.defaultAddress?.riderNotes || ''
   );
 
-  // Voucher states in Checkout
-  const [voucherInput, setVoucherInput] = useState(promoCode || '');
-  const [voucherMessage, setVoucherMessage] = useState<{ text: string; success: boolean } | null>(null);
   const [rewardNotice, setRewardNotice] = useState<string | null>(null);
-
-  const handleApplyVoucher = (codeToApply?: string) => {
-    const target = (codeToApply || voucherInput).trim();
-    if (!target) {
-      setVoucherMessage({ text: 'Please enter or select a promo code.', success: false });
-      return;
-    }
-    const res = applyPromoCode(target);
-    setVoucherMessage({ text: res.message, success: res.success });
-    if (res.success) {
-      setVoucherInput(target.toUpperCase());
-    }
-  };
 
   const handleClaimFreeDrink = () => {
     if (items.length === 0 && onOpenFreeDrinkPicker) {
@@ -217,8 +193,6 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
     setCity('Quezon City');
     setLandmark('');
     setRiderNotes('');
-    setVoucherInput('');
-    setVoucherMessage(null);
     setRewardNotice(null);
     setSeatAreaFilter('All');
     setSeatNotice(null);
@@ -248,7 +222,6 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
       setCardHolder(user.name);
     } else if (!isOpen) {
       setErrorMessage('');
-      setVoucherMessage(null);
       setRewardNotice(null);
       setShowPlaceOrderConfirm(false);
     }
@@ -435,6 +408,10 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
         setErrorMessage('Please specify your Barangay for delivery.');
         return;
       }
+      if (city !== 'Quezon City') {
+        setErrorMessage('Delivery is available within Quezon City only.');
+        return;
+      }
     }
 
     setErrorMessage('');
@@ -615,7 +592,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                         Delivery Address & Rider Details
                       </h3>
                       <p className="text-[11px] text-[#7C6656]">
-                        Delivering directly from White Haven Café Novaliches
+                        Delivering within Quezon City only (from White Haven Café Novaliches)
                       </p>
                     </div>
                   </div>
@@ -628,7 +605,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                             setHouseNumber(user.defaultAddress.houseNumber);
                             setStreet(user.defaultAddress.street);
                             setBarangay(user.defaultAddress.barangay);
-                            setCity(user.defaultAddress.city);
+                            setCity('Quezon City');
                             setLandmark(user.defaultAddress.landmark || '');
                             setRiderNotes(user.defaultAddress.riderNotes || '');
                           }
@@ -709,7 +686,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                         required
                         value={customBarangay}
                         onChange={(e) => setCustomBarangay(e.target.value)}
-                        placeholder="Type your Barangay name here..."
+                        placeholder="Type your Quezon City Barangay name..."
                         className="mt-2 w-full rounded-xl border border-amber-400 bg-amber-50/50 px-3 py-2 text-xs text-[#2C1810] focus:outline-none focus:ring-1 focus:ring-[#8C5332]"
                       />
                     )}
@@ -721,16 +698,14 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                     </label>
                     <select
                       value={city}
-                      onChange={(e) => setCity(e.target.value)}
-                      className="w-full rounded-xl border border-[#D0BFB0] bg-white px-3.5 py-2 text-xs text-[#2C1810] font-medium focus:outline-none focus:ring-1 focus:ring-[#8C5332]"
+                      onChange={() => setCity('Quezon City')}
+                      className="w-full rounded-xl border border-[#D0BFB0] bg-[#FAF7F2] px-3.5 py-2 text-xs text-[#2C1810] font-semibold focus:outline-none focus:ring-1 focus:ring-[#8C5332]"
                     >
-                      <option value="Quezon City">Quezon City</option>
-                      <option value="Caloocan (North)">Caloocan (North)</option>
-                      <option value="Caloocan (South)">Caloocan (South)</option>
-                      <option value="Valenzuela City">Valenzuela City</option>
-                      <option value="San Jose del Monte">San Jose del Monte</option>
-                      <option value="Manila">Manila</option>
+                      <option value="Quezon City">Quezon City (Within QC Only)</option>
                     </select>
+                    <p className="mt-1 text-[10px] font-medium text-[#8C5332]">
+                      Delivery coverage is strictly within Quezon City only.
+                    </p>
                   </div>
                 </div>
 
@@ -1276,123 +1251,16 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
             )}
           </div>
 
-          {/* 4. Vouchers & Loyalty Rewards */}
+          {/* 4. Loyalty Rewards */}
           <div className="space-y-4 rounded-2xl bg-[#F5ECE2] p-4 border border-[#DECDBE]">
             <div className="flex items-center justify-between">
               <label className="text-xs font-bold uppercase tracking-wider text-[#5D4037] flex items-center gap-1.5">
-                <Ticket className="w-4 h-4 text-[#8C5332]" />
-                <span>4. Vouchers & Loyalty Rewards</span>
+                <Gift className="w-4 h-4 text-[#8C5332]" />
+                <span>4. Loyalty Rewards</span>
               </label>
             </div>
 
-            {/* A. VOUCHER APPLICATION */}
-            <div className="rounded-xl bg-white p-3.5 border border-[#DECDBE] space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-[#3D2517] flex items-center gap-1.5">
-                  <Tag className="w-3.5 h-3.5 text-[#8C5332]" />
-                  <span>Apply Promo Voucher</span>
-                </span>
-                {promoCode && (
-                  <span className="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-full border border-emerald-300">
-                    Active: {promoCode} (-₱{formatPrice(discount)})
-                  </span>
-                )}
-              </div>
-
-              {/* Promo input field */}
-              <div className="flex flex-wrap sm:flex-nowrap gap-2">
-                <div className="relative min-w-0 flex-1">
-                  <input
-                    type="text"
-                    value={voucherInput}
-                    onChange={(e) => setVoucherInput(e.target.value.toUpperCase())}
-                    placeholder="Enter voucher code (e.g. WHITEHAVEN10)"
-                    className="w-full min-h-[40px] rounded-xl border border-[#DECDBE] bg-white px-3 py-2 text-xs uppercase font-semibold text-[#2C1810] focus:outline-none focus:ring-1 focus:ring-[#8C5332]"
-                  />
-                </div>
-                <button
-                  type="button"
-                  onClick={() => handleApplyVoucher()}
-                  className="min-h-[40px] rounded-xl bg-[#5D4037] hover:bg-[#3D2517] px-4 py-2 text-xs font-bold text-white transition-colors cursor-pointer shrink-0"
-                >
-                  Apply
-                </button>
-                {promoCode && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      removePromoCode();
-                      setVoucherInput('');
-                      setVoucherMessage({ text: 'Voucher removed.', success: true });
-                    }}
-                    className="min-h-[40px] rounded-xl bg-gray-100 hover:bg-gray-200 px-3 py-2 text-xs font-medium text-gray-700 transition-colors cursor-pointer shrink-0"
-                  >
-                    Remove
-                  </button>
-                )}
-              </div>
-
-              {voucherMessage && (
-                <p
-                  className={`text-[11px] font-semibold ${
-                    voucherMessage.success ? 'text-emerald-700' : 'text-red-600'
-                  }`}
-                >
-                  {voucherMessage.text}
-                </p>
-              )}
-
-              {/* Quick Select Voucher Cards */}
-              {storeSettings.isPromoActive && (
-                <div>
-                  <span className="block text-[10px] font-bold uppercase tracking-wider text-[#7C6656] mb-1.5">
-                    Active Store Promo (Tap to apply):
-                  </span>
-                  <div className="grid grid-cols-1 gap-2">
-                    {[
-                      {
-                        code: storeSettings.promoCode,
-                        title: 'Storewide Promo Code',
-                        description: `${storeSettings.promoDiscountPercent}% off your entire order`,
-                        discountDisplay: `${storeSettings.promoDiscountPercent}% OFF`,
-                        percent: storeSettings.promoDiscountPercent,
-                      },
-                      ...AVAILABLE_VOUCHERS.filter(
-                        (v) => v.code.toUpperCase() !== storeSettings.promoCode.toUpperCase()
-                      ),
-                    ].map((v) => {
-                      const isCurrent = promoCode === v.code;
-                      return (
-                        <button
-                          key={v.code}
-                          type="button"
-                          onClick={() => handleApplyVoucher(v.code)}
-                          className={`text-left p-2.5 rounded-xl border transition-all cursor-pointer ${
-                            isCurrent
-                              ? 'bg-emerald-50 border-emerald-400 ring-2 ring-emerald-300'
-                              : 'bg-[#FAF7F2] border-[#DECDBE] hover:border-[#8C5332] hover:bg-[#F9F5F0]'
-                          }`}
-                        >
-                          <div className="flex items-center justify-between">
-                            <span className="font-mono text-[11px] font-black text-[#8C5332]">
-                              {v.code}
-                            </span>
-                            <span className="text-[10px] font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded">
-                              {v.discountDisplay}
-                            </span>
-                          </div>
-                          <p className="text-[10px] text-[#7C6656] mt-0.5 leading-snug">
-                            {v.title} • {v.description}
-                          </p>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* B. LOYALTY STAMPS & 8 STAMPS FREE DRINK CLAIM */}
+            {/* LOYALTY STAMPS & 8 STAMPS FREE DRINK CLAIM */}
             <div className="rounded-xl bg-gradient-to-br from-amber-50 to-orange-50/50 p-4 border border-amber-200 shadow-xs space-y-3">
               <div className="flex items-center justify-between flex-wrap gap-1">
                 <div className="flex items-center gap-2">
@@ -1569,12 +1437,6 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                     <span>Doorstep Delivery Fee</span>
                   </span>
                   <span className="tabular-nums">₱{formatPrice(deliveryFee)}</span>
-                </div>
-              )}
-              {discount > 0 && (
-                <div className="flex justify-between text-emerald-700 font-semibold">
-                  <span>Voucher Discount ({promoCode})</span>
-                  <span className="tabular-nums">-₱{formatPrice(discount)}</span>
                 </div>
               )}
               {loyaltyDiscount > 0 && (

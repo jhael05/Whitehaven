@@ -389,24 +389,33 @@ export const DrinkCustomizerModal: React.FC<DrinkCustomizerModalProps> = ({
 
         {/* Footer with Quantity & Add to Cart button */}
         <div className="border-t border-[#DECDBE] bg-[#EFE8DF] px-4 sm:px-6 py-3 sm:py-4 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 sm:gap-3 shrink-0">
-          <div className="flex items-center rounded-full bg-white border border-[#D8C7B6] p-1 shadow-sm">
-            <button
-              type="button"
-              onClick={() => setQuantity(Math.max(1, quantity - 1))}
-              className="h-9 w-9 sm:h-8 sm:w-8 rounded-full flex items-center justify-center text-[#5D4037] hover:bg-[#FAF7F2] transition-colors cursor-pointer"
-            >
-              <Minus className="w-4 h-4" />
-            </button>
-            <span className="w-8 sm:w-9 text-center text-sm font-bold text-[#2C1810] tabular-nums">
-              {quantity}
-            </span>
-            <button
-              type="button"
-              onClick={() => setQuantity(quantity + 1)}
-              className="h-9 w-9 sm:h-8 sm:w-8 rounded-full flex items-center justify-center text-[#5D4037] hover:bg-[#FAF7F2] transition-colors cursor-pointer"
-            >
-              <Plus className="w-4 h-4" />
-            </button>
+          <div className="flex items-center gap-2">
+            <div className="flex items-center rounded-full bg-white border border-[#D8C7B6] p-1 shadow-sm">
+              <button
+                type="button"
+                onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                disabled={quantity <= 1}
+                className="h-9 w-9 sm:h-8 sm:w-8 rounded-full flex items-center justify-center text-[#5D4037] hover:bg-[#FAF7F2] disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+              >
+                <Minus className="w-4 h-4" />
+              </button>
+              <span className="w-8 sm:w-9 text-center text-sm font-bold text-[#2C1810] tabular-nums">
+                {quantity}
+              </span>
+              <button
+                type="button"
+                onClick={() => setQuantity((q) => Math.min(10, q + 1))}
+                disabled={quantity >= 10}
+                className="h-9 w-9 sm:h-8 sm:w-8 rounded-full flex items-center justify-center text-[#5D4037] hover:bg-[#FAF7F2] disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+              >
+                <Plus className="w-4 h-4" />
+              </button>
+            </div>
+            {quantity >= 10 && (
+              <span className="text-[10px] font-bold text-[#8C5332] bg-amber-100 border border-amber-300 px-2 py-0.5 rounded-full">
+                Max 10
+              </span>
+            )}
           </div>
 
           <button

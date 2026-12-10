@@ -198,6 +198,7 @@ export interface SupportTicket {
   affectedItems?: string;
   description: string;
   refundAccount?: string;
+  proofImageUrl?: string;
   status: SupportTicketStatus;
   adminResponse?: string;
   createdAtDisplay: string;

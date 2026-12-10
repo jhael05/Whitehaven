@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   collection,
   doc,
@@ -39,6 +39,10 @@ import {
   AlertTriangle,
   MessageSquareText,
   ArrowRight,
+  ImagePlus,
+  Trash2,
+  X,
+  ZoomIn,
 } from 'lucide-react';
 
 interface SupportRefundSectionProps {
@@ -104,6 +108,68 @@ export const TICKET_STATUS_META: Record<
   },
 };
 
+const MAX_PROOF_DATA_URL_LEN = 215000;
+
+async function compressProofImage(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const objectUrl = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const maxDim = 840;
+        let { width, height } = img;
+        if (width > maxDim || height > maxDim) {
+          if (width >= height) {
+            height = Math.max(1, Math.round((height * maxDim) / width));
+            width = maxDim;
+          } else {
+            width = Math.max(1, Math.round((width * maxDim) / height));
+            height = maxDim;
+          }
+        }
+
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          URL.revokeObjectURL(objectUrl);
+          reject(new Error('Could not process image in this browser.'));
+          return;
+        }
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, width, height);
+        ctx.drawImage(img, 0, 0, width, height);
+
+        const qualities = [0.78, 0.62, 0.48, 0.35, 0.25];
+        let result = '';
+        for (const q of qualities) {
+          const candidate = canvas.toDataURL('image/jpeg', q);
+          if (candidate.length <= MAX_PROOF_DATA_URL_LEN) {
+            result = candidate;
+            break;
+          }
+        }
+
+        URL.revokeObjectURL(objectUrl);
+        if (!result || result.length > MAX_PROOF_DATA_URL_LEN) {
+          reject(new Error('Image is still too large after compression. Please try a simpler photo.'));
+          return;
+        }
+        resolve(result);
+      } catch (err) {
+        URL.revokeObjectURL(objectUrl);
+        reject(err instanceof Error ? err : new Error('Failed to process image.'));
+      }
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      reject(new Error('Could not read the selected image file.'));
+    };
+    img.src = objectUrl;
+  });
+}
+
 export const SupportRefundSection: React.FC<SupportRefundSectionProps> = ({
   onOpenAuth,
   onExploreMenu,
@@ -120,6 +186,12 @@ export const SupportRefundSection: React.FC<SupportRefundSectionProps> = ({
   const [affectedItems, setAffectedItems] = useState('');
   const [description, setDescription] = useState('');
   const [refundAccount, setRefundAccount] = useState('');
+  const [proofImageUrl, setProofImageUrl] = useState<string | null>(null);
+  const [proofFileName, setProofFileName] = useState('');
+  const [isProcessingImage, setIsProcessingImage] = useState(false);
+  const [previewImageModalUrl, setPreviewImageModalUrl] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [submittedTicketNumber, setSubmittedTicketNumber] = useState<string | null>(null);
@@ -169,6 +241,7 @@ export const SupportRefundSection: React.FC<SupportRefundSectionProps> = ({
             affectedItems: d.affectedItems ? String(d.affectedItems) : undefined,
             description: String(d.description || ''),
             refundAccount: d.refundAccount ? String(d.refundAccount) : undefined,
+            proofImageUrl: d.proofImageUrl ? String(d.proofImageUrl) : undefined,
             status: (d.status as SupportTicketStatus) || 'open',
             adminResponse: d.adminResponse ? String(d.adminResponse) : undefined,
             createdAtDisplay: String(d.createdAtDisplay || ''),
@@ -207,6 +280,47 @@ export const SupportRefundSection: React.FC<SupportRefundSectionProps> = ({
     }
   };
 
+  const handleProofImageSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setFormError(null);
+
+    if (!file.type.startsWith('image/')) {
+      setFormError('Please upload a valid image file (JPG, PNG, or WEBP).');
+      e.target.value = '';
+      return;
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+      setFormError('Selected photo is too large (max 10MB).');
+      e.target.value = '';
+      return;
+    }
+
+    setIsProcessingImage(true);
+    try {
+      const compressed = await compressProofImage(file);
+      setProofImageUrl(compressed);
+      setProofFileName(file.name);
+      if (onShowToast) {
+        onShowToast('Photo evidence attached.');
+      }
+    } catch (err) {
+      setFormError(err instanceof Error ? err.message : 'Failed to load photo.');
+    } finally {
+      setIsProcessingImage(false);
+      e.target.value = '';
+    }
+  };
+
+  const handleRemoveProofImage = () => {
+    setProofImageUrl(null);
+    setProofFileName('');
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  };
+
   const handleSubmitTicket = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError(null);
@@ -223,6 +337,13 @@ export const SupportRefundSection: React.FC<SupportRefundSectionProps> = ({
     const cleanDesc = description.trim().slice(0, 800);
     const cleanAffected = affectedItems.trim().slice(0, 300);
     const cleanRefundAcc = refundAccount.trim().slice(0, 160);
+    const validProofImage =
+      proofImageUrl &&
+      proofImageUrl.length >= 30 &&
+      proofImageUrl.length <= 220000 &&
+      /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(proofImageUrl)
+        ? proofImageUrl
+        : undefined;
 
     if (!cleanName || !cleanContact) {
       setFormError('Please enter your name and active contact number so our team can reach you.');
@@ -260,6 +381,7 @@ export const SupportRefundSection: React.FC<SupportRefundSectionProps> = ({
       affectedItems: cleanAffected || undefined,
       description: cleanDesc,
       refundAccount: resolutionType === 'refund' && cleanRefundAcc ? cleanRefundAcc : undefined,
+      proofImageUrl: validProofImage,
       status: 'open' as const,
       createdAtDisplay: nowDisplay.slice(0, 40),
       updatedAtDisplay: nowDisplay.slice(0, 40),
@@ -274,6 +396,7 @@ export const SupportRefundSection: React.FC<SupportRefundSectionProps> = ({
       setAffectedItems('');
       setDescription('');
       setRefundAccount('');
+      handleRemoveProofImage();
       if (onShowToast) {
         onShowToast(`Support request ${ticketNumber} sent to our store team.`);
       }
@@ -589,9 +712,96 @@ export const SupportRefundSection: React.FC<SupportRefundSectionProps> = ({
                   />
                 </div>
 
+                {/* Upload Photo Evidence */}
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <label className="text-xs font-bold text-[#3D2517]">
+                      Upload Photo Proof (Optional)
+                    </label>
+                    <span className="text-[10px] text-[#7C6656]">
+                      Wrong order, spill, or receipt
+                    </span>
+                  </div>
+
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp,image/*"
+                    onChange={handleProofImageSelect}
+                    className="hidden"
+                  />
+
+                  {!proofImageUrl ? (
+                    <button
+                      type="button"
+                      disabled={isProcessingImage}
+                      onClick={() => fileInputRef.current?.click()}
+                      className="w-full rounded-2xl border-2 border-dashed border-[#D8C7B6] bg-white hover:bg-[#EFE7DD]/60 hover:border-[#8C5332] px-4 py-4 flex flex-col sm:flex-row items-center justify-center gap-3 text-center sm:text-left transition-colors cursor-pointer disabled:opacity-60"
+                    >
+                      <div className="w-10 h-10 rounded-xl bg-[#EFE7DD] text-[#8C5332] flex items-center justify-center shrink-0">
+                        <ImagePlus className="w-5 h-5" />
+                      </div>
+                      <div>
+                        <span className="block text-xs font-bold text-[#2C1810]">
+                          {isProcessingImage ? 'Compressing photo...' : 'Tap to Upload an Image'}
+                        </span>
+                        <span className="block text-[11px] text-[#7C6656]">
+                          JPG, PNG, or WEBP · Automatically resized for fast upload
+                        </span>
+                      </div>
+                    </button>
+                  ) : (
+                    <div className="rounded-2xl border border-[#DECDBE] bg-white p-3 flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <button
+                          type="button"
+                          onClick={() => setPreviewImageModalUrl(proofImageUrl)}
+                          className="relative group w-16 h-16 rounded-xl overflow-hidden border border-[#DECDBE] shrink-0 cursor-pointer"
+                          title="Click to preview image"
+                        >
+                          <img
+                            src={proofImageUrl}
+                            alt="Uploaded refund proof"
+                            className="w-full h-full object-cover"
+                          />
+                          <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                            <ZoomIn className="w-4 h-4 text-white" />
+                          </div>
+                        </button>
+                        <div className="min-w-0">
+                          <span className="block text-xs font-bold text-[#2C1810] truncate">
+                            {proofFileName || 'Attached Order Photo'}
+                          </span>
+                          <span className="block text-[11px] text-emerald-700 font-semibold mt-0.5">
+                            Ready to attach with ticket
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => fileInputRef.current?.click()}
+                          className="px-2.5 py-1.5 rounded-lg border border-[#DECDBE] bg-[#FAF7F2] hover:bg-[#EFE7DD] text-[11px] font-semibold text-[#3D2517] cursor-pointer"
+                        >
+                          Change
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleRemoveProofImage}
+                          title="Remove photo"
+                          className="p-1.5 rounded-lg border border-red-200 bg-white hover:bg-red-50 text-red-700 cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
                 <button
                   type="submit"
-                  disabled={isSubmitting}
+                  disabled={isSubmitting || isProcessingImage}
                   className="w-full flex items-center justify-center gap-2 rounded-full bg-[#3D2517] hover:bg-[#2C1810] disabled:opacity-60 text-[#FAF7F2] py-3 px-6 text-xs font-bold uppercase tracking-wider shadow-lg transition-all cursor-pointer active:scale-95"
                 >
                   <Send className="w-3.5 h-3.5 text-amber-300" />
@@ -694,6 +904,24 @@ export const SupportRefundSection: React.FC<SupportRefundSectionProps> = ({
                           {ticket.description}
                         </p>
 
+                        {ticket.proofImageUrl && (
+                          <button
+                            type="button"
+                            onClick={() => setPreviewImageModalUrl(ticket.proofImageUrl || null)}
+                            className="group inline-flex items-center gap-2.5 rounded-xl border border-[#DECDBE] bg-[#FAF7F2] hover:bg-[#EFE7DD] p-2 transition-colors cursor-pointer"
+                          >
+                            <img
+                              src={ticket.proofImageUrl}
+                              alt={`Photo proof for ${ticket.ticketNumber}`}
+                              className="w-12 h-12 rounded-lg object-cover border border-[#DECDBE]"
+                            />
+                            <span className="text-[11px] font-semibold text-[#5D4037] flex items-center gap-1">
+                              <ZoomIn className="w-3.5 h-3.5 text-[#8C5332]" />
+                              <span>View Uploaded Photo</span>
+                            </span>
+                          </button>
+                        )}
+
                         {ticket.adminResponse && (
                           <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 text-xs space-y-1">
                             <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-900 block">
@@ -743,6 +971,37 @@ export const SupportRefundSection: React.FC<SupportRefundSectionProps> = ({
           </div>
         </div>
       </div>
+
+      {/* Image Preview Modal */}
+      {previewImageModalUrl && (
+        <div
+          className="fixed inset-0 z-[80] flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs"
+          onClick={() => setPreviewImageModalUrl(null)}
+        >
+          <div
+            className="relative max-w-lg w-full rounded-2xl overflow-hidden bg-[#FAF7F2] border border-[#DECDBE] shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-4 py-3 bg-[#2C1810] text-white flex items-center justify-between">
+              <span className="font-serif-cafe text-sm font-bold">Uploaded Order Proof</span>
+              <button
+                type="button"
+                onClick={() => setPreviewImageModalUrl(null)}
+                className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="p-3 bg-black/5 flex items-center justify-center">
+              <img
+                src={previewImageModalUrl}
+                alt="Order fault evidence full preview"
+                className="max-h-[75dvh] w-auto rounded-xl object-contain"
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 };

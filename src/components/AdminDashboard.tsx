@@ -71,6 +71,7 @@ import {
   Sparkles,
   RefreshCw,
   LifeBuoy,
+  ZoomIn,
 } from 'lucide-react';
 
 type AdminTab = 'overview' | 'orders' | 'menu' | 'customers' | 'refunds' | 'settings';
@@ -235,6 +236,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [ticketStatusFilter, setTicketStatusFilter] = useState<'all' | SupportTicketStatus>('all');
   const [ticketReplyDrafts, setTicketReplyDrafts] = useState<Record<string, string>>({});
   const [updatingTicketId, setUpdatingTicketId] = useState<string | null>(null);
+  const [ticketImagePreviewUrl, setTicketImagePreviewUrl] = useState<string | null>(null);
 
   // Search & Filter states
   const [orderSearch, setOrderSearch] = useState('');
@@ -474,6 +476,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             affectedItems: d.affectedItems ? String(d.affectedItems) : undefined,
             description: String(d.description || ''),
             refundAccount: d.refundAccount ? String(d.refundAccount) : undefined,
+            proofImageUrl: d.proofImageUrl ? String(d.proofImageUrl) : undefined,
             status: (d.status as SupportTicketStatus) || 'open',
             adminResponse: d.adminResponse ? String(d.adminResponse) : undefined,
             createdAtDisplay: String(d.createdAtDisplay || ''),
@@ -2275,6 +2278,29 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                             {ticket.description}
                           </div>
 
+                          {ticket.proofImageUrl && (
+                            <button
+                              type="button"
+                              onClick={() => setTicketImagePreviewUrl(ticket.proofImageUrl || null)}
+                              className="w-full rounded-xl border border-[#DECDBE] bg-white hover:bg-[#EFE7DD]/60 p-2.5 flex items-center gap-3 text-left transition-colors cursor-pointer"
+                            >
+                              <img
+                                src={ticket.proofImageUrl}
+                                alt={`Customer photo for ${ticket.ticketNumber}`}
+                                className="w-16 h-16 rounded-lg object-cover border border-[#DECDBE] shrink-0"
+                              />
+                              <div className="min-w-0">
+                                <span className="text-xs font-bold text-[#2C1810] flex items-center gap-1.5">
+                                  <ZoomIn className="w-3.5 h-3.5 text-[#8C5332]" />
+                                  <span>Customer Photo Evidence</span>
+                                </span>
+                                <span className="text-[11px] text-[#7C6656] block mt-0.5">
+                                  Click to inspect full resolution photo
+                                </span>
+                              </div>
+                            </button>
+                          )}
+
                           {ticket.refundAccount && (
                             <div className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-950">
                               <span className="font-bold">Refund Account: </span>
@@ -3095,6 +3121,41 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               >
                 Delete Order
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* =================================================================== */}
+      {/* MODAL 5: SUPPORT TICKET PHOTO EVIDENCE LIGHTBOX                     */}
+      {/* =================================================================== */}
+      {ticketImagePreviewUrl && (
+        <div
+          className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs"
+          onClick={() => setTicketImagePreviewUrl(null)}
+        >
+          <div
+            className="w-full max-w-xl rounded-2xl border border-[#DECDBE] bg-[#FAF7F2] shadow-2xl overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-4 py-3 bg-[#2C1810] text-white flex items-center justify-between">
+              <span className="font-serif-cafe text-sm font-bold">
+                Customer Uploaded Photo Proof
+              </span>
+              <button
+                type="button"
+                onClick={() => setTicketImagePreviewUrl(null)}
+                className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="p-3 bg-black/5 flex items-center justify-center">
+              <img
+                src={ticketImagePreviewUrl}
+                alt="Customer submitted order fault photo"
+                className="max-h-[78dvh] w-auto rounded-xl object-contain"
+              />
             </div>
           </div>
         </div>

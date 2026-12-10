@@ -472,6 +472,11 @@
           "type": "string",
           "maxLength": 160
         },
+        "proofImageUrl": {
+          "type": "string",
+          "description": "Compressed photo evidence data URL for order fault or refund.",
+          "maxLength": 220000
+        },
         "status": {
           "type": "string",
           "enum": ["open", "reviewing", "approved_remake", "refunded", "resolved", "declined"]

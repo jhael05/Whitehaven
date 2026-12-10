@@ -211,8 +211,8 @@ service cloud.firestore {
         data.keys().hasOnly([
           'id', 'ticketNumber', 'userId', 'customerName', 'customerEmail',
           'contactNumber', 'orderNumber', 'issueType', 'resolutionType',
-          'affectedItems', 'description', 'refundAccount', 'status',
-          'adminResponse', 'createdAtDisplay', 'updatedAtDisplay',
+          'affectedItems', 'description', 'refundAccount', 'proofImageUrl',
+          'status', 'adminResponse', 'createdAtDisplay', 'updatedAtDisplay',
           'createdAt', 'updatedAt'
         ]) &&
         isValidId(data.id) &&
@@ -227,6 +227,12 @@ service cloud.firestore {
         (!('affectedItems' in data) || (data.affectedItems is string && data.affectedItems.size() <= 300)) &&
         data.description is string && data.description.size() >= 5 && data.description.size() <= 800 &&
         (!('refundAccount' in data) || (data.refundAccount is string && data.refundAccount.size() <= 160)) &&
+        (!('proofImageUrl' in data) || (
+          data.proofImageUrl is string &&
+          data.proofImageUrl.size() >= 30 &&
+          data.proofImageUrl.size() <= 220000 &&
+          data.proofImageUrl.matches('^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$')
+        )) &&
         data.status in ['open', 'reviewing', 'approved_remake', 'refunded', 'resolved', 'declined'] &&
         (!('adminResponse' in data) || (data.adminResponse is string && data.adminResponse.size() <= 600)) &&
         data.createdAtDisplay is string && data.createdAtDisplay.size() <= 40 &&

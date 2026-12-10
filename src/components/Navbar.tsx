@@ -16,6 +16,7 @@ import {
   MapPin,
   ChevronRight,
   ShieldCheck,
+  LifeBuoy,
 } from 'lucide-react';
 
 interface NavbarProps {
@@ -112,6 +113,12 @@ export const Navbar: React.FC<NavbarProps> = ({
       label: 'About Us',
       subtitle: 'Location, Hours & Story',
       icon: MapPin,
+    },
+    {
+      id: 'support',
+      label: 'Help & Refunds',
+      subtitle: 'Order Faults, Remakes & Refunds',
+      icon: LifeBuoy,
     },
   ];
 

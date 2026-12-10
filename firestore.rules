@@ -194,11 +194,45 @@ service cloud.firestore {
         data.keys().hasOnly(['id', 'action', 'targetType', 'targetId', 'adminUid', 'adminEmail', 'createdAt']) &&
         isValidId(data.id) &&
         data.action is string && data.action.size() >= 1 && data.action.size() <= 200 &&
-        data.targetType in ['order', 'menu', 'customer', 'settings', 'team'] &&
+        data.targetType in ['order', 'menu', 'customer', 'settings', 'team', 'support'] &&
         data.targetId is string && data.targetId.size() >= 1 && data.targetId.size() <= 128 &&
         isValidId(data.adminUid) &&
         data.adminEmail is string && data.adminEmail.size() >= 1 && data.adminEmail.size() <= 200 &&
         data.createdAt is timestamp;
+    }
+
+    function isValidSupportTicket(data) {
+      return data.keys().hasAll([
+          'id', 'ticketNumber', 'userId', 'customerName', 'customerEmail',
+          'contactNumber', 'orderNumber', 'issueType', 'resolutionType',
+          'description', 'status', 'createdAtDisplay', 'updatedAtDisplay',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'ticketNumber', 'userId', 'customerName', 'customerEmail',
+          'contactNumber', 'orderNumber', 'issueType', 'resolutionType',
+          'affectedItems', 'description', 'refundAccount', 'status',
+          'adminResponse', 'createdAtDisplay', 'updatedAtDisplay',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        data.ticketNumber is string && data.ticketNumber.size() >= 4 && data.ticketNumber.size() <= 32 &&
+        isValidId(data.userId) &&
+        data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 120 &&
+        data.customerEmail is string && data.customerEmail.size() >= 1 && data.customerEmail.size() <= 200 &&
+        data.contactNumber is string && data.contactNumber.size() >= 1 && data.contactNumber.size() <= 60 &&
+        data.orderNumber is string && data.orderNumber.size() >= 1 && data.orderNumber.size() <= 40 &&
+        data.issueType in ['wrong_item', 'missing_item', 'spilled_damaged', 'quality_issue', 'payment_issue', 'other'] &&
+        data.resolutionType in ['remake', 'refund', 'missing_delivery'] &&
+        (!('affectedItems' in data) || (data.affectedItems is string && data.affectedItems.size() <= 300)) &&
+        data.description is string && data.description.size() >= 5 && data.description.size() <= 800 &&
+        (!('refundAccount' in data) || (data.refundAccount is string && data.refundAccount.size() <= 160)) &&
+        data.status in ['open', 'reviewing', 'approved_remake', 'refunded', 'resolved', 'declined'] &&
+        (!('adminResponse' in data) || (data.adminResponse is string && data.adminResponse.size() <= 600)) &&
+        data.createdAtDisplay is string && data.createdAtDisplay.size() <= 40 &&
+        data.updatedAtDisplay is string && data.updatedAtDisplay.size() <= 40 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
     }
 
     // ==========================================
@@ -356,6 +390,32 @@ service cloud.firestore {
         incoming().createdAt == request.time &&
         isAdmin();
       allow update, delete: if false;
+    }
+
+    match /supportTickets/{ticketId} {
+      allow get: if isValidId(ticketId) && isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser() &&
+        isValidId(ticketId) &&
+        isValidSupportTicket(incoming()) &&
+        incoming().id == ticketId &&
+        incoming().userId == request.auth.uid &&
+        incoming().status == 'open' &&
+        !('adminResponse' in incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(ticketId) &&
+        isValidSupportTicket(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().userId == existing().userId &&
+        incoming().ticketNumber == existing().ticketNumber &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        isAdmin() &&
+        existing().status in ['open', 'reviewing', 'approved_remake', 'refunded'] &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminResponse', 'updatedAtDisplay', 'updatedAt']);
+      allow delete: if isVerifiedUser() && isValidId(ticketId) && isAdmin();
     }
   }
 }

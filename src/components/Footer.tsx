@@ -71,6 +71,14 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenSocialModal, s
               </li>
               <li>
                 <button
+                  onClick={() => onNavigate('support')}
+                  className="hover:text-white transition-colors cursor-pointer"
+                >
+                  Order Help & Refunds
+                </button>
+              </li>
+              <li>
+                <button
                   onClick={() => onNavigate('menu')}
                   className="hover:text-white transition-colors cursor-pointer"
                 >

@@ -6,6 +6,7 @@
 3. **PII Isolation Invariant**: Customer contact info (`email`, `phoneNumber`, `defaultAddress`) is stored strictly inside `/users/{userId}/private/info` and is readable only by the document owner or a verified admin.
 4. **Menu & Store Integrity**: Only verified admins can create, update, or delete `/menuItems/{itemId}` or update `/settings/store`. Public visitors can read menu items and store settings without accessing customer orders or PII.
 5. **Audit Immutability**: `/auditLogs/{logId}` entries are append-only by verified admins (`adminUid == request.auth.uid`, `createdAt == request.time`) and can never be updated or deleted.
+6. **Support & Refund Ticket Integrity**: `/supportTickets/{ticketId}` entries can only be created by verified users with `userId == request.auth.uid`, initial `status == 'open'`, no `adminResponse`, and server timestamps; only the ticket owner or an admin may read them, and only verified admins may update ticket resolution status or reply before terminal closure (`resolved` / `declined`).
 
 ## 2. The "Dirty Dozen" Adversarial Payloads
 1. **Unauthenticated Order Write**: `{ userId: "guest", status: "received", ... }` -> `PERMISSION_DENIED` (fails `isVerifiedUser()`).
@@ -16,7 +17,7 @@
 6. **ID Poisoning**: Creating `/orders/invalid@id!with$chars` or 1.5KB ID -> `PERMISSION_DENIED` (fails `isValidId(orderId)`).
 7. **Privilege Escalation on User Profile**: Customer `uidA` attempts to write `/admins/uidA` -> `PERMISSION_DENIED` (fails `isAdmin()`).
 8. **Stamp Inflation Exploit**: Customer `uidA` attempts to update `/users/uidA` with `stampsCount: 8` from `stampsCount: 1` -> `PERMISSION_DENIED` (fails `incoming().stampsCount <= existing().stampsCount + 1`).
-9. **Cross-User Order Scraping (`list` / `get`)**: Customer `uidA` queries `/orders` without filtering `userId == uidA` -> `PERMISSION_DENIED` (fails `resource.data.userId == request.auth.uid`).
+9. **Cross-User Order Scraping (`list` / `get`)**: Customer `uidA` queries `/orders` or `/supportTickets` without filtering `userId == uidA` -> `PERMISSION_DENIED` (fails `resource.data.userId == request.auth.uid`).
 10. **PII Read Leak**: Customer `uidA` attempts `get` on `/users/uidB/private/info` -> `PERMISSION_DENIED` (fails `isOwner(userId) || isAdmin()`).
 11. **Email Spoofing Admin Bypass**: Token has `email: "joeydumalaon5@gmail.com"` with `email_verified: false` -> `PERMISSION_DENIED` (fails `email_verified == true`).
-12. **Menu Tampering by Customer**: Customer `uidA` attempts to set `price: 0` on `/menuItems/whc-cafe-latte` -> `PERMISSION_DENIED` (fails `isAdmin()`).
+12. **Menu & Refund Status Tampering by Customer**: Customer `uidA` attempts to set `price: 0` on `/menuItems/whc-cafe-latte` or `status: 'refunded'` on `/supportTickets/{ticketId}` -> `PERMISSION_DENIED` (fails `isAdmin()`).

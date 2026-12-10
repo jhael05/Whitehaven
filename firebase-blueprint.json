@@ -386,7 +386,7 @@
         },
         "targetType": {
           "type": "string",
-          "enum": ["order", "menu", "customer", "settings", "team"]
+          "enum": ["order", "menu", "customer", "settings", "team", "support"]
         },
         "targetId": {
           "type": "string",
@@ -408,6 +408,112 @@
         }
       },
       "required": ["id", "action", "targetType", "targetId", "adminUid", "adminEmail", "createdAt"]
+    },
+    "SupportTicket": {
+      "title": "SupportTicket",
+      "description": "Customer order fault, missing item, remake, or refund request.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ticketNumber": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 32
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "customerEmail": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "contactNumber": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "orderNumber": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "issueType": {
+          "type": "string",
+          "enum": ["wrong_item", "missing_item", "spilled_damaged", "quality_issue", "payment_issue", "other"]
+        },
+        "resolutionType": {
+          "type": "string",
+          "enum": ["remake", "refund", "missing_delivery"]
+        },
+        "affectedItems": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "description": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 800
+        },
+        "refundAccount": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "status": {
+          "type": "string",
+          "enum": ["open", "reviewing", "approved_remake", "refunded", "resolved", "declined"]
+        },
+        "adminResponse": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "createdAtDisplay": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "updatedAtDisplay": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ticketNumber",
+        "userId",
+        "customerName",
+        "customerEmail",
+        "contactNumber",
+        "orderNumber",
+        "issueType",
+        "resolutionType",
+        "description",
+        "status",
+        "createdAtDisplay",
+        "updatedAtDisplay",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -438,6 +544,10 @@
     "/auditLogs/{logId}": {
       "schema": { "$ref": "#/entities/AuditLog" },
       "description": "Immutable audit log of admin actions."
+    },
+    "/supportTickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/SupportTicket" },
+      "description": "Customer order fault reports, remake requests, and refund tickets."
     }
   }
 }

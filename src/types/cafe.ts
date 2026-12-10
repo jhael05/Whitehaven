@@ -167,10 +167,48 @@ export interface CustomerProfileRecord {
   phoneNumber?: string;
 }
 
+export type SupportIssueType =
+  | 'wrong_item'
+  | 'missing_item'
+  | 'spilled_damaged'
+  | 'quality_issue'
+  | 'payment_issue'
+  | 'other';
+
+export type SupportResolutionType = 'remake' | 'refund' | 'missing_delivery';
+
+export type SupportTicketStatus =
+  | 'open'
+  | 'reviewing'
+  | 'approved_remake'
+  | 'refunded'
+  | 'resolved'
+  | 'declined';
+
+export interface SupportTicket {
+  id: string;
+  ticketNumber: string;
+  userId: string;
+  customerName: string;
+  customerEmail: string;
+  contactNumber: string;
+  orderNumber: string;
+  issueType: SupportIssueType;
+  resolutionType: SupportResolutionType;
+  affectedItems?: string;
+  description: string;
+  refundAccount?: string;
+  status: SupportTicketStatus;
+  adminResponse?: string;
+  createdAtDisplay: string;
+  updatedAtDisplay: string;
+  createdAtMs?: number;
+}
+
 export interface AuditLogRecord {
   id: string;
   action: string;
-  targetType: 'order' | 'menu' | 'customer' | 'settings' | 'team';
+  targetType: 'order' | 'menu' | 'customer' | 'settings' | 'team' | 'support';
   targetId: string;
   adminUid: string;
   adminEmail: string;

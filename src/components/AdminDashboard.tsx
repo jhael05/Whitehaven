@@ -7,6 +7,8 @@ import {
   setDoc,
   updateDoc,
   deleteDoc,
+  query,
+  limit,
 } from 'firebase/firestore';
 import {
   db,
@@ -16,6 +18,7 @@ import {
   BOOTSTRAPPED_ADMIN_EMAILS,
   OperationType,
   handleFirestoreError,
+  stripUndefined,
 } from '../firebase';
 import { useAuth } from '../context/AuthContext';
 import { useStore } from '../context/StoreContext';
@@ -32,8 +35,13 @@ import {
   CartItem,
   OrderType,
   PaymentMethod,
+  SupportTicket,
+  SupportIssueType,
+  SupportResolutionType,
+  SupportTicketStatus,
 } from '../types/cafe';
 import { CafeLogo } from './CafeLogo';
+import { TICKET_STATUS_META } from './SupportRefundSection';
 import {
   LayoutDashboard,
   ClipboardList,
@@ -62,9 +70,10 @@ import {
   FileText,
   Sparkles,
   RefreshCw,
+  LifeBuoy,
 } from 'lucide-react';
 
-type AdminTab = 'overview' | 'orders' | 'menu' | 'customers' | 'settings';
+type AdminTab = 'overview' | 'orders' | 'menu' | 'customers' | 'refunds' | 'settings';
 
 interface AdminDashboardProps {
   onReturnStorefront: () => void;
@@ -175,6 +184,10 @@ const TAB_TITLES: Record<AdminTab, { title: string; subtitle: string }> = {
     title: 'Customers & Loyalty Stamps',
     subtitle: 'Manage registered customer cards, stamp balances, and service feedback',
   },
+  refunds: {
+    title: 'Order Faults & Refund Requests',
+    subtitle: 'Review customer issue tickets, approve remakes, and process refunds',
+  },
   settings: {
     title: 'Store Operations, Team & Audit Trail',
     subtitle: 'Configure operating status, delivery fees, staff roles, and logs',
@@ -218,6 +231,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [customers, setCustomers] = useState<CustomerProfileRecord[]>([]);
   const [adminsList, setAdminsList] = useState<AdminUserRecord[]>([]);
   const [auditLogs, setAuditLogs] = useState<(AuditLogRecord & { createdAtMs?: number })[]>([]);
+  const [supportTickets, setSupportTickets] = useState<SupportTicket[]>([]);
+  const [ticketStatusFilter, setTicketStatusFilter] = useState<'all' | SupportTicketStatus>('all');
+  const [ticketReplyDrafts, setTicketReplyDrafts] = useState<Record<string, string>>({});
+  const [updatingTicketId, setUpdatingTicketId] = useState<string | null>(null);
 
   // Search & Filter states
   const [orderSearch, setOrderSearch] = useState('');
@@ -287,6 +304,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       setCustomers([]);
       setAdminsList([]);
       setAuditLogs([]);
+      setSupportTickets([]);
       return;
     }
 
@@ -436,11 +454,47 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       }
     );
 
+    // 5. Support & Refund Tickets
+    const unsubTickets = onSnapshot(
+      query(collection(db, 'supportTickets'), limit(100)),
+      (snapshot) => {
+        const fetched: SupportTicket[] = snapshot.docs.map((docSnap) => {
+          const d = docSnap.data();
+          const createdAtMs = d.createdAt?.toMillis ? d.createdAt.toMillis() : Date.now();
+          return {
+            id: String(d.id || docSnap.id),
+            ticketNumber: String(d.ticketNumber || ''),
+            userId: String(d.userId || ''),
+            customerName: String(d.customerName || 'Customer'),
+            customerEmail: String(d.customerEmail || ''),
+            contactNumber: String(d.contactNumber || ''),
+            orderNumber: String(d.orderNumber || ''),
+            issueType: (d.issueType as SupportIssueType) || 'other',
+            resolutionType: (d.resolutionType as SupportResolutionType) || 'remake',
+            affectedItems: d.affectedItems ? String(d.affectedItems) : undefined,
+            description: String(d.description || ''),
+            refundAccount: d.refundAccount ? String(d.refundAccount) : undefined,
+            status: (d.status as SupportTicketStatus) || 'open',
+            adminResponse: d.adminResponse ? String(d.adminResponse) : undefined,
+            createdAtDisplay: String(d.createdAtDisplay || ''),
+            updatedAtDisplay: String(d.updatedAtDisplay || ''),
+            createdAtMs,
+          };
+        });
+        fetched.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+        setSupportTickets(fetched);
+      },
+      (error) => {
+        handleFirestoreError(error, OperationType.LIST, 'supportTickets');
+      }
+    );
+
     return () => {
       unsubOrders();
       unsubUsers();
       unsubAdmins();
       unsubAudit();
+      unsubTickets();
     };
   }, [isAuthReady, firebaseUser, isAdmin]);
 
@@ -806,6 +860,49 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     }
   };
 
+  const handleUpdateSupportTicket = async (
+    ticket: SupportTicket,
+    nextStatus: SupportTicketStatus
+  ) => {
+    const replyText = (
+      ticketReplyDrafts[ticket.id] !== undefined
+        ? ticketReplyDrafts[ticket.id]
+        : ticket.adminResponse || ''
+    )
+      .trim()
+      .slice(0, 600);
+    const nowDisplay = new Date()
+      .toLocaleString([], {
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      })
+      .slice(0, 40);
+
+    setUpdatingTicketId(ticket.id);
+    const path = `supportTickets/${ticket.id}`;
+    try {
+      const payload = stripUndefined({
+        status: nextStatus,
+        adminResponse: replyText || undefined,
+        updatedAtDisplay: nowDisplay,
+        updatedAt: serverTimestamp(),
+      });
+      await updateDoc(doc(db, 'supportTickets', ticket.id), payload);
+      await logAdminAction(
+        `Updated support ticket ${ticket.ticketNumber} (${ticket.orderNumber}) to "${nextStatus}"`,
+        'support',
+        ticket.id
+      );
+      notify(`Ticket ${ticket.ticketNumber} updated to ${TICKET_STATUS_META[nextStatus].label}.`);
+    } catch (error) {
+      handleFirestoreError(error, OperationType.UPDATE, path);
+    } finally {
+      setUpdatingTicketId(null);
+    }
+  };
+
   const handleExportCsv = () => {
     const headers = [
       'Order Number',
@@ -1002,6 +1099,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   // =========================================================================
   // AUTHENTICATED ADMIN DASHBOARD SHELL
   // =========================================================================
+  const openSupportTicketsCount = supportTickets.filter(
+    (t) => t.status === 'open' || t.status === 'reviewing'
+  ).length;
+
   const navTabs: { id: AdminTab; label: string; icon: React.FC<{ className?: string }>; badge?: number }[] = [
     { id: 'overview', label: 'Overview', icon: LayoutDashboard },
     {
@@ -1012,6 +1113,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     },
     { id: 'menu', label: 'Menu & Stock', icon: Coffee },
     { id: 'customers', label: 'Customers', icon: Users },
+    {
+      id: 'refunds',
+      label: 'Faults & Refunds',
+      icon: LifeBuoy,
+      badge: openSupportTicketsCount > 0 ? openSupportTicketsCount : undefined,
+    },
     { id: 'settings', label: 'Settings & Audit', icon: Settings },
   ];
 
@@ -2060,7 +2167,188 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           )}
 
           {/* =============================================================== */}
-          {/* TAB 5: STORE SETTINGS, CO-ADMIN TEAM & AUDIT LOGS               */}
+          {/* TAB 5: ORDER FAULTS & REFUND REQUESTS                           */}
+          {/* =============================================================== */}
+          {activeTab === 'refunds' && (
+            <div className="space-y-4">
+              {/* Filter Bar */}
+              <div className="rounded-2xl border border-[#DECDBE] bg-[#FAF7F2] p-4 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {(
+                    [
+                      { id: 'all', label: `All (${supportTickets.length})` },
+                      { id: 'open', label: 'Open' },
+                      { id: 'reviewing', label: 'Under Review' },
+                      { id: 'approved_remake', label: 'Remake Approved' },
+                      { id: 'refunded', label: 'Refunded' },
+                      { id: 'resolved', label: 'Resolved' },
+                      { id: 'declined', label: 'Declined' },
+                    ] as const
+                  ).map((pill) => (
+                    <button
+                      key={pill.id}
+                      type="button"
+                      onClick={() => setTicketStatusFilter(pill.id)}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                        ticketStatusFilter === pill.id
+                          ? 'bg-[#3D2517] text-white'
+                          : 'bg-white border border-[#DECDBE] text-[#5D4037] hover:bg-[#EFE7DD]'
+                      }`}
+                    >
+                      {pill.label}
+                    </button>
+                  ))}
+                </div>
+                <span className="text-xs font-semibold text-[#7C6656] tabular-nums">
+                  {openSupportTicketsCount} active {openSupportTicketsCount === 1 ? 'request' : 'requests'} needing attention
+                </span>
+              </div>
+
+              {/* Ticket Cards */}
+              {supportTickets.filter(
+                (t) => ticketStatusFilter === 'all' || t.status === ticketStatusFilter
+              ).length === 0 ? (
+                <div className="rounded-2xl border border-[#DECDBE] bg-[#FAF7F2] p-12 text-center text-xs text-[#7C6656]">
+                  No support or refund tickets match this filter right now.
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                  {supportTickets
+                    .filter(
+                      (t) => ticketStatusFilter === 'all' || t.status === ticketStatusFilter
+                    )
+                    .map((ticket) => {
+                      const badge = TICKET_STATUS_META[ticket.status] || TICKET_STATUS_META.open;
+                      const isTerminal =
+                        ticket.status === 'resolved' || ticket.status === 'declined';
+                      const replyValue =
+                        ticketReplyDrafts[ticket.id] !== undefined
+                          ? ticketReplyDrafts[ticket.id]
+                          : ticket.adminResponse || '';
+                      const isBusy = updatingTicketId === ticket.id;
+
+                      return (
+                        <div
+                          key={ticket.id}
+                          className="rounded-2xl border border-[#DECDBE] bg-[#FAF7F2] p-5 space-y-3.5 shadow-sm"
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <div>
+                              <div className="flex items-center gap-2">
+                                <span className="font-mono text-sm font-bold text-[#2C1810]">
+                                  {ticket.ticketNumber}
+                                </span>
+                                <span className="text-xs font-bold text-[#8C5332]">
+                                  Order: {ticket.orderNumber}
+                                </span>
+                              </div>
+                              <p className="text-xs font-semibold text-[#2C1810] mt-1">
+                                {ticket.customerName} · {ticket.contactNumber}
+                              </p>
+                              <p className="text-[11px] text-[#7C6656]">
+                                {ticket.customerEmail} · Filed {ticket.createdAtDisplay}
+                              </p>
+                            </div>
+                            <span
+                              className={`px-2.5 py-1 rounded-md border text-[11px] font-bold shrink-0 ${badge.bg} ${badge.text} ${badge.border}`}
+                            >
+                              {badge.label}
+                            </span>
+                          </div>
+
+                          <div className="flex flex-wrap gap-1.5 text-[11px] font-semibold">
+                            <span className="rounded-lg bg-[#EFE7DD] px-2.5 py-1 text-[#4A2E1B]">
+                              Issue: {ticket.issueType.replace(/_/g, ' ')}
+                            </span>
+                            <span className="rounded-lg bg-white border border-[#DECDBE] px-2.5 py-1 text-[#8C5332]">
+                              Requested: {ticket.resolutionType.replace(/_/g, ' ')}
+                            </span>
+                          </div>
+
+                          {ticket.affectedItems && (
+                            <p className="text-xs font-semibold text-[#3D2517]">
+                              Affected Items: {ticket.affectedItems}
+                            </p>
+                          )}
+
+                          <div className="rounded-xl border border-[#DECDBE] bg-white p-3 text-xs text-[#3D2517] leading-relaxed">
+                            {ticket.description}
+                          </div>
+
+                          {ticket.refundAccount && (
+                            <div className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-950">
+                              <span className="font-bold">Refund Account: </span>
+                              <span>{ticket.refundAccount}</span>
+                            </div>
+                          )}
+
+                          {isTerminal ? (
+                            <div className="rounded-xl border border-[#DECDBE] bg-[#EFE7DD]/60 p-3 text-xs text-[#5D4037]">
+                              <span className="font-bold text-[#2C1810] block mb-0.5">
+                                Ticket Closed ({badge.label})
+                              </span>
+                              {ticket.adminResponse && <p>Reply: {ticket.adminResponse}</p>}
+                            </div>
+                          ) : (
+                            <div className="space-y-2.5 pt-2 border-t border-[#DECDBE]">
+                              <div>
+                                <label className="block text-[11px] font-bold text-[#4A2E1B] mb-1">
+                                  Store Manager Response to Customer
+                                </label>
+                                <textarea
+                                  rows={2}
+                                  maxLength={600}
+                                  value={replyValue}
+                                  onChange={(e) =>
+                                    setTicketReplyDrafts((prev) => ({
+                                      ...prev,
+                                      [ticket.id]: e.target.value,
+                                    }))
+                                  }
+                                  placeholder="e.g. Approved for free remake or GCash refund sent — Ref #..."
+                                  className="w-full rounded-xl border border-[#DECDBE] bg-white px-3 py-2 text-xs text-[#2C1810] resize-none"
+                                />
+                              </div>
+
+                              <div className="flex flex-wrap gap-1.5">
+                                {(
+                                  [
+                                    { st: 'reviewing', label: 'Mark Reviewing' },
+                                    { st: 'approved_remake', label: 'Approve Remake' },
+                                    { st: 'refunded', label: 'Mark Refunded' },
+                                    { st: 'resolved', label: 'Resolve & Close' },
+                                    { st: 'declined', label: 'Decline' },
+                                  ] as const
+                                ).map((btn) => (
+                                  <button
+                                    key={btn.st}
+                                    type="button"
+                                    disabled={isBusy}
+                                    onClick={() => handleUpdateSupportTicket(ticket, btn.st)}
+                                    className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-colors cursor-pointer disabled:opacity-50 ${
+                                      btn.st === 'declined'
+                                        ? 'border border-red-200 bg-white hover:bg-red-50 text-red-700'
+                                        : btn.st === 'resolved'
+                                        ? 'bg-[#3D2517] hover:bg-[#2C1810] text-white'
+                                        : 'bg-[#8C5332] hover:bg-[#6F3E22] text-white'
+                                    }`}
+                                  >
+                                    {btn.label}
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* =============================================================== */}
+          {/* TAB 6: STORE SETTINGS, CO-ADMIN TEAM & AUDIT LOGS               */}
           {/* =============================================================== */}
           {activeTab === 'settings' && (
             <div className="space-y-6">

@@ -24,6 +24,7 @@ import { SocialLinksModal } from './components/SocialLinksModal';
 import { LoyaltyStampBanner } from './components/LoyaltyStampBanner';
 import { FreeDrinkRewardModal } from './components/FreeDrinkRewardModal';
 import { AdminDashboard } from './components/AdminDashboard';
+import { SupportRefundSection } from './components/SupportRefundSection';
 import { ErrorBoundary } from './components/ErrorBoundary';
 
 import { MenuItem, Order } from './types/cafe';
@@ -50,7 +51,7 @@ const MainAppContent: React.FC = () => {
   const { themeConfig } = useTheme();
 
   // Navigation section
-  const [activeSection, setActiveSection] = useState<'home' | 'menu' | 'rewards' | 'about' | 'admin'>('home');
+  const [activeSection, setActiveSection] = useState<'home' | 'menu' | 'rewards' | 'about' | 'support' | 'admin'>('home');
 
   // Modals state
   const [isAuthOpen, setIsAuthOpen] = useState(false);
@@ -139,6 +140,7 @@ const MainAppContent: React.FC = () => {
       sectionId === 'menu' ||
       sectionId === 'rewards' ||
       sectionId === 'about' ||
+      sectionId === 'support' ||
       sectionId === 'admin'
     ) {
       setActiveSection(sectionId);
@@ -356,6 +358,17 @@ const MainAppContent: React.FC = () => {
           <AboutUsSection
             onOpenSocialModal={() => setIsSocialModalOpen(true)}
             socials={socials}
+          />
+        )}
+
+        {activeSection === 'support' && (
+          <SupportRefundSection
+            onOpenAuth={() => {
+              setAuthInitialMode('login');
+              setIsAuthOpen(true);
+            }}
+            onExploreMenu={() => handleNavigate('menu')}
+            onShowToast={showToast}
           />
         )}
       </main>

@@ -77,14 +77,6 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenSocialModal, s
                   Order Online / Table Order
                 </button>
               </li>
-              <li>
-                <button
-                  onClick={() => onNavigate('admin')}
-                  className="text-amber-300/90 hover:text-amber-200 transition-colors cursor-pointer font-semibold"
-                >
-                  Staff & Admin Portal
-                </button>
-              </li>
             </ul>
           </div>
 

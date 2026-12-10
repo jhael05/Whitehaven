@@ -119,7 +119,7 @@ const USUAL_COMBOS_STORAGE_KEY = 'white_haven_usual_combos';
 
 const DEFAULT_CUSTOMIZATION: Customization = {
   temperature: 'Iced',
-  size: 'Regular (16oz)',
+  size: 'Small (12oz)',
   sweetness: '100%',
   iceLevel: 'Regular Ice',
   milkType: 'Whole Milk',
@@ -475,7 +475,8 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const calculateItemUnitPrice = (basePrice: number, cust: Customization): number => {
     let price = basePrice;
-    if (cust.size.includes('+₱25')) price += 25;
+    if (cust.size.includes('+₱15')) price += 15;
+    else if (cust.size.includes('+₱25')) price += 25;
     if (cust.milkType.includes('+₱30')) price += 30;
     if (cust.milkType.includes('+₱20')) price += 20;
     cust.addOns.forEach((addon) => {

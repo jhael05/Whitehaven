@@ -339,7 +339,7 @@ export const OrdersHistoryModal: React.FC<OrdersHistoryModalProps> = ({
                                 {ci.quantity}x {ci.menuItem.name}
                               </span>
                               <span className="text-[11px] text-[#7C6656] block truncate mt-0.5">
-                                {ci.customization?.temperature || 'Iced'} • {ci.customization?.size?.split(' ')[0] || '16oz'}
+                                {ci.customization?.temperature || 'Iced'} • {ci.customization?.size?.split(' ')[0] || 'Small'}
                               </span>
                             </div>
                             <span className="text-xs font-bold text-[#8C5332] tabular-nums">
@@ -512,7 +512,7 @@ export const OrdersHistoryModal: React.FC<OrdersHistoryModalProps> = ({
                                   {item.customization?.temperature === 'Hot' ? '☕ Hot' : '🧊 Iced'}
                                 </span>
                                 <span className="bg-white border border-[#DECDBE] text-[#5D4037] text-[11px] font-medium px-2 py-0.5 rounded-md shadow-2xs">
-                                  {item.customization?.size ? item.customization.size.split(' ')[0] : '16oz'}
+                                  {item.customization?.size ? item.customization.size.split(' ')[0] : 'Small'}
                                 </span>
                                 {item.customization?.sweetness && (
                                   <span className="bg-white border border-[#DECDBE] text-[#5D4037] text-[11px] font-medium px-2 py-0.5 rounded-md shadow-2xs">

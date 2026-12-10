@@ -2,7 +2,7 @@ import { MenuItem } from '../types/cafe';
 
 export const MENU_ITEMS: MenuItem[] = [
   // ==========================================
-  // 1. COFFEE (HOT / ICE 16OZ)
+  // 1. COFFEE (SMALL / MEDIUM / LARGE)
   // ==========================================
   {
     id: 'whc-americano',
@@ -13,7 +13,7 @@ export const MENU_ITEMS: MenuItem[] = [
     image: '/assets/aistudio/b6989527-ef86-4f1b-b56d-166c77046434_27c73b7b.jpeg',
     isBestSeller: false,
     canCustomize: true,
-    tags: ['16oz', 'Hot or Iced', 'Bold Roast'],
+    tags: ['Small · Medium · Large', 'Hot or Iced', 'Bold Roast'],
   },
   {
     id: 'whc-cafe-latte',
@@ -25,7 +25,7 @@ export const MENU_ITEMS: MenuItem[] = [
     isBestSeller: true,
     isFeatured: true,
     canCustomize: true,
-    tags: ['16oz', 'Hot or Iced', 'Classic'],
+    tags: ['Small · Medium · Large', 'Hot or Iced', 'Classic'],
   },
   {
     id: 'whc-hazelnut-latte',
@@ -36,7 +36,7 @@ export const MENU_ITEMS: MenuItem[] = [
     image: '/assets/aistudio/5fe592be-9c2b-46e6-8188-3fe0aa6cb6aa_84b1cc43.jpeg',
     isBestSeller: false,
     canCustomize: true,
-    tags: ['16oz', 'Hot or Iced', 'Nutty Aroma'],
+    tags: ['Small · Medium · Large', 'Hot or Iced', 'Nutty Aroma'],
   },
   {
     id: 'whc-vanilla-latte',
@@ -47,7 +47,7 @@ export const MENU_ITEMS: MenuItem[] = [
     image: '/assets/aistudio/da1d9d9f-c846-4ceb-a083-81e4306eb374_f650d720.jpeg',
     isBestSeller: false,
     canCustomize: true,
-    tags: ['16oz', 'Hot or Iced', 'Sweet Vanilla'],
+    tags: ['Small · Medium · Large', 'Hot or Iced', 'Sweet Vanilla'],
   },
   {
     id: 'whc-spanish-latte',
@@ -59,7 +59,7 @@ export const MENU_ITEMS: MenuItem[] = [
     isBestSeller: true,
     isFeatured: true,
     canCustomize: true,
-    tags: ['16oz', 'Best Seller', 'Sweet & Creamy'],
+    tags: ['Small · Medium · Large', 'Best Seller', 'Sweet & Creamy'],
   },
   {
     id: 'whc-white-mocha',
@@ -70,7 +70,7 @@ export const MENU_ITEMS: MenuItem[] = [
     image: '/assets/aistudio/57977a41-841f-469d-bc9e-9a9a7e28d73c_ae703a8c.jpeg',
     isBestSeller: false,
     canCustomize: true,
-    tags: ['16oz', 'Hot or Iced', 'White Cocoa'],
+    tags: ['Small · Medium · Large', 'Hot or Iced', 'White Cocoa'],
   },
   {
     id: 'whc-mocha-latte',
@@ -81,7 +81,7 @@ export const MENU_ITEMS: MenuItem[] = [
     image: '/assets/aistudio/3aa2a17d-77ea-482e-82f1-0875131799be_2e5e8584.jpeg',
     isBestSeller: false,
     canCustomize: true,
-    tags: ['16oz', 'Hot or Iced', 'Rich Chocolate'],
+    tags: ['Small · Medium · Large', 'Hot or Iced', 'Rich Chocolate'],
   },
   {
     id: 'whc-salted-caramel-latte',
@@ -92,7 +92,7 @@ export const MENU_ITEMS: MenuItem[] = [
     image: '/assets/aistudio/fe668c5f-deb4-430d-8094-8a5dd30b1285_87a0abd1.jpeg',
     isBestSeller: true,
     canCustomize: true,
-    tags: ['16oz', 'Hot or Iced', 'Sweet & Savory'],
+    tags: ['Small · Medium · Large', 'Hot or Iced', 'Sweet & Savory'],
   },
   {
     id: 'whc-caramel-macchiato',
@@ -103,7 +103,7 @@ export const MENU_ITEMS: MenuItem[] = [
     image: '/assets/aistudio/450aa83b-86e2-4b1c-abda-1516a02e5483_834a2085.jpeg',
     isBestSeller: true,
     canCustomize: true,
-    tags: ['16oz', 'Hot or Iced', 'Caramel Drizzle'],
+    tags: ['Small · Medium · Large', 'Hot or Iced', 'Caramel Drizzle'],
   },
   {
     id: 'whc-butterscotch',
@@ -114,11 +114,11 @@ export const MENU_ITEMS: MenuItem[] = [
     image: '/assets/aistudio/9677fd44-2071-425f-921a-9520d1acf7b8_9e69b300.jpeg',
     isBestSeller: false,
     canCustomize: true,
-    tags: ['16oz', 'Hot or Iced', 'Caramelized Butter'],
+    tags: ['Small · Medium · Large', 'Hot or Iced', 'Caramelized Butter'],
   },
 
   // ==========================================
-  // 2. NON-COFFEE (16 OZ)
+  // 2. NON-COFFEE (SMALL / MEDIUM / LARGE)
   // ==========================================
   {
     id: 'whc-strawberry-milk',
@@ -130,7 +130,7 @@ export const MENU_ITEMS: MenuItem[] = [
     isBestSeller: true,
     isFeatured: true,
     canCustomize: true,
-    tags: ['16oz', 'Caffeine-Free', 'Real Strawberry'],
+    tags: ['Small · Medium · Large', 'Caffeine-Free', 'Real Strawberry'],
   },
   {
     id: 'whc-taro-latte',
@@ -141,7 +141,7 @@ export const MENU_ITEMS: MenuItem[] = [
     image: '/assets/aistudio/ef0476a2-9083-45f4-a264-336164edaaa1_5c858e3f.jpeg',
     isBestSeller: false,
     canCustomize: true,
-    tags: ['16oz', 'Velvety Taro', 'Sweet & Creamy'],
+    tags: ['Small · Medium · Large', 'Velvety Taro', 'Sweet & Creamy'],
   },
   {
     id: 'whc-milky-choco',
@@ -152,7 +152,7 @@ export const MENU_ITEMS: MenuItem[] = [
     image: '/assets/aistudio/120fc03e-64ed-4fb9-aae9-b787b0871fd3_b7ef1a8c.jpeg',
     isBestSeller: false,
     canCustomize: true,
-    tags: ['16oz', 'Pure Cocoa', 'Decadent'],
+    tags: ['Small · Medium · Large', 'Pure Cocoa', 'Decadent'],
   },
   {
     id: 'whc-matcha-latte',
@@ -164,7 +164,7 @@ export const MENU_ITEMS: MenuItem[] = [
     isBestSeller: true,
     isFeatured: true,
     canCustomize: true,
-    tags: ['16oz', 'Best Seller', 'Japanese Matcha'],
+    tags: ['Small · Medium · Large', 'Best Seller', 'Japanese Matcha'],
   },
   {
     id: 'whc-biscoff-latte',
@@ -175,11 +175,11 @@ export const MENU_ITEMS: MenuItem[] = [
     image: '/assets/aistudio/cc57f848-e47d-41f4-b189-000207f29d8e_b19925de.jpeg',
     isBestSeller: true,
     canCustomize: true,
-    tags: ['16oz', 'Lotus Biscoff', 'Cookie Crunch'],
+    tags: ['Small · Medium · Large', 'Lotus Biscoff', 'Cookie Crunch'],
   },
 
   // ==========================================
-  // 3. BLENDED FRAPPES (22 OZ)
+  // 3. BLENDED FRAPPES (SMALL / MEDIUM / LARGE)
   // ==========================================
   {
     id: 'whc-java-chip',
@@ -190,7 +190,7 @@ export const MENU_ITEMS: MenuItem[] = [
     image: '/assets/aistudio/3c95eb0d-a07b-4a34-862e-34f20582f50c_50566993.jpeg',
     isBestSeller: true,
     canCustomize: true,
-    tags: ['22oz', 'Coffee Base', 'Choco Crunch'],
+    tags: ['Small · Medium · Large', 'Coffee Base', 'Choco Crunch'],
   },
   {
     id: 'whc-coffee-jelly-blended',
@@ -201,7 +201,7 @@ export const MENU_ITEMS: MenuItem[] = [
     image: '/assets/aistudio/00c6d2b2-2cd2-4596-9be6-d5c5a507340b_c259e3dd.jpeg',
     isBestSeller: true,
     canCustomize: true,
-    tags: ['22oz', 'Coffee Base', 'Coffee Jelly'],
+    tags: ['Small · Medium · Large', 'Coffee Base', 'Coffee Jelly'],
   },
   {
     id: 'whc-biscoff-blended',
@@ -212,7 +212,7 @@ export const MENU_ITEMS: MenuItem[] = [
     image: '/assets/aistudio/fd552fd2-2b05-443a-9ea5-190eab2f4725_88a9e828.jpeg',
     isBestSeller: true,
     canCustomize: true,
-    tags: ['22oz', 'Non-Coffee', 'Biscoff Caramel'],
+    tags: ['Small · Medium · Large', 'Non-Coffee', 'Biscoff Caramel'],
   },
   {
     id: 'whc-cookies-cream-blended',
@@ -223,7 +223,7 @@ export const MENU_ITEMS: MenuItem[] = [
     image: '/assets/aistudio/3c95eb0d-a07b-4a34-862e-34f20582f50c_50566993.jpeg',
     isBestSeller: true,
     canCustomize: true,
-    tags: ['22oz', 'Non-Coffee', 'Oreo Bits'],
+    tags: ['Small · Medium · Large', 'Non-Coffee', 'Oreo Bits'],
   },
   {
     id: 'whc-spatcha-blended',
@@ -234,7 +234,7 @@ export const MENU_ITEMS: MenuItem[] = [
     image: '/assets/aistudio/00c6d2b2-2cd2-4596-9be6-d5c5a507340b_c259e3dd.jpeg',
     isBestSeller: true,
     canCustomize: true,
-    tags: ['22oz', 'Signature Blend', 'Matcha + Spanish'],
+    tags: ['Small · Medium · Large', 'Signature Blend', 'Matcha + Spanish'],
   },
 
   // ==========================================

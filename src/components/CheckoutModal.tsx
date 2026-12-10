@@ -1415,7 +1415,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                         {item.menuItem.name}
                       </span>
                       <span className="text-[10px] text-[#7C6656] block truncate">
-                        {item.customization?.temperature || 'Standard'} • {item.customization?.size ? item.customization.size.split(' ')[0] : '16oz'}
+                        {item.customization?.temperature || 'Standard'} • {item.customization?.size ? item.customization.size.split(' ')[0] : 'Small'}
                         {item.customization?.sweetness && ` • ${item.customization.sweetness}`}
                       </span>
                     </div>

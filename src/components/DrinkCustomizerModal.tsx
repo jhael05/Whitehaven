@@ -48,9 +48,9 @@ export const DrinkCustomizerModal: React.FC<DrinkCustomizerModalProps> = ({
 
   const [quantity, setQuantity] = useState(1);
   const [temperature, setTemperature] = useState<'Iced' | 'Hot'>('Iced');
-  const [size, setSize] = useState<'Regular (16oz)' | 'Grande (22oz) (+₱25)'>(
-    isBlended ? 'Grande (22oz) (+₱25)' : 'Regular (16oz)'
-  );
+  const [size, setSize] = useState<
+    'Small (12oz)' | 'Medium (16oz) (+₱15)' | 'Large (22oz) (+₱25)'
+  >('Small (12oz)');
   const [sweetness, setSweetness] = useState<Customization['sweetness']>('50%');
   const [iceLevel, setIceLevel] = useState<Customization['iceLevel']>('Regular Ice');
   const [milkType, setMilkType] = useState<Customization['milkType']>('Whole Milk');
@@ -61,7 +61,7 @@ export const DrinkCustomizerModal: React.FC<DrinkCustomizerModalProps> = ({
     if (isOpen && item) {
       setQuantity(1);
       setTemperature('Iced');
-      setSize(item.category === 'Blended Frappes' ? 'Grande (22oz) (+₱25)' : 'Regular (16oz)');
+      setSize('Small (12oz)');
       setSweetness('50%');
       setIceLevel('Regular Ice');
       setMilkType('Whole Milk');
@@ -74,7 +74,10 @@ export const DrinkCustomizerModal: React.FC<DrinkCustomizerModalProps> = ({
 
   // Calculate live item unit price
   let unitPrice = item.price;
-  if (!isBlended && size.includes('+₱25')) unitPrice += 25;
+  if (!isFood) {
+    if (size.includes('+₱15')) unitPrice += 15;
+    else if (size.includes('+₱25')) unitPrice += 25;
+  }
   if (!isFood && milkType.includes('+₱30')) unitPrice += 30;
   if (!isFood && milkType.includes('+₱20')) unitPrice += 20;
 
@@ -98,7 +101,7 @@ export const DrinkCustomizerModal: React.FC<DrinkCustomizerModalProps> = ({
   const handleAddToCart = () => {
     const customization: Customization = {
       temperature: isFood ? 'Hot' : temperature,
-      size: isFood ? 'Regular (16oz)' : size,
+      size: isFood ? 'Small (12oz)' : size,
       sweetness: isFood ? '100%' : sweetness,
       iceLevel: isFood || temperature === 'Hot' ? 'No Ice' : iceLevel,
       milkType: isFood ? 'Whole Milk' : milkType,
@@ -197,45 +200,60 @@ export const DrinkCustomizerModal: React.FC<DrinkCustomizerModalProps> = ({
                 </div>
               )}
 
-              {/* 2. Cup Size (Blended is 22oz by default; Coffee/Non-Coffee default 16oz with 22oz upgrade) */}
+              {/* 2. Cup Size (Small, Medium, Large) */}
               <div>
                 <label className="text-xs font-bold tracking-wider uppercase text-[#5D4037]">
-                  {isBlended ? 'Cup Size (Signature Frappe)' : 'Cup Size'}
+                  Cup Size
                 </label>
-                <div className="mt-2 grid grid-cols-2 gap-3">
-                  {isBlended ? (
-                    <div className="col-span-2 p-3 rounded-xl bg-[#FAF0E6] border border-[#8C5332] text-xs font-bold text-[#3D2517] flex items-center justify-between">
-                      <span>Grande (22oz Blended Cup)</span>
-                      <span className="text-[#8C5332]">Included</span>
-                    </div>
-                  ) : (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => setSize('Regular (16oz)')}
-                        className={`flex flex-col items-center justify-center rounded-xl py-2.5 px-3 border transition-all cursor-pointer ${
-                          size === 'Regular (16oz)'
-                            ? 'bg-[#3D2517] text-white border-[#3D2517]'
-                            : 'bg-[#EFE8DF] text-[#4A2E1B] border-[#D8C7B6] hover:bg-[#E5DBCF]'
-                        }`}
-                      >
-                        <span className="text-sm font-semibold">Regular (16oz)</span>
-                        <span className="text-xs opacity-75">Base Price</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setSize('Grande (22oz) (+₱25)')}
-                        className={`flex flex-col items-center justify-center rounded-xl py-2.5 px-3 border transition-all cursor-pointer ${
-                          size === 'Grande (22oz) (+₱25)'
-                            ? 'bg-[#3D2517] text-white border-[#3D2517]'
-                            : 'bg-[#EFE8DF] text-[#4A2E1B] border-[#D8C7B6] hover:bg-[#E5DBCF]'
-                        }`}
-                      >
-                        <span className="text-sm font-semibold">Grande (22oz)</span>
-                        <span className="text-xs text-amber-300 font-bold">+₱{formatPrice(25)}</span>
-                      </button>
-                    </>
-                  )}
+                <div className="mt-2 grid grid-cols-3 gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setSize('Small (12oz)')}
+                    className={`flex flex-col items-center justify-center rounded-xl py-2.5 px-2 border transition-all cursor-pointer ${
+                      size === 'Small (12oz)'
+                        ? 'bg-[#3D2517] text-white border-[#3D2517]'
+                        : 'bg-[#EFE8DF] text-[#4A2E1B] border-[#D8C7B6] hover:bg-[#E5DBCF]'
+                    }`}
+                  >
+                    <span className="text-sm font-semibold">Small</span>
+                    <span className="text-[11px] opacity-75">12oz • Base</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSize('Medium (16oz) (+₱15)')}
+                    className={`flex flex-col items-center justify-center rounded-xl py-2.5 px-2 border transition-all cursor-pointer ${
+                      size === 'Medium (16oz) (+₱15)'
+                        ? 'bg-[#3D2517] text-white border-[#3D2517]'
+                        : 'bg-[#EFE8DF] text-[#4A2E1B] border-[#D8C7B6] hover:bg-[#E5DBCF]'
+                    }`}
+                  >
+                    <span className="text-sm font-semibold">Medium</span>
+                    <span
+                      className={`text-[11px] font-bold ${
+                        size === 'Medium (16oz) (+₱15)' ? 'text-amber-300' : 'text-[#8C5332]'
+                      }`}
+                    >
+                      16oz • +₱{formatPrice(15)}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSize('Large (22oz) (+₱25)')}
+                    className={`flex flex-col items-center justify-center rounded-xl py-2.5 px-2 border transition-all cursor-pointer ${
+                      size === 'Large (22oz) (+₱25)'
+                        ? 'bg-[#3D2517] text-white border-[#3D2517]'
+                        : 'bg-[#EFE8DF] text-[#4A2E1B] border-[#D8C7B6] hover:bg-[#E5DBCF]'
+                    }`}
+                  >
+                    <span className="text-sm font-semibold">Large</span>
+                    <span
+                      className={`text-[11px] font-bold ${
+                        size === 'Large (22oz) (+₱25)' ? 'text-amber-300' : 'text-[#8C5332]'
+                      }`}
+                    >
+                      22oz • +₱{formatPrice(25)}
+                    </span>
+                  </button>
                 </div>
               </div>
 

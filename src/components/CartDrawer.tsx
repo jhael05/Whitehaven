@@ -265,7 +265,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                               {item.customization?.temperature === 'Hot' ? '☕ Hot' : '🧊 Iced'}
                             </span>
                             <span className="bg-[#FAF7F2] border border-[#DECDBE] px-2 py-0.5 rounded-md font-medium">
-                              {item.customization?.size ? item.customization.size.split(' ')[0] : '16oz'}
+                              {item.customization?.size ? item.customization.size.split(' ')[0] : 'Small'}
                             </span>
                             {item.customization?.sweetness && (
                               <span className="bg-[#FAF7F2] border border-[#DECDBE] px-2 py-0.5 rounded-md font-medium">

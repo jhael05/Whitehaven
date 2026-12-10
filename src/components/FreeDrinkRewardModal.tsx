@@ -47,7 +47,9 @@ export const FreeDrinkRewardModal: React.FC<FreeDrinkRewardModalProps> = ({
 
   // Customization state for free drink
   const [temperature, setTemperature] = useState<'Iced' | 'Hot'>('Iced');
-  const [size, setSize] = useState<'Regular (16oz)' | 'Grande (22oz) (+₱25)'>('Regular (16oz)');
+  const [size, setSize] = useState<
+    'Small (12oz)' | 'Medium (16oz) (+₱15)' | 'Large (22oz) (+₱25)'
+  >('Small (12oz)');
   const [sweetness, setSweetness] = useState<'0%' | '25%' | '50%' | '75%' | '100%'>('100%');
   const [iceLevel, setIceLevel] = useState<'No Ice' | 'Less Ice' | 'Regular Ice' | 'Extra Ice'>('Regular Ice');
   const [milkType, setMilkType] = useState<'Whole Milk' | 'Oat Milk (+₱30)' | 'Almond Milk (+₱30)' | 'Soy Milk (+₱20)'>('Whole Milk');
@@ -97,7 +99,7 @@ export const FreeDrinkRewardModal: React.FC<FreeDrinkRewardModalProps> = ({
   const handleStartCustomize = (drink: MenuItem) => {
     setCustomizingItem(drink);
     setTemperature('Iced');
-    setSize('Regular (16oz)');
+    setSize('Small (12oz)');
     setSweetness('100%');
     setIceLevel('Regular Ice');
     setMilkType('Whole Milk');
@@ -266,19 +268,26 @@ export const FreeDrinkRewardModal: React.FC<FreeDrinkRewardModalProps> = ({
                   <label className="block text-xs font-bold text-[#4A2E1B] mb-1.5">
                     Cup Size (Complimentary Upgrade Included)
                   </label>
-                  <div className="grid grid-cols-2 gap-2.5">
-                    {(['Regular (16oz)', 'Grande (22oz) (+₱25)'] as const).map((sz) => (
+                  <div className="grid grid-cols-3 gap-2">
+                    {(
+                      [
+                        { value: 'Small (12oz)', label: 'Small (12oz)', sub: 'Standard' },
+                        { value: 'Medium (16oz) (+₱15)', label: 'Medium (16oz)', sub: 'Free Upgrade!' },
+                        { value: 'Large (22oz) (+₱25)', label: 'Large (22oz)', sub: 'Free Upgrade!' },
+                      ] as const
+                    ).map((sz) => (
                       <button
-                        key={sz}
+                        key={sz.value}
                         type="button"
-                        onClick={() => setSize(sz)}
-                        className={`py-2 px-3 rounded-xl text-xs font-bold border transition cursor-pointer ${
-                          size === sz
+                        onClick={() => setSize(sz.value)}
+                        className={`py-2 px-2 rounded-xl text-xs font-bold border transition cursor-pointer flex flex-col items-center ${
+                          size === sz.value
                             ? 'bg-[#8C5332] text-white border-[#8C5332] shadow-sm'
                             : 'bg-[#FAF7F2] text-[#5D4037] border-[#DECDBE] hover:bg-white'
                         }`}
                       >
-                        {sz.includes('Grande') ? 'Grande 22oz (Included Free!)' : 'Regular 16oz (Standard)'}
+                        <span>{sz.label}</span>
+                        <span className="text-[10px] font-medium opacity-80">{sz.sub}</span>
                       </button>
                     ))}
                   </div>

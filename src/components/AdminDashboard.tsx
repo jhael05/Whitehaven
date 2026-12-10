@@ -264,7 +264,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     price: '150',
     category: 'Coffee',
     image: PRESET_CAFE_IMAGES[0].url,
-    tagsText: '16oz, Hot or Iced',
+    tagsText: 'Small · Medium · Large, Hot or Iced',
     isBestSeller: false,
     canCustomize: true,
     isAvailable: true,
@@ -650,7 +650,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       price: '150',
       category: 'Coffee',
       image: PRESET_CAFE_IMAGES[1].url,
-      tagsText: '16oz, House Special',
+      tagsText: 'Small · Medium · Large, House Special',
       isBestSeller: false,
       canCustomize: true,
       isAvailable: true,
@@ -2688,7 +2688,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   type="text"
                   value={menuForm.tagsText}
                   onChange={(e) => setMenuForm((f) => ({ ...f, tagsText: e.target.value }))}
-                  placeholder="16oz, Hot or Iced, Best Seller"
+                  placeholder="Small · Medium · Large, Hot or Iced, Best Seller"
                   className="w-full rounded-xl border border-[#DECDBE] bg-white px-3 py-2 text-[#2C1810]"
                 />
               </div>

@@ -59,7 +59,12 @@ export interface MenuItem {
 
 export interface Customization {
   temperature: 'Iced' | 'Hot';
-  size: 'Regular (16oz)' | 'Grande (22oz) (+₱25)';
+  size:
+    | 'Small (12oz)'
+    | 'Medium (16oz) (+₱15)'
+    | 'Large (22oz) (+₱25)'
+    | 'Regular (16oz)'
+    | 'Grande (22oz) (+₱25)';
   sweetness: '0%' | '25%' | '50%' | '75%' | '100%';
   iceLevel: 'No Ice' | 'Less Ice' | 'Regular Ice' | 'Extra Ice';
   milkType: 'Whole Milk' | 'Oat Milk (+₱30)' | 'Almond Milk (+₱30)' | 'Soy Milk (+₱20)';

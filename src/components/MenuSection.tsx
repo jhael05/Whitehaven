@@ -286,7 +286,7 @@ export const MenuSection: React.FC<MenuSectionProps> = ({ onSelectItem, onOpenOr
                                 {ci.quantity}x {ci.menuItem.name}
                               </span>
                               <span className="text-[10px] text-[#7C6656] block truncate">
-                                {ci.customization?.temperature || 'Iced'} • {ci.customization?.size?.split(' ')[0] || '16oz'}
+                                {ci.customization?.temperature || 'Iced'} • {ci.customization?.size?.split(' ')[0] || 'Small'}
                               </span>
                             </div>
                             <span className="text-[10px] font-bold text-[#8C5332] tabular-nums">
@@ -356,7 +356,7 @@ export const MenuSection: React.FC<MenuSectionProps> = ({ onSelectItem, onOpenOr
                           {usual.customization?.temperature || 'Iced'} •{' '}
                           {usual.customization?.size
                             ? usual.customization.size.split(' ')[0]
-                            : '16oz'}
+                            : 'Small'}
                           {usual.customization?.sweetness &&
                             ` • ${usual.customization.sweetness}`}
                         </p>
@@ -542,7 +542,7 @@ export const MenuSection: React.FC<MenuSectionProps> = ({ onSelectItem, onOpenOr
                                 {ci.quantity}x {ci.menuItem.name}
                               </span>
                               <span className="text-[10px] text-[#7C6656]">
-                                {ci.customization?.temperature || 'Iced'} • {ci.customization?.size?.split(' ')[0] || '16oz'}
+                                {ci.customization?.temperature || 'Iced'} • {ci.customization?.size?.split(' ')[0] || 'Small'}
                               </span>
                             </div>
                             <span className="text-xs font-bold text-[#8C5332] tabular-nums">

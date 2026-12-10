@@ -642,7 +642,7 @@ export const MyAccountModal: React.FC<MyAccountModalProps> = ({
                                         {ci.quantity}x {ci.menuItem.name}
                                       </span>
                                       <span className="text-[10px] text-[#7C6656]">
-                                        {ci.customization?.temperature || 'Iced'} • {ci.customization?.size?.split(' ')[0] || '16oz'}
+                                        {ci.customization?.temperature || 'Iced'} • {ci.customization?.size?.split(' ')[0] || 'Small'}
                                       </span>
                                     </div>
                                     <span className="text-xs font-bold text-[#8C5332] tabular-nums">
@@ -733,7 +733,7 @@ export const MyAccountModal: React.FC<MyAccountModalProps> = ({
                                 <div className="text-[11px] text-[#7C6656] mt-1 bg-[#FAF7F2] p-1.5 rounded-lg border border-[#EFE7DD]">
                                   <span>
                                     {usual.customization?.temperature || 'Iced'} •{' '}
-                                    {usual.customization?.size ? usual.customization.size.split(' ')[0] : '16oz'}
+                                    {usual.customization?.size ? usual.customization.size.split(' ')[0] : 'Small'}
                                   </span>
                                   {usual.customization?.sweetness && (
                                     <span> • {usual.customization.sweetness} Sugar</span>
@@ -911,7 +911,7 @@ export const MyAccountModal: React.FC<MyAccountModalProps> = ({
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="font-bold text-[#8C5332]">•</span>
-                    <span>Upon reaching <strong>8 stamps</strong>, you unlock 1 Free Handcrafted Drink (Regular or Grande) with your choice of customization!</span>
+                    <span>Upon reaching <strong>8 stamps</strong>, you unlock 1 Free Handcrafted Drink (Small, Medium, or Large) with your choice of customization!</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="font-bold text-[#8C5332]">•</span>
